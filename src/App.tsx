@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, LockKeyhole, Moon, Sun } from 'lucide-react'
+import { BwbHub } from './components/BwbHub'
 import { FileConverter } from './components/FileConverter'
 import { FormatCatalog } from './components/FormatCatalog'
 import { Workbench } from './components/Workbench'
@@ -19,67 +20,6 @@ function BwbMark() {
 const POPULAR_PAIRS = PAIRS
   .filter((pair) => ['png-to-jpg', 'heic-to-jpg', 'pdf-to-png', 'pdf-to-txt', 'mp4-to-mp3', 'mov-to-mp4', 'wav-to-mp3', 'docx-to-txt', 'xlsx-to-csv', 'csv-to-json', 'json-to-yaml', 'epub-to-md', 'srt-to-vtt', 'obj-to-stl', 'png-to-pdf', 'webp-to-png', 'svg-to-png', 'zip-to-tar'].includes(pair.slug))
   .slice(0, 12)
-
-function BwbHub() {
-  return (
-    <section className="pb-12 pt-10 sm:pb-16 sm:pt-14" aria-labelledby="hub-heading">
-      <div className="mb-10 max-w-2xl">
-        <p className="mb-3 font-mono text-xs uppercase tracking-wider text-amber-300">BuiltWhileBroke</p>
-        <h1 id="hub-heading" className="text-[clamp(2.25rem,6vw,3.75rem)] font-semibold leading-[1.06] tracking-[-0.045em]">
-          Focused tools built in public.
-        </h1>
-        <p className="mt-4 text-base text-neutral-400">
-          Fast, local-first web products with zero bloat. Pick a tool below to launch.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="flex flex-col justify-between gap-6 rounded-xl border border-neutral-800 bg-converter-surface p-6">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-xs text-amber-300">01 / Live</span>
-              <span className="rounded-full border border-amber-300/30 bg-amber-300/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-200">
-                Product 01
-              </span>
-            </div>
-            <h2 className="text-xl font-semibold tracking-tight text-neutral-100">All-Type File Converter</h2>
-            <p className="text-sm leading-relaxed text-neutral-400">
-              {CONVERSION_COUNT.toLocaleString('en-US')} local conversions across images, video, audio, documents, spreadsheets, data, archives, and 3D meshes.
-            </p>
-          </div>
-          <div className="space-y-3 border-t border-neutral-800 pt-4">
-            <Link
-              to="/converter/"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-amber-300 px-4 py-2.5 text-sm font-semibold text-neutral-950 transition-colors hover:bg-amber-200"
-            >
-              Open Converter →
-            </Link>
-            <div className="flex flex-wrap gap-2 text-xs text-neutral-400">
-              <Link to="/convert/png-to-jpg/" className="hover:text-amber-200">PNG to JPG</Link>
-              <span>·</span>
-              <Link to="/convert/pdf-to-png/" className="hover:text-amber-200">PDF to PNG</Link>
-              <span>·</span>
-              <Link to="/convert/mp4-to-mp3/" className="hover:text-amber-200">MP4 to MP3</Link>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-col justify-between gap-6 rounded-xl border border-neutral-800/70 bg-neutral-900/30 p-6">
-          <div className="space-y-3">
-            <span className="font-mono text-xs text-neutral-500">02 / Queued</span>
-            <h2 className="text-xl font-semibold tracking-tight text-neutral-300">Next BWB Product</h2>
-            <p className="text-sm leading-relaxed text-neutral-400">
-              More single-purpose developer and creator utilities are on the way under BuiltWhileBroke.
-            </p>
-          </div>
-          <div className="border-t border-neutral-800/70 pt-4 text-xs font-mono text-neutral-500">
-            In development
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
 
 function ConverterHome() {
   return (
