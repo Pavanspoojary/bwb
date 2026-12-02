@@ -27,7 +27,7 @@ import { Stage } from '../kit/stage'
 import { Window } from '../kit/window'
 import './BwbHub.css'
 
-type ToolFilter = 'all' | 'pdf' | 'image' | 'video' | 'audio' | 'data' | 'hardware' | 'id'
+type ToolFilter = 'all' | 'pdf' | 'image' | 'video' | 'audio' | 'data' | 'hardware' | 'id' | 'privacy'
 
 interface HubTool {
   id: string
@@ -202,6 +202,42 @@ const HUB_TOOLS: HubTool[] = [
     keywords: 'visa dimension checker upload requirement validator upsc ssc',
     icon: ShieldCheck,
   },
+  {
+    id: 'privacy-suite',
+    title: 'Privacy & Security Suite',
+    description: 'EXIF remover, PDF redaction, face blur, AES-256 & PDF lock.',
+    to: '/privacy-tools/',
+    category: 'privacy',
+    keywords: 'privacy security exif metadata redaction blur watermark encrypt checksum',
+    icon: LockKeyhole,
+  },
+  {
+    id: 'exif-tools',
+    title: 'EXIF & PDF Metadata Remover',
+    description: 'Inspect and scrub hidden camera, GPS & PDF author metadata.',
+    to: '/privacy-tools/image-metadata-remover/',
+    category: 'privacy',
+    keywords: 'exif metadata viewer remover pdf author gps strip',
+    icon: FileText,
+  },
+  {
+    id: 'redact-blur',
+    title: 'PDF Redact, Blur & Watermark',
+    description: 'Black out PDFs, blur faces, censor screenshots & stamp docs.',
+    to: '/privacy-tools/pdf-redaction/',
+    category: 'privacy',
+    keywords: 'pdf redaction face blur screenshot censor watermark',
+    icon: ShieldCheck,
+  },
+  {
+    id: 'crypto-vault',
+    title: 'File Encrypt, Checksum & PDF Lock',
+    description: 'AES-256-GCM encryption, SHA-256 verifier & PDF password lock.',
+    to: '/privacy-tools/file-encryption/',
+    category: 'privacy',
+    keywords: 'file encrypt decrypt aes checksum sha256 pdf password lock',
+    icon: LockKeyhole,
+  },
 ]
 
 const FILTERS: { id: ToolFilter; label: string }[] = [
@@ -213,6 +249,7 @@ const FILTERS: { id: ToolFilter; label: string }[] = [
   { id: 'data', label: 'Data' },
   { id: 'hardware', label: 'Hardware' },
   { id: 'id', label: 'ID & Exam' },
+  { id: 'privacy', label: 'Privacy' },
 ]
 
 type DemoState = { phase: 'ready' | 'working' | 'done' }

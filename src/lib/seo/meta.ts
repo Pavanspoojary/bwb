@@ -99,7 +99,7 @@ export function headFor(page: Page): Head {
     })
   }
 
-  if (page.kind === 'pair' || page.kind === 'format' || page.kind === 'category' || page.kind === 'devices' || page.kind === 'idTools') jsonLd.push(appSchema(page))
+  if (page.kind === 'pair' || page.kind === 'format' || page.kind === 'category' || page.kind === 'devices' || page.kind === 'idTools' || page.kind === 'privacyTools') jsonLd.push(appSchema(page))
   if (page.kind === 'index' || page.kind === 'category' || page.kind === 'format') {
     const list = itemList(page)
     if (list) jsonLd.push(list)

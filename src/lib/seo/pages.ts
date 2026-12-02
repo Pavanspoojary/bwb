@@ -36,7 +36,7 @@ export interface Fact {
   value: string
 }
 
-export type RouteKind = 'home' | 'index' | 'devices' | 'idTools' | 'category' | 'format' | 'pair' | 'about' | 'privacy' | 'notFound'
+export type RouteKind = 'home' | 'index' | 'devices' | 'idTools' | 'privacyTools' | 'category' | 'format' | 'pair' | 'about' | 'privacy' | 'notFound'
 
 export interface Page {
   kind: RouteKind
@@ -59,6 +59,7 @@ export interface Page {
   format?: string
   deviceTool?: string
   idTool?: string
+  privacyTool?: string
 }
 
 export interface Pair {
@@ -286,6 +287,7 @@ const HOME_PATH = '/'
 const INDEX_PATH = '/converter/'
 const DEVICES_PATH = '/devices/'
 const ID_TOOLS_PATH = '/id-tools/'
+const PRIVACY_TOOLS_PATH = '/privacy-tools/'
 const ABOUT_PATH = '/about/'
 const PRIVACY_PATH = '/privacy/'
 
@@ -505,6 +507,7 @@ function homePage(): Page {
       { label: 'All converters', href: INDEX_PATH },
       { label: 'Device testing suite', href: DEVICES_PATH },
       { label: 'ID & exam prep suite', href: ID_TOOLS_PATH },
+      { label: 'Privacy & security suite', href: PRIVACY_TOOLS_PATH },
       { label: 'About', href: ABOUT_PATH },
       { label: 'Privacy', href: PRIVACY_PATH },
     ],
@@ -949,6 +952,202 @@ function idToolPage(tool: IdToolSeo): Page {
   }
 }
 
+export interface PrivacyToolSeo {
+  id: string
+  name: string
+  title: string
+  description: string
+  intro: string
+  faqQ: string
+  faqA: string
+}
+
+export const PRIVACY_TOOLS_SEO: PrivacyToolSeo[] = [
+  {
+    id: 'image-metadata-remover',
+    name: 'Image metadata remover',
+    title: 'Image Metadata & EXIF Remover — Strip GPS & Camera Data',
+    description: 'Remove hidden EXIF camera tags, GPS coordinates, timestamps, and PNG text chunks from photos locally in your browser.',
+    intro: 'Scrub EXIF camera model, GPS location, timestamps, and embedded text chunks from images before sharing online.',
+    faqQ: 'How does the image metadata remover strip EXIF?',
+    faqA: 'It re-encodes the image pixels onto a fresh HTML canvas, leaving behind all EXIF, IPTC, XMP, and GPS segments.',
+  },
+  {
+    id: 'pdf-metadata-remover',
+    name: 'PDF metadata remover',
+    title: 'PDF Metadata Remover — Strip Author & Producer Info',
+    description: 'Remove hidden PDF /Author, /Title, /Creator, /Producer, and timestamp metadata locally in your browser with zero uploads.',
+    intro: 'Rebuild PDFs into a clean document with /Author, /Creator, /Producer, and creation dates removed.',
+    faqQ: 'Does PDF metadata removal upload my document?',
+    faqA: 'No. Pages are processed and rebuilt locally in your browser using PDF.js.',
+  },
+  {
+    id: 'pdf-redaction',
+    name: 'PDF redaction tool',
+    title: 'PDF Redaction Tool — Permanent Blackout Boxes',
+    description: 'Draw permanent black redaction boxes over sensitive PDF text or numbers and export a flattened PDF with zero recoverable text.',
+    intro: 'Permanently black out sensitive names, account numbers, and addresses on PDF pages before sharing.',
+    faqQ: 'Can redacted text still be copied from the exported PDF?',
+    faqA: 'No. Redacted regions are burned onto flattened page images so underlying text cannot be selected or recovered.',
+  },
+  {
+    id: 'face-blur',
+    name: 'Face blurring tool',
+    title: 'Face Blurring Tool — Auto-Detect & Manual Blur',
+    description: 'Automatically detect faces (in supported browsers) or drag blur/pixelate boxes over faces and license plates locally.',
+    intro: 'Protect identity in photos by blurring or pixelating faces locally before publishing.',
+    faqQ: 'Does face blurring work if my browser lacks FaceDetector?',
+    faqA: 'Yes. You can drag blur, pixelate, or solid blackout boxes over any face or region in every browser.',
+  },
+  {
+    id: 'screenshot-censor',
+    name: 'Screenshot sensitive info censor',
+    title: 'Screenshot Censor — Blur & Pixelate Secrets',
+    description: 'Pixelate, blur, or black out API keys, emails, tokens, and personal info in screenshots directly in your browser.',
+    intro: 'Hide API keys, emails, and private numbers in screenshots with pixelate, blur, or blackout boxes.',
+    faqQ: 'Which censor styles are supported?',
+    faqA: 'Pixelate, Gaussian blur, and solid black redaction with adjustable strength and undo.',
+  },
+  {
+    id: 'watermark',
+    name: 'Document watermarking tool',
+    title: 'Document Watermarking Tool — Images & Multi-Page PDFs',
+    description: 'Stamp custom diagonal text watermarks onto images and multi-page PDFs with adjustable opacity and tiling locally.',
+    intro: 'Add custom CONFIDENTIAL, DRAFT, or verification watermarks to images and multi-page PDFs.',
+    faqQ: 'Can I watermark multi-page PDFs?',
+    faqA: 'Yes. Every page of an uploaded PDF is stamped with your watermark text and exported as a new PDF.',
+  },
+  {
+    id: 'file-encryption',
+    name: 'File encryption & decryption',
+    title: 'File Encryption & Decryption — AES-256-GCM Local Vault',
+    description: 'Encrypt and decrypt any file with a password using browser-native Web Crypto AES-256-GCM and 250k-iteration PBKDF2-SHA256.',
+    intro: 'Lock any file into an AES-256-GCM encrypted envelope (.bwbenc) or decrypt it locally with your password.',
+    faqQ: 'What encryption standard is used?',
+    faqA: 'Web Crypto AES-256-GCM with a random 16-byte salt, 12-byte IV, and 250,000-iteration PBKDF2-SHA256 key derivation.',
+  },
+  {
+    id: 'image-metadata-viewer',
+    name: 'Image metadata viewer',
+    title: 'Image Metadata & EXIF Viewer — Inspect Camera & GPS',
+    description: 'Inspect embedded EXIF camera make, model, ISO, exposure, software, GPS flags, and PNG text chunks locally.',
+    intro: 'Check what hidden camera, software, timestamp, or GPS metadata is embedded inside your JPEG or PNG files.',
+    faqQ: 'Are my photos uploaded to inspect EXIF?',
+    faqA: 'No. The EXIF/TIFF binary parser reads bytes directly from your local file in browser memory.',
+  },
+  {
+    id: 'checksum',
+    name: 'Local file checksum verifier',
+    title: 'File Checksum Verifier — SHA-256, SHA-512 & SHA-1',
+    description: 'Compute SHA-256, SHA-384, SHA-512, and SHA-1 file checksums locally and verify against an expected hash.',
+    intro: 'Generate cryptographic file digests locally via Web Crypto and verify downloads against published hashes.',
+    faqQ: 'Which hash algorithms are computed?',
+    faqA: 'SHA-256, SHA-384, SHA-512, and SHA-1 are computed simultaneously in browser memory.',
+  },
+  {
+    id: 'pdf-password',
+    name: 'PDF password protection',
+    title: 'PDF Password Protection — Lock PDFs Locally',
+    description: 'Protect PDF documents with an open password using standard PDF 1.4 RC4-128 encryption directly in your browser.',
+    intro: 'Require a password to open sensitive PDFs using standard PDF 1.4 RC4-128 encryption.',
+    faqQ: 'Do standard PDF viewers prompt for the password?',
+    faqA: 'Yes. Preview, Chrome, Edge, and Adobe Acrobat prompt for the open password before displaying pages.',
+  },
+]
+
+const PRIVACY_TOOL_BY_ID = new Map(PRIVACY_TOOLS_SEO.map((t) => [t.id, t]))
+
+export function privacyToolPath(id: string) {
+  return `${PRIVACY_TOOLS_PATH}${id}/`
+}
+
+function privacyToolsPage(): Page {
+  return {
+    kind: 'privacyTools',
+    path: PRIVACY_TOOLS_PATH,
+    title: withBrand('Privacy & Security Suite — EXIF, Redaction, AES & PDF Lock'),
+    description: 'Strip EXIF and PDF metadata, redact PDFs, blur faces, censor screenshots, watermark docs, encrypt files (AES-256), verify checksums & lock PDFs.',
+    h1: 'Privacy & security suite',
+    intro: [
+      '10 local-first privacy and security tools: EXIF viewer & remover, PDF metadata scrubber, PDF redaction, face blur, screenshot censor, watermarking, AES-256-GCM encryption, checksums, and PDF password lock.',
+      'All cryptographic and visual processing happens in your browser with zero uploads.',
+    ],
+    indexable: true,
+    priority: 0.9,
+    updated: UPDATED,
+    crumbs: [{ label: 'Privacy & security suite', href: PRIVACY_TOOLS_PATH }],
+    links: [
+      ...PRIVACY_TOOLS_SEO.map((t) => ({ label: t.name, href: privacyToolPath(t.id) })),
+      { label: 'All converters', href: INDEX_PATH },
+      { label: 'ID & exam prep suite', href: ID_TOOLS_PATH },
+      { label: 'Home', href: HOME_PATH },
+    ],
+    faqs: [
+      { q: 'Are my files or passwords ever sent to a server?', a: 'No. Web Crypto encryption, EXIF parsing, PDF redaction, and watermarking run strictly inside your browser.' },
+      { q: 'What encryption does the file vault use?', a: 'AES-256-GCM with 250,000-iteration PBKDF2-SHA256 key derivation.' },
+    ],
+    facts: [
+      { label: 'Security tools', value: '10' },
+      { label: 'Upload required', value: 'No' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: [
+      'Pick any of the 10 privacy and security tools.',
+      'Drop your file or image locally.',
+      'Download the cleaned, redacted, or encrypted result.',
+    ],
+    benefits: [
+      'Zero-upload client-side security',
+      'Standard AES-256-GCM & PDF RC4-128 support',
+      'Permanent visual redaction and EXIF scrubbing',
+    ],
+  }
+}
+
+function privacyToolPage(tool: PrivacyToolSeo): Page {
+  return {
+    kind: 'privacyTools',
+    path: privacyToolPath(tool.id),
+    title: withBrand(tool.title),
+    description: tool.description,
+    h1: tool.name,
+    intro: [
+      tool.intro,
+      'Runs 100% locally in your browser with zero uploads or tracking.',
+    ],
+    indexable: true,
+    priority: 0.85,
+    updated: UPDATED,
+    crumbs: [
+      { label: 'Privacy & security suite', href: PRIVACY_TOOLS_PATH },
+      { label: tool.name, href: privacyToolPath(tool.id) },
+    ],
+    links: [
+      { label: 'All privacy & security tools', href: PRIVACY_TOOLS_PATH },
+      ...PRIVACY_TOOLS_SEO.filter((t) => t.id !== tool.id).map((t) => ({ label: t.name, href: privacyToolPath(t.id) })),
+      { label: 'All converters', href: INDEX_PATH },
+    ],
+    faqs: [
+      { q: tool.faqQ, a: tool.faqA },
+      { q: 'Are files uploaded?', a: 'No. Everything runs locally in your browser memory.' },
+    ],
+    facts: [
+      { label: 'Execution', value: 'Browser-native' },
+      { label: 'Upload required', value: 'No' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: [
+      `Use the ${tool.name.toLowerCase()} panel above.`,
+      'Download your processed file locally.',
+    ],
+    benefits: [
+      'Instant browser-native execution',
+      'Zero uploads or external APIs',
+    ],
+    privacyTool: tool.id,
+  }
+}
+
 function aboutPage(): Page {
   return {
     kind: 'about',
@@ -1063,8 +1262,16 @@ export function pageFor(path: string): Page {
   if (normalized === INDEX_PATH) return indexPage()
   if (normalized === DEVICES_PATH) return devicesPage()
   if (normalized === ID_TOOLS_PATH) return idToolsPage()
+  if (normalized === PRIVACY_TOOLS_PATH) return privacyToolsPage()
   if (normalized === ABOUT_PATH) return aboutPage()
   if (normalized === PRIVACY_PATH) return privacyPage()
+
+  const privacyToolMatch = /^\/privacy-tools\/([a-z0-9-]+)\/$/.exec(normalized)
+  if (privacyToolMatch) {
+    const tool = PRIVACY_TOOL_BY_ID.get(privacyToolMatch[1])
+    if (tool) return privacyToolPage(tool)
+    return notFoundPage(normalized)
+  }
 
   const idToolMatch = /^\/id-tools\/([a-z0-9-]+)\/$/.exec(normalized)
   if (idToolMatch) {
@@ -1117,6 +1324,8 @@ export function allPages(): Page[] {
     ...DEVICE_TOOLS_SEO.map(deviceToolPage),
     idToolsPage(),
     ...ID_TOOLS_SEO.map(idToolPage),
+    privacyToolsPage(),
+    ...PRIVACY_TOOLS_SEO.map(privacyToolPage),
     ...FILE_CATEGORIES.map(categoryHub),
     ...LIVE_FORMATS.map(formatPage),
     ...PAIRS.map(pairPage),

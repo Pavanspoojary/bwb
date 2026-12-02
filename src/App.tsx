@@ -3,6 +3,7 @@ import { ChevronDown, LockKeyhole, Moon, Sun } from 'lucide-react'
 import { BwbHub } from './components/BwbHub'
 import { DeviceSuite } from './components/DeviceSuite'
 import { IdSuite } from './components/IdSuite'
+import { PrivacySuite } from './components/PrivacySuite'
 import { FileConverter } from './components/FileConverter'
 import { FormatCatalog } from './components/FormatCatalog'
 import { Workbench } from './components/Workbench'
@@ -161,6 +162,19 @@ export function App() {
                     <p className="mt-0.5 text-xs text-neutral-400">Passport photo, signature, KB & visa</p>
                   </Link>
 
+                  <Link
+                    to="/privacy-tools/"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                    className="mt-1 block rounded-lg px-3 py-2.5 transition-colors hover:bg-neutral-900"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-neutral-100">Privacy & Security</span>
+                      <span className="rounded bg-brand-accent/15 px-1.5 py-0.5 font-mono text-[10px] text-brand-signal">04</span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-neutral-400">EXIF, redaction, blur, AES & PDF lock</p>
+                  </Link>
+
                   <div className="my-1.5 border-t border-neutral-800" />
                   <p className="px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-neutral-500">Categories</p>
 
@@ -232,6 +246,8 @@ export function App() {
           <DeviceSuite page={page} />
         ) : page.kind === 'idTools' ? (
           <IdSuite page={page} />
+        ) : page.kind === 'privacyTools' ? (
+          <PrivacySuite page={page} />
         ) : (
           <SeoPageView page={page} />
         )}
@@ -243,6 +259,7 @@ export function App() {
           <Link to="/converter/" className="hover:text-white">All converters</Link>
           <Link to="/devices/" className="hover:text-white">Device tests</Link>
           <Link to="/id-tools/" className="hover:text-white">ID & exam prep</Link>
+          <Link to="/privacy-tools/" className="hover:text-white">Privacy suite</Link>
           <Link to="/format/png/" className="hover:text-white">PNG</Link>
           <Link to="/format/jpg/" className="hover:text-white">JPG</Link>
           <Link to="/format/pdf/" className="hover:text-white">PDF</Link>
