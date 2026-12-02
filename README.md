@@ -84,7 +84,7 @@ SITE_URL=https://your-domain.com pnpm build
 ```
 
 `VITE_SITE_URL` is the equivalent at runtime for client-only builds. The default
-is `https://builtwhilebroke.com`. Serve the `dist/` folder as static files; the
+is `https://bwb-wqns.vercel.app`. Serve the `dist/` folder as static files; the
 host should fall back to `/404.html` for unknown paths.
 
 The social preview image is `public/og.svg`.

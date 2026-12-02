@@ -9,7 +9,7 @@
 const env = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env?.VITE_SITE_URL
 const nodeEnv = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.SITE_URL
 
-export const SITE_URL = (nodeEnv || env || 'https://builtwhilebroke.com').replace(/\/+$/, '')
+export const SITE_URL = (nodeEnv || env || 'https://bwb-wqns.vercel.app').replace(/\/+$/, '')
 
 export const SITE_NAME = 'BuiltWhileBroke'
 export const SITE_TAGLINE = 'Zero-upload file converter that runs entirely in your browser'

@@ -484,12 +484,12 @@ function homePage(): Page {
   return {
     kind: 'home',
     path: HOME_PATH,
-    title: `Free File Converter — Zero Uploads, 100% Private`,
-    description: clamp('Convert PDFs, images, video, audio, documents, spreadsheets, data, email, archives, subtitles and 3D models in your browser. Zero uploads, 100% private, free.', 158),
+    title: 'BuiltWhileBroke | File Converter',
+    description: 'Convert images, PDFs, video, audio, and other files directly in your browser. Files stay on your device.',
     h1: 'Free file converter',
     intro: [
       `${CONVERSION_COUNT.toLocaleString('en-US')} live conversions across ${FILE_CATEGORIES.length} file families — PDFs, images, video, audio, documents, spreadsheets, data and more — all running on your own device.`,
-      'Zero uploads and 100% private: pick a file, choose an output and download the result. No account, no watermark, no server.',
+      'Choose a file, pick a format, and download the result. Files stay on your device.',
     ],
     indexable: true,
     priority: 1,
@@ -524,7 +524,7 @@ function homePage(): Page {
     ],
     benefits: [
       'Private by construction: there is no upload endpoint',
-      'Free with no account, watermark or file limit',
+      'Free with no account or watermark',
       'Batch conversions with a per-file output format',
       'Works on desktop, Android, iPhone and iPad',
     ],
