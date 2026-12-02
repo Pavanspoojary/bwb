@@ -27,10 +27,12 @@ export async function convertMedia(file: File, source: string, target: MediaOutp
     await ffmpeg.writeFile(input, new Uint8Array(await file.arrayBuffer()), options)
     const isAudio = (AUDIO_FORMATS as readonly string[]).includes(target)
     const codecs = VIDEO_CODECS[target]
-    const args = isAudio
-      ? ['-map', '0:a:0', '-vn', '-c:a', AUDIO_CODECS[target]!]
-      : ['-map', '0:v:0', '-map', '0:a:0?', '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2',
-        '-pix_fmt', 'yuv420p', '-c:v', codecs![0], '-c:a', codecs![1]]
+    const args = target === 'gif'
+      ? ['-map', '0:v:0', '-vf', 'fps=12,scale=480:-1:flags=lanczos', '-loop', '0']
+      : isAudio
+        ? ['-map', '0:a:0', '-vn', '-c:a', AUDIO_CODECS[target]!]
+        : ['-map', '0:v:0', '-map', '0:a:0?', '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2',
+          '-pix_fmt', 'yuv420p', '-c:v', codecs![0], '-c:a', codecs![1]]
     if (codecs?.[0] === 'libx264') args.push('-preset', 'veryfast')
     if (target === 'webm') args.push('-deadline', 'realtime', '-cpu-used', '4', '-threads', '1')
     if (target === 'mpeg') args.push('-r', '25')

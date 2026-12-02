@@ -54,3 +54,26 @@ export async function renderPdfToBlob(
     await loadingTask.destroy()
   }
 }
+
+export async function extractPdfText(file: File): Promise<string[]> {
+  const data = new Uint8Array(await file.arrayBuffer())
+  const loadingTask = pdfjsLib.getDocument({ data })
+  const pdf = await loadingTask.promise
+
+  try {
+    const pages: string[] = []
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i)
+      const content = await page.getTextContent()
+      const text = content.items
+        .map((item) => ('str' in item ? item.str : ''))
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+      pages.push(text)
+    }
+    return pages
+  } finally {
+    await loadingTask.destroy()
+  }
+}

@@ -1,4 +1,4 @@
-export type DataFormat = 'json' | 'csv' | 'tsv' | 'yaml' | 'xml' | 'env'
+export type DataFormat = 'json' | 'csv' | 'tsv' | 'yaml' | 'xml' | 'env' | 'toml' | 'ini' | 'ndjson' | 'sql' | 'md' | 'html'
 
 export type JsonValue =
   | string
@@ -323,6 +323,124 @@ function toEnv(value: JsonValue, prefix = ''): string {
   return `VALUE=${String(value ?? '')}`
 }
 
+function parseIni(input: string): JsonValue {
+  const root: { [key: string]: JsonValue } = {}
+  let section: { [key: string]: JsonValue } = root
+  for (const rawLine of input.split(/\r?\n/)) {
+    const line = rawLine.trim()
+    if (!line || line.startsWith(';') || line.startsWith('#')) continue
+    const secMatch = /^\[([^\]]+)\]$/.exec(line)
+    if (secMatch) {
+      const name = secMatch[1].trim()
+      const next: { [key: string]: JsonValue } = {}
+      root[name] = next
+      section = next
+      continue
+    }
+    const eq = line.indexOf('=')
+    if (eq === -1) continue
+    section[line.slice(0, eq).trim()] = parseScalar(line.slice(eq + 1))
+  }
+  return root
+}
+
+function parseToml(input: string): JsonValue {
+  return parseIni(input)
+}
+
+function parseNdjson(input: string): JsonValue[] {
+  return input
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => JSON.parse(l) as JsonValue)
+}
+
+function parseSqlInserts(input: string): JsonValue[] {
+  const rows: JsonValue[] = []
+  const re = /INSERT\s+INTO\s+[`"\w.]+\s*\(([^)]+)\)\s*VALUES\s*\(([^)]+)\)/gi
+  let match: RegExpExecArray | null
+  while ((match = re.exec(input)) !== null) {
+    const cols = match[1].split(',').map((c) => c.trim().replace(/^[`"]|[`"]$/g, ''))
+    const vals = match[2].split(',').map((v) => parseScalar(v.trim()))
+    const row: { [key: string]: JsonValue } = {}
+    cols.forEach((col, i) => {
+      row[col] = vals[i] ?? null
+    })
+    rows.push(row)
+  }
+  if (rows.length === 0) throw new Error('Expected SQL INSERT INTO ... (...) VALUES (...) statements.')
+  return rows
+}
+
+function toIniOrToml(value: JsonValue, isToml: boolean): string {
+  if (!isPlainObject(value)) return `value = ${isToml ? JSON.stringify(value) : String(value ?? '')}`
+  const lines: string[] = []
+  const sections: [string, { [key: string]: JsonValue }][] = []
+  for (const [k, v] of Object.entries(value)) {
+    if (isPlainObject(v)) {
+      sections.push([k, v])
+    } else {
+      const formatted = isToml ? JSON.stringify(v) : String(v ?? '')
+      lines.push(`${k} = ${formatted}`)
+    }
+  }
+  for (const [sec, obj] of sections) {
+    if (lines.length > 0) lines.push('')
+    lines.push(`[${sec}]`)
+    for (const [k, v] of Object.entries(obj)) {
+      lines.push(`${k} = ${isToml ? JSON.stringify(v) : String(v ?? '')}`)
+    }
+  }
+  return lines.join('\n')
+}
+
+function toNdjson(value: JsonValue): string {
+  const rows = Array.isArray(value) ? value : [value]
+  return rows.map((r) => JSON.stringify(r)).join('\n')
+}
+
+function toSql(value: JsonValue): string {
+  const rows = Array.isArray(value) ? value : [value]
+  const objects = rows.map((r) => (isPlainObject(r) ? r : { value: r }))
+  const headers = Array.from(new Set(objects.flatMap((o) => Object.keys(o))))
+  if (headers.length === 0) return ''
+  const sqlVal = (v: JsonValue) => {
+    if (v === null || v === undefined) return 'NULL'
+    if (typeof v === 'number' || typeof v === 'boolean') return String(v)
+    const str = typeof v === 'object' ? JSON.stringify(v) : String(v)
+    return `'${str.replace(/'/g, "''")}'`
+  }
+  const cols = headers.join(', ')
+  return objects
+    .map((o) => `INSERT INTO data (${cols}) VALUES (${headers.map((h) => sqlVal(o[h] ?? null)).join(', ')});`)
+    .join('\n')
+}
+
+function toMarkdownTable(value: JsonValue): string {
+  const rows = Array.isArray(value) ? value : [value]
+  const objects = rows.map((r) => (isPlainObject(r) ? r : { value: r }))
+  const headers = Array.from(new Set(objects.flatMap((o) => Object.keys(o))))
+  if (headers.length === 0) return ''
+  const cell = (v: JsonValue) => (v === null || v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v)).replace(/\|/g, '\\|')
+  return [
+    `| ${headers.join(' | ')} |`,
+    `| ${headers.map(() => '---').join(' | ')} |`,
+    ...objects.map((o) => `| ${headers.map((h) => cell(o[h] ?? null)).join(' | ')} |`),
+  ].join('\n')
+}
+
+function toHtmlTable(value: JsonValue): string {
+  const rows = Array.isArray(value) ? value : [value]
+  const objects = rows.map((r) => (isPlainObject(r) ? r : { value: r }))
+  const headers = Array.from(new Set(objects.flatMap((o) => Object.keys(o))))
+  if (headers.length === 0) return '<table></table>'
+  const cell = (v: JsonValue) => escapeXml(v === null || v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v))
+  const thead = `<thead><tr>${headers.map((h) => `<th>${escapeXml(h)}</th>`).join('')}</tr></thead>`
+  const tbody = `<tbody>${objects.map((o) => `<tr>${headers.map((h) => `<td>${cell(o[h] ?? null)}</td>`).join('')}</tr>`).join('')}</tbody>`
+  return `<table>\n${thead}\n${tbody}\n</table>`
+}
+
 export function convertData(
   input: string,
   from: DataFormat,
@@ -351,6 +469,22 @@ export function convertData(
     case 'env':
       parsed = parseEnv(input)
       break
+    case 'ini':
+      parsed = parseIni(input)
+      break
+    case 'toml':
+      parsed = parseToml(input)
+      break
+    case 'ndjson':
+      parsed = parseNdjson(input)
+      break
+    case 'sql':
+      parsed = parseSqlInserts(input)
+      break
+    case 'md':
+    case 'html':
+      parsed = { text: input }
+      break
   }
 
   switch (to) {
@@ -371,5 +505,17 @@ export function convertData(
     }
     case 'env':
       return toEnv(parsed)
+    case 'toml':
+      return toIniOrToml(parsed, true)
+    case 'ini':
+      return toIniOrToml(parsed, false)
+    case 'ndjson':
+      return toNdjson(parsed)
+    case 'sql':
+      return toSql(parsed)
+    case 'md':
+      return toMarkdownTable(parsed)
+    case 'html':
+      return toHtmlTable(parsed)
   }
 }
