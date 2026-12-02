@@ -5,6 +5,37 @@
   --color-converter-surface: #141413;
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-converter-ground: #f6f6f4;
+  --color-converter-surface: #ffffff;
+  --color-neutral-100: #141413;
+  --color-neutral-200: #262624;
+  --color-neutral-300: #40403c;
+  --color-neutral-400: #575752;
+  --color-neutral-500: #73736c;
+  --color-neutral-700: #d6d6d1;
+  --color-neutral-800: #e5e5e0;
+  --color-neutral-900: #eeeeea;
+  --color-neutral-950: #f6f6f4;
+  --color-amber-200: #92400e;
+  --color-amber-300: #b45309;
+  --color-amber-400: #d97706;
+}
+
+:root[data-theme="light"] .bg-amber-300 {
+  background-color: #f59e0b;
+  color: #10100f;
+}
+
+:root[data-theme="light"] .bg-amber-300:hover {
+  background-color: #fbbf24;
+}
+
+:root[data-theme="light"] .hover\:text-white:hover {
+  color: #10100f;
+}
+
 @layer base {
   :root {
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;

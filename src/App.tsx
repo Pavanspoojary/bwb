@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { ChevronDown, LockKeyhole } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ChevronDown, LockKeyhole, Moon, Sun } from 'lucide-react'
 import { FileConverter, type PreferredFormat } from './components/FileConverter'
 import { FormatCatalog } from './components/FormatCatalog'
 import { Workbench } from './components/Workbench'
@@ -18,7 +18,17 @@ function BwbMark() {
 
 export function App() {
   const [preferred, setPreferred] = useState<PreferredFormat | null>(null)
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    const saved = typeof window !== 'undefined' ? window.localStorage.getItem('bwb-theme') : null
+    return saved === 'light' ? 'light' : 'dark'
+  })
   const tools = useRef<HTMLDetailsElement>(null)
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+    window.localStorage.setItem('bwb-theme', theme)
+  }, [theme])
 
   function pickConversion(pair: PreferredFormat) {
     setPreferred(pair)
@@ -28,7 +38,7 @@ export function App() {
   }
 
   return (
-    <div id="top" className="min-h-screen bg-converter-ground text-neutral-100 scheme-dark">
+    <div id="top" className={`min-h-screen bg-converter-ground text-neutral-100 ${theme === 'dark' ? 'scheme-dark' : 'scheme-light'}`}>
       <header className="border-b border-neutral-800/80">
         <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <a href="#top" className="flex items-center gap-2 rounded text-sm font-semibold">
@@ -36,6 +46,24 @@ export function App() {
             BuiltWhileBroke
           </a>
           <nav aria-label="Site" className="flex items-center gap-4 text-sm font-medium text-neutral-300 sm:gap-7">
+            <button
+              type="button"
+              onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="inline-flex items-center gap-1.5 rounded-md border border-neutral-800 bg-converter-surface px-2.5 py-1.5 text-xs font-medium text-neutral-300 transition-[color,background-color,border-color,transform] duration-150 ease-out hover:border-neutral-700 hover:text-neutral-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+            >
+              {theme === 'dark' ? (
+                <>
+                  <Sun className="size-3.5 text-amber-300" aria-hidden="true" />
+                  <span>Light</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="size-3.5 text-amber-300" aria-hidden="true" />
+                  <span>Dark</span>
+                </>
+              )}
+            </button>
             <a href="#capabilities" className="rounded py-2 hover:text-white">Formats</a>
             <a href="#tools" onClick={() => { if (tools.current) tools.current.open = true }} className="rounded py-2 hover:text-white">Tools</a>
           </nav>
