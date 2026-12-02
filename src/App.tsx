@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, LockKeyhole, Moon, Sun } from 'lucide-react'
 import { FileConverter } from './components/FileConverter'
 import { FormatCatalog } from './components/FormatCatalog'
@@ -141,10 +141,34 @@ function ConverterHome() {
 export function App() {
   const path = usePathname()
   const page = pageFor(path)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     const saved = typeof window !== 'undefined' ? window.localStorage.getItem('bwb-theme') : null
     return saved === 'light' ? 'light' : 'dark'
   })
+
+  useEffect(() => {
+    setMenuOpen(false)
+  }, [path])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    function onPointerDown(event: PointerEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false)
+      }
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [menuOpen])
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
@@ -166,7 +190,73 @@ export function App() {
             <span className="text-amber-300"><BwbMark /></span>
             BuiltWhileBroke
           </Link>
-          <nav aria-label="Site" className="flex items-center gap-3 text-sm font-medium text-neutral-300 sm:gap-6">
+          <nav aria-label="Site" className="flex items-center gap-3 text-sm font-medium text-neutral-300 sm:gap-5">
+            <div ref={menuRef} className="relative">
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((open) => !open)}
+                className="inline-flex items-center gap-1.5 rounded-md border border-neutral-800 bg-converter-surface px-3 py-1.5 text-xs font-medium text-neutral-200 transition-[color,background-color,border-color,transform] duration-150 ease-out hover:border-neutral-700 hover:text-neutral-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              >
+                <span>Products</span>
+                <ChevronDown
+                  className={`size-3.5 text-amber-300 transition-transform duration-150 ${menuOpen ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {menuOpen && (
+                <div
+                  role="menu"
+                  aria-label="BuiltWhileBroke products"
+                  className="absolute right-0 top-full z-30 mt-2 w-64 overflow-hidden rounded-xl border border-neutral-800 bg-converter-surface p-1.5 shadow-xl"
+                >
+                  <Link
+                    to="/converter/"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                    className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-neutral-900"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-neutral-100">All-Type Converter</span>
+                      <span className="rounded bg-amber-300/15 px-1.5 py-0.5 font-mono text-[10px] text-amber-300">Live</span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-neutral-400">Images, video, audio, docs & data</p>
+                  </Link>
+
+                  <div className="my-1.5 border-t border-neutral-800" />
+                  <p className="px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-neutral-500">Categories</p>
+
+                  <div className="grid grid-cols-2 gap-0.5">
+                    {[
+                      { label: 'Images', to: '/converter/images/' },
+                      { label: 'Video', to: '/converter/video/' },
+                      { label: 'Audio', to: '/converter/audio/' },
+                      { label: 'Documents', to: '/converter/documents/' },
+                      { label: 'Data', to: '/converter/data/' },
+                      { label: 'Archives', to: '/converter/archives/' },
+                    ].map((item) => (
+                      <Link
+                        key={item.to}
+                        to={item.to}
+                        role="menuitem"
+                        onClick={() => setMenuOpen(false)}
+                        className="rounded-md px-3 py-1.5 text-xs text-neutral-300 transition-colors hover:bg-neutral-900 hover:text-amber-200"
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+
+                  <div className="my-1.5 border-t border-neutral-800" />
+                  <div className="px-3 py-2 text-xs text-neutral-500">
+                    02 · Next product coming soon
+                  </div>
+                </div>
+              )}
+            </div>
+
             <button
               type="button"
               onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
@@ -185,8 +275,7 @@ export function App() {
                 </>
               )}
             </button>
-            <Link to="/converter/" className="rounded py-2 hover:text-white">Converter</Link>
-            <Link to="/converter/images/" className="hidden rounded py-2 hover:text-white sm:inline">Images</Link>
+            <Link to="/converter/" className="hidden rounded py-2 hover:text-white sm:inline">Converter</Link>
             <Link to="/about/" className="rounded py-2 hover:text-white">About</Link>
           </nav>
         </div>
