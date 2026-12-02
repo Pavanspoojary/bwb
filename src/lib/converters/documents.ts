@@ -1,8 +1,14 @@
 import { extractPdfText, renderPdfToBlob } from './pdf'
 import type { ImageTargetFormat } from './images'
+import { readZip } from './zip'
 
-export type DocumentInput = 'pdf' | 'txt' | 'md' | 'html' | 'rtf' | 'docx'
+export type DocumentInput =
+  | 'pdf' | 'txt' | 'text' | 'md' | 'markdown' | 'html' | 'htm' | 'xhtml'
+  | 'rtf' | 'docx' | 'odt' | 'epub' | 'fb2'
+  | 'pptx' | 'pptm' | 'ppsx' | 'ppsm' | 'potx' | 'potm' | 'odp' | 'otp' | 'fodp'
 export type DocumentOutput = 'pdf' | 'txt' | 'md' | 'html' | 'json' | 'png' | 'jpeg' | 'webp'
+
+const MARKUP_INPUTS = new Set<DocumentInput>(['html', 'htm', 'xhtml'])
 
 function escapeHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -19,51 +25,131 @@ function stripRtf(rtf: string): string {
     .trim()
 }
 
+function xmlDocument(xml: string) {
+  return new DOMParser().parseFromString(xml, 'application/xml')
+}
+
+function paragraphsOf(xml: string, paragraphTag: string, textTag?: string) {
+  const doc = xmlDocument(xml)
+  return Array.from(doc.getElementsByTagName(paragraphTag))
+    .map((node) => textTag
+      ? Array.from(node.getElementsByTagName(textTag)).map((text) => text.textContent ?? '').join('')
+      : (node.textContent ?? '').trim())
+    .filter((line) => line.trim().length > 0)
+    .join('\n\n')
+}
+
+function htmlToText(markup: string) {
+  const doc = new DOMParser().parseFromString(markup, 'text/html')
+  doc.querySelectorAll('script,style,noscript').forEach((node) => node.remove())
+  doc.querySelectorAll('p,div,br,li,h1,h2,h3,h4,h5,h6,tr').forEach((node) => node.append('\n'))
+  return (doc.body.textContent ?? '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim()
+}
+
 async function extractDocxText(file: File): Promise<string> {
-  const buf = new Uint8Array(await file.arrayBuffer())
-  const view = new DataView(buf.buffer)
-  let offset = 0
+  const entries = await readZip(await file.arrayBuffer())
+  const decoder = new TextDecoder()
+  const document = entries.find((entry) => entry.name === 'word/document.xml')
+  if (!document) throw new Error('Could not find word/document.xml inside this DOCX archive.')
+  return paragraphsOf(decoder.decode(document.data), 'w:p', 'w:t')
+}
+
+async function extractOdtText(file: File): Promise<string> {
+  const entries = await readZip(await file.arrayBuffer())
+  const content = entries.find((entry) => entry.name === 'content.xml')
+  if (!content) throw new Error('Could not find content.xml inside this ODT file.')
+  return paragraphsOf(new TextDecoder().decode(content.data), 'text:p')
+}
+
+async function extractPptxText(file: File): Promise<string> {
+  const entries = await readZip(await file.arrayBuffer())
+  const decoder = new TextDecoder()
+  const slides = entries
+    .filter((entry) => /^ppt\/slides\/slide\d+\.xml$/.test(entry.name))
+    .sort((a, b) => Number(a.name.match(/\d+/)?.[0]) - Number(b.name.match(/\d+/)?.[0]))
+
+  if (!slides.length) throw new Error('No readable slides were found inside this PPTX file.')
+  const extracted = slides.map((entry, index) => {
+    const doc = xmlDocument(decoder.decode(entry.data))
+    const paragraphs = Array.from(doc.getElementsByTagName('a:p'))
+      .map((node) => Array.from(node.getElementsByTagName('a:t')).map((text) => text.textContent ?? '').join(''))
+      .map((text) => text.trim())
+      .filter(Boolean)
+    return { index, text: paragraphs.join('\n') }
+  }).filter((slide) => slide.text)
+  if (!extracted.length) throw new Error('No readable text was found in this PPTX file.')
+  return extracted.map((slide) => `Slide ${slide.index + 1}\n\n${slide.text}`).join('\n\n')
+}
+
+async function extractOdpText(file: File, source: string): Promise<string> {
+  const markup = source === 'fodp' ? await file.text() : await (async () => {
+    const entries = await readZip(await file.arrayBuffer())
+    const content = entries.find((entry) => entry.name === 'content.xml')
+    if (!content) throw new Error('Could not find content.xml inside this ODP file.')
+    return new TextDecoder().decode(content.data)
+  })()
+
+  const doc = xmlDocument(markup)
+  const pages = Array.from(doc.getElementsByTagName('draw:page'))
+  const slides = pages.map((page, index) => ({
+    index,
+    text: Array.from(page.getElementsByTagName('text:p'))
+      .map((node) => (node.textContent ?? '').trim())
+      .filter(Boolean)
+      .join('\n'),
+  })).filter((slide) => slide.text)
+  if (!slides.length) throw new Error('No readable slides were found inside this presentation.')
+  return slides.map((slide) => `Slide ${slide.index + 1}\n\n${slide.text}`).join('\n\n')
+}
+
+function dirname(path: string) {
+  const slash = path.lastIndexOf('/')
+  return slash < 0 ? '' : path.slice(0, slash + 1)
+}
+
+async function extractEpubText(file: File): Promise<string> {
+  const entries = await readZip(await file.arrayBuffer())
+  const byName = new Map(entries.map((entry) => [entry.name, entry]))
   const decoder = new TextDecoder()
 
-  while (offset + 30 < buf.length) {
-    if (view.getUint32(offset, true) !== 0x04034b50) break
-    const method = view.getUint16(offset + 8, true)
-    const compSize = view.getUint32(offset + 18, true)
-    const nameLen = view.getUint16(offset + 26, true)
-    const extraLen = view.getUint16(offset + 28, true)
-    const nameStart = offset + 30
-    const fileName = decoder.decode(buf.subarray(nameStart, nameStart + nameLen))
-    const dataStart = nameStart + nameLen + extraLen
-    const dataEnd = dataStart + compSize
+  const container = byName.get('META-INF/container.xml')
+  let opfPath = ''
+  if (container) {
+    const doc = xmlDocument(decoder.decode(container.data))
+    opfPath = doc.getElementsByTagName('rootfile')[0]?.getAttribute('full-path') ?? ''
+  }
+  const opf = opfPath ? byName.get(opfPath) : entries.find((entry) => entry.name.endsWith('.opf'))
 
-    if (fileName === 'word/document.xml') {
-      const compressed = buf.subarray(dataStart, dataEnd)
-      let xmlText: string
-      if (method === 0) {
-        xmlText = decoder.decode(compressed)
-      } else if (method === 8) {
-        const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'))
-        xmlText = await new Response(stream).text()
-      } else {
-        throw new Error('Unsupported DOCX compression method.')
-      }
-
-      const doc = new DOMParser().parseFromString(xmlText, 'application/xml')
-      const paragraphs = Array.from(doc.getElementsByTagName('w:p'))
-      return paragraphs
-        .map((p) =>
-          Array.from(p.getElementsByTagName('w:t'))
-            .map((t) => t.textContent ?? '')
-            .join('')
-        )
-        .filter((line) => line.length > 0)
-        .join('\n\n')
+  if (opf) {
+    const doc = xmlDocument(decoder.decode(opf.data))
+    const manifest = new Map<string, string>()
+    for (const item of Array.from(doc.getElementsByTagName('item'))) {
+      const id = item.getAttribute('id')
+      const href = item.getAttribute('href')
+      if (id && href) manifest.set(id, dirname(opf.name) + decodeURIComponent(href))
     }
-
-    offset = dataEnd
+    const spine = Array.from(doc.getElementsByTagName('itemref'))
+      .map((item) => manifest.get(item.getAttribute('idref') ?? ''))
+      .filter((path): path is string => Boolean(path))
+    const chapters = spine.map((path) => byName.get(path)).filter((entry) => entry !== undefined)
+    if (chapters.length) {
+      return chapters.map((entry) => htmlToText(decoder.decode(entry.data))).filter(Boolean).join('\n\n')
+    }
   }
 
-  throw new Error('Could not find word/document.xml inside this DOCX archive.')
+  const markup = entries.filter((entry) => /\.x?html?$/i.test(entry.name))
+  if (!markup.length) throw new Error('No readable chapters were found inside this EPUB.')
+  return markup.map((entry) => htmlToText(decoder.decode(entry.data))).filter(Boolean).join('\n\n')
+}
+
+function extractFb2Text(markup: string) {
+  const doc = xmlDocument(markup)
+  const title = Array.from(doc.getElementsByTagName('book-title'))[0]?.textContent?.trim()
+  const body = Array.from(doc.getElementsByTagName('p'))
+    .map((node) => (node.textContent ?? '').trim())
+    .filter(Boolean)
+    .join('\n\n')
+  return [title, body].filter(Boolean).join('\n\n')
 }
 
 function markdownToHtml(md: string): string {
@@ -206,17 +292,34 @@ export async function convertDocument(
     mdText = pages.map((p, i) => `## Page ${i + 1}\n\n${p}`).join('\n\n')
     htmlText = markdownToHtml(mdText)
   } else {
-    const raw = source === 'docx' ? await extractDocxText(file) : await file.text()
-    if (source === 'html') {
+    const raw = source === 'docx' ? await extractDocxText(file)
+      : source === 'odt' ? await extractOdtText(file)
+      : source === 'epub' ? await extractEpubText(file)
+      : source === 'pptx' || source === 'pptm' || source === 'ppsx' || source === 'ppsm' || source === 'potx' || source === 'potm'
+        ? await extractPptxText(file)
+      : source === 'odp' || source === 'otp' || source === 'fodp' ? await extractOdpText(file, source)
+      : await file.text()
+    if (source === 'epub') {
+      plainText = raw
+      mdText = raw
+      htmlText = markdownToHtml(raw)
+    } else if (source.startsWith('ppt') || source === 'odp' || source === 'otp' || source === 'fodp') {
+      plainText = raw
+      mdText = raw
+      htmlText = markdownToHtml(raw)
+    } else if (source === 'fb2') {
+      plainText = extractFb2Text(raw)
+      mdText = plainText
+      htmlText = markdownToHtml(plainText)
+    } else if (MARKUP_INPUTS.has(source)) {
       htmlText = raw
-      const doc = new DOMParser().parseFromString(raw, 'text/html')
-      plainText = (doc.body.textContent ?? '').trim()
+      plainText = htmlToText(raw)
       mdText = plainText
     } else if (source === 'rtf') {
       plainText = stripRtf(raw)
       mdText = plainText
       htmlText = markdownToHtml(plainText)
-    } else if (source === 'md') {
+    } else if (source === 'md' || source === 'markdown') {
       mdText = raw
       plainText = raw.replace(/^#{1,6}\s+/gm, '').replace(/[*_`]/g, '')
       htmlText = markdownToHtml(raw)

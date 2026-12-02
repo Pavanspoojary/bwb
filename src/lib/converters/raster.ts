@@ -17,6 +17,9 @@ export async function initRaster(wasm: string | Uint8Array) {
   ResourceLimits.listLength = 256n
 }
 
+/** TGA and JPEG 2000 reject the 32-bit float depth that HDR and PFM decode to. */
+const EIGHT_BIT_TARGETS = new Set(['tga', 'icb', 'vda', 'vst', 'jp2', 'j2k', 'j2c', 'jpc', 'jpt'])
+
 export function encodeRaster({ buffer, source, target, quality, maxWidth }: RasterRequest) {
   const settings = new MagickReadSettings()
   settings.format = source.toUpperCase() as MagickFormat
@@ -28,8 +31,12 @@ export function encodeRaster({ buffer, source, target, quality, maxWidth }: Rast
     if (maxWidth && image.width > maxWidth) {
       image.resize(maxWidth, Math.max(1, Math.round(image.height * maxWidth / image.width)))
     }
-    if (target === 'tga') {
-      image.depth = 8
+    if (EIGHT_BIT_TARGETS.has(target)) image.depth = 8
+    if (target === 'tga' || target === 'icb' || target === 'vda' || target === 'vst') {
+      // HDR/PFM carry a header comment that the TGA variants write as an ID field,
+      // and the ICB/VDA/VST readers then reject it.
+      image.comment = ''
+      image.label = ''
       image.settings.compression = CompressionMethod.NoCompression
     }
     if (target === 'jpeg') {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, ChevronDown, Cloud, Download, File as FileIcon, FolderOpen, HardDrive, Link2, LoaderCircle, Plus, Upload, X } from 'lucide-react'
+import { Check, ChevronDown, Download, File as FileIcon, FolderOpen, Link2, LoaderCircle, Plus, Upload, X } from 'lucide-react'
 import { convertFile, type FileOptions } from '../lib/converters/convert-file'
-import { fileCategory, fileExtension, formatLabel, formatsFor, normalizeExtension, type FileCategory } from '../lib/converters/file-formats'
+import { FILE_GROUPS, IMAGE_OUTPUTS, fileExtension, formatInfo, formatLabel, formatsFor, normalizeExtension, type FileCategory } from '../lib/converters/file-formats'
 import { formatBytes } from '../lib/converters/images'
 
 export interface PreferredFormat {
@@ -75,15 +75,12 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
 
     const additions = files.map((file) => {
       const source = normalizeExtension(fileExtension(file.name))
-      const category = fileCategory(source)
+      const info = formatInfo(source)
+      const category = info?.category
       const outputs = category ? formatsFor(category, source) : []
-      const defaultTarget = category && {
-        image: 'webp',
-        video: 'mp4',
-        audio: 'mp3',
-        document: source === 'pdf' ? 'png' : 'pdf',
-        data: 'json',
-      }[category]
+      const defaultTarget = category
+        ? category === 'document' && source === 'pdf' ? 'png' : FILE_GROUPS[category].default
+        : undefined
       const chosen = preferred?.source === source ? preferred.target : defaultTarget
       return {
         id: latestId.current++,
@@ -91,7 +88,11 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
         source,
         category,
         target: chosen && outputs.includes(chosen) ? chosen : outputs[0] ?? '',
-        error: category ? undefined : 'This file format is unsupported.',
+        error: !info
+          ? 'This extension is not in the format index yet — add it to the catalog or use a desktop tool.'
+          : category
+            ? undefined
+            : `${formatLabel(source)} is indexed as ${info.family} (${info.group.title}), but no in-browser engine can convert it yet.`,
       }
     })
     setItems((current) => [...current, ...additions])
@@ -198,7 +199,10 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
                     <FileIcon className="size-5 shrink-0 text-neutral-400" aria-hidden="true" />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium" title={item.file.name}>{item.file.name}</p>
-                      <p className="mt-1 text-xs text-neutral-400">{formatBytes(item.file.size)}</p>
+                      <p className="mt-1 truncate text-xs text-neutral-400">
+                        {formatBytes(item.file.size)} · {formatLabel(item.source)}
+                        {item.category ? ` → ${FILE_GROUPS[item.category].label}` : ''}
+                      </p>
                     </div>
                   </div>
                   <div className="col-start-2 row-start-1 flex items-center justify-end gap-2">
@@ -213,7 +217,7 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
                         {formatsFor(item.category, item.source).map((format) =>
                           <option key={format} value={format}>{formatLabel(format)}</option>
                         )}
-                        {item.category === 'image' && item.source !== 'svg' && <option value={item.source}>{formatLabel(item.source)} (keep)</option>}
+                        {item.category === 'image' && (IMAGE_OUTPUTS as readonly string[]).includes(item.source) && <option value={item.source}>{formatLabel(item.source)} (keep)</option>}
                       </select>
                     )}
                     <button
@@ -230,7 +234,7 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
                     </a>
                   )}
                   {active === item.id && <p role="status" className="col-span-2 flex items-center gap-2 text-sm text-neutral-300 sm:col-span-1"><LoaderCircle className="size-4 motion-safe:animate-spin" /> Converting</p>}
-                  {item.error && <p role="alert" className="col-span-full text-sm text-red-300">{item.error}</p>}
+                  {item.error && <p role="alert" className="col-span-full max-w-prose text-sm text-neutral-400">{item.error}</p>}
                 </li>
               ))}
             </ul>
@@ -292,46 +296,6 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
                     <FolderOpen className="size-4 text-amber-300" aria-hidden="true" />
                     <span>From Device</span>
                   </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setSourceMenuOpen(false)
-                      setUrlOpen(false)
-                      setSourceNotice('Dropbox picker is not connected yet. Download the file locally or paste a direct link via From URL.')
-                    }}
-                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-sm text-neutral-200 hover:bg-neutral-800"
-                  >
-                    <Cloud className="size-4 text-neutral-400" aria-hidden="true" />
-                    <span>From Dropbox</span>
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setSourceMenuOpen(false)
-                      setUrlOpen(false)
-                      setSourceNotice('Google Drive picker is not connected yet. Download the file locally or paste a direct link via From URL.')
-                    }}
-                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-sm text-neutral-200 hover:bg-neutral-800"
-                  >
-                    <HardDrive className="size-4 text-neutral-400" aria-hidden="true" />
-                    <span>From Google Drive</span>
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setSourceMenuOpen(false)
-                      setUrlOpen(false)
-                      setSourceNotice('OneDrive picker is not connected yet. Download the file locally or paste a direct link via From URL.')
-                    }}
-                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-sm text-neutral-200 hover:bg-neutral-800"
-                  >
-                    <Cloud className="size-4 text-neutral-400" aria-hidden="true" />
-                    <span>From OneDrive</span>
-                  </button>
-                  <div className="my-1 border-t border-neutral-800" />
                   <button
                     type="button"
                     role="menuitem"

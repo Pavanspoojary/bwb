@@ -1,4 +1,6 @@
-export type DataFormat = 'json' | 'csv' | 'tsv' | 'yaml' | 'xml' | 'env' | 'toml' | 'ini' | 'ndjson' | 'sql' | 'md' | 'html'
+export type DataFormat =
+  | 'json' | 'json5' | 'jsonc' | 'csv' | 'tsv' | 'yaml' | 'xml' | 'env'
+  | 'toml' | 'ini' | 'properties' | 'ndjson' | 'sql' | 'md' | 'html'
 
 export type JsonValue =
   | string
@@ -25,6 +27,100 @@ function parseScalar(raw: string): JsonValue {
     return s.slice(1, -1)
   }
   return s
+}
+
+/** JSON5/JSONC comments, trailing commas, single quotes and bare keys. */
+function normalizeJson5(input: string) {
+  let text = ''
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i]
+    const next = input[i + 1]
+    if (ch === '/' && next === '/') {
+      while (i < input.length && input[i] !== '\n') i++
+      text += '\n'
+    } else if (ch === '/' && next === '*') {
+      i += 2
+      while (i < input.length && !(input[i] === '*' && input[i + 1] === '/')) i++
+      i++
+    } else if (ch === '"' || ch === "'") {
+      const quote = ch
+      text += '"'
+      i++
+      for (; i < input.length; i++) {
+        const c = input[i]
+        if (c === '\\') {
+          const esc = input[i + 1] ?? ''
+          if (esc === quote) text += quote === '"' ? '\\"' : "'"
+          else if (esc === '"') text += '\\"'
+          else text += `\\${esc}`
+          i++
+        } else if (c === quote) {
+          text += '"'
+          break
+        } else if (c === '"') {
+          text += '\\"'
+        } else {
+          text += c
+        }
+      }
+    } else {
+      text += ch
+    }
+  }
+
+  // Remove trailing commas and quote bare keys, skipping string bodies.
+  const out: string[] = []
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]
+    if (ch === '"') {
+      out.push(ch)
+      for (i++; i < text.length; i++) {
+        out.push(text[i])
+        if (text[i] === '\\') out.push(text[++i] ?? '')
+        else if (text[i] === '"') break
+      }
+      continue
+    }
+    if (ch === ',') {
+      let j = i + 1
+      while (/\s/.test(text[j] ?? '')) j++
+      if (text[j] === '}' || text[j] === ']') continue
+    }
+    if (ch === '{' || ch === ',') {
+      let j = i + 1
+      while (/\s/.test(text[j] ?? '')) j++
+      const match = /^[A-Za-z_$][\w$]*/.exec(text.slice(j))
+      if (match) {
+        let k = j + match[0].length
+        while (/\s/.test(text[k] ?? '')) k++
+        if (text[k] === ':') {
+          out.push(ch, text.slice(i + 1, j), `"${match[0]}"`)
+          i = k - 1
+          continue
+        }
+      }
+    }
+    out.push(ch)
+  }
+  return out.join('')
+}
+
+function parseProperties(input: string): JsonValue {
+  const obj: { [key: string]: JsonValue } = Object.create(null)
+  const lines = input.replace(/\\\r?\n\s*/g, '').split(/\r?\n/)
+  const unescape = (s: string) => s.replace(/\\(u[0-9a-fA-F]{4}|.)/g, (_, esc: string) =>
+    esc.startsWith('u') ? String.fromCharCode(parseInt(esc.slice(1), 16))
+      : ({ n: '\n', r: '\r', t: '\t', f: '\f' }[esc] ?? esc)
+  )
+
+  for (const raw of lines) {
+    const line = raw.trim()
+    if (!line || line.startsWith('#') || line.startsWith('!')) continue
+    const match = line.match(/^([^=:\s]+)\s*[=:]?\s*(.*)$/)
+    if (!match) continue
+    obj[unescape(match[1])] = parseScalar(unescape(match[2]))
+  }
+  return obj
 }
 
 function parseDelimited(input: string, delimiter: string): JsonValue[] {
@@ -323,6 +419,14 @@ function toEnv(value: JsonValue, prefix = ''): string {
   return `VALUE=${String(value ?? '')}`
 }
 
+function toProperties(value: JsonValue, prefix = ''): string {
+  if (!isPlainObject(value)) return `${prefix || 'value'}=${typeof value === 'object' ? JSON.stringify(value) : String(value ?? '')}`
+  return Object.entries(value).flatMap(([key, item]) => {
+    const path = prefix ? `${prefix}.${key}` : key
+    return isPlainObject(item) ? [toProperties(item, path)] : [`${path}=${typeof item === 'object' ? JSON.stringify(item) : String(item ?? '')}`]
+  }).join('\n')
+}
+
 function parseIni(input: string): JsonValue {
   const root: { [key: string]: JsonValue } = {}
   let section: { [key: string]: JsonValue } = root
@@ -452,7 +556,9 @@ export function convertData(
   let parsed: JsonValue
   switch (from) {
     case 'json':
-      parsed = JSON.parse(input) as JsonValue
+    case 'json5':
+    case 'jsonc':
+      parsed = JSON.parse(from === 'json' ? input : normalizeJson5(input)) as JsonValue
       break
     case 'csv':
       parsed = parseDelimited(input, ',')
@@ -472,6 +578,9 @@ export function convertData(
     case 'ini':
       parsed = parseIni(input)
       break
+    case 'properties':
+      parsed = parseProperties(input)
+      break
     case 'toml':
       parsed = parseToml(input)
       break
@@ -489,6 +598,8 @@ export function convertData(
 
   switch (to) {
     case 'json':
+    case 'json5':
+    case 'jsonc':
       return JSON.stringify(parsed, null, pretty ? 2 : undefined)
     case 'csv':
       return toDelimited(parsed, ',')
@@ -509,6 +620,8 @@ export function convertData(
       return toIniOrToml(parsed, true)
     case 'ini':
       return toIniOrToml(parsed, false)
+    case 'properties':
+      return toProperties(parsed)
     case 'ndjson':
       return toNdjson(parsed)
     case 'sql':

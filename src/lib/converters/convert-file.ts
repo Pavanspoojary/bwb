@@ -1,6 +1,6 @@
 import { convertData, type DataFormat } from './data'
 import { convertImageFile, type ImageTargetFormat } from './images'
-import type { FileCategory, ImageOutput, MediaOutput, RasterFormat } from './file-formats'
+import type { FileCategory, ImageOutput, RasterFormat } from './file-formats'
 import type { RasterRequest } from './raster'
 
 export interface FileOptions {
@@ -30,20 +30,24 @@ async function convertRaster(request: RasterRequest): Promise<Blob> {
   }
 }
 
+const SIZE_LIMIT_MB: Record<FileCategory, number> = {
+  image: 100, document: 100, spreadsheet: 100, data: 10,
+  email: 100, archive: 300, subtitle: 10, mesh: 200,
+}
+
 export async function convertFile(file: File, category: FileCategory, source: string, target: string, options: FileOptions) {
-  const limit = category === 'data' ? 10 : 100
+  const limit = SIZE_LIMIT_MB[category]
   if (file.size > limit * 1024 * 1024) throw new Error(`This file exceeds the ${limit} MB limit.`)
   if (!file.size) throw new Error('This file is empty.')
   if (category === 'data') {
     const input = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer())
+    if (target === 'xlsx' || target === 'ods') {
+      const { sheetFromJson, writeSpreadsheet } = await import('./spreadsheet')
+      return writeSpreadsheet([sheetFromJson(JSON.parse(convertData(input, source as DataFormat, 'json')))], target)
+    }
     const output = convertData(input, source as DataFormat, target as DataFormat)
     return new Blob([output], { type: 'text/plain;charset=utf-8' })
   }
-  if (category === 'audio' || category === 'video') {
-    const { convertMedia } = await import('./media')
-    return convertMedia(file, source, target as MediaOutput)
-  }
-
   if (category === 'document') {
     const { convertDocument } = await import('./documents')
     return convertDocument(
@@ -53,6 +57,44 @@ export async function convertFile(file: File, category: FileCategory, source: st
       options.quality,
       options.maxWidth
     )
+  }
+
+  if (category === 'spreadsheet') {
+    const { convertSpreadsheet } = await import('./spreadsheet')
+    return convertSpreadsheet(
+      file,
+      source as import('./spreadsheet').SpreadsheetInput,
+      target as import('./spreadsheet').SpreadsheetOutput
+    )
+  }
+
+  if (category === 'email') {
+    const { convertEmail } = await import('./email')
+    return convertEmail(
+      file,
+      source as import('./email').EmailInput,
+      target as import('./email').EmailOutput
+    )
+  }
+
+  if (category === 'archive') {
+    const { convertArchive } = await import('./archive')
+    return convertArchive(file, source, target as import('./archive').ArchiveTarget)
+  }
+
+  if (category === 'subtitle') {
+    const { convertSubtitles } = await import('./subtitles')
+    const input = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer())
+    const output = convertSubtitles(input, source, target as import('./subtitles').SubtitleTarget)
+    return new Blob([output], { type: 'text/plain;charset=utf-8' })
+  }
+
+  if (category === 'mesh') {
+    const { parseMesh, serializeMesh } = await import('./mesh')
+    const mesh = parseMesh(await file.arrayBuffer(), source)
+    const output = serializeMesh(mesh, target as import('./mesh').MeshTarget, file.name.replace(/\.[^.]+$/, ''))
+    const part: BlobPart = typeof output === 'string' ? output : output.buffer as ArrayBuffer
+    return new Blob([part], { type: target === 'glb' ? 'model/gltf-binary' : 'text/plain;charset=utf-8' })
   }
 
   if (source === 'svg') {

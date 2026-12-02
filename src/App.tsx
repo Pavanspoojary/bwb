@@ -4,6 +4,7 @@ import { FileConverter, type PreferredFormat } from './components/FileConverter'
 import { FormatCatalog } from './components/FormatCatalog'
 import { Workbench } from './components/Workbench'
 import { CONVERSION_COUNT } from './lib/converters/file-formats'
+import { CATALOG_EXTENSION_COUNT } from './lib/converters/catalog'
 import imageMagickNotice from '../node_modules/@imagemagick/magick-wasm/NOTICE?url'
 import imageMagickLicense from '../node_modules/@imagemagick/magick-wasm/LICENSE?url'
 
@@ -74,7 +75,12 @@ export function App() {
         <section className="pb-9 pt-12 sm:pb-12 sm:pt-18" aria-labelledby="main-heading">
           <div className="mb-7 text-center sm:mb-9">
             <h1 id="main-heading" className="text-[clamp(2.5rem,7vw,4.25rem)] font-semibold leading-none tracking-[-0.055em]">File converter</h1>
-            <p className="mt-4 text-base text-neutral-400">{CONVERSION_COUNT.toLocaleString('en-US')} conversions for images, video, audio, documents and data.</p>
+            <p className="mt-4 text-base text-neutral-400">
+              {CONVERSION_COUNT.toLocaleString('en-US')} live conversions for images, documents, spreadsheets, data, email, archives, subtitles and 3D meshes.
+            </p>
+            <p className="mt-1 text-sm text-neutral-500">
+              {CATALOG_EXTENSION_COUNT.toLocaleString('en-US')} extensions indexed — every format in the catalog is recognised, and the ones marked live convert on your device.
+            </p>
           </div>
           <FileConverter preferred={preferred} />
           <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm text-neutral-400">
@@ -98,10 +104,7 @@ export function App() {
           <summary className="cursor-pointer hover:text-white">Open-source licenses</summary>
           <ul className="mt-3 space-y-2">
             <li className="flex flex-wrap gap-2"><a className="underline" href={imageMagickLicense}>ImageMagick license</a><a className="underline" href={imageMagickNotice}>Notices</a></li>
-            <li className="flex flex-wrap gap-2">
-              <a className="underline" href="https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v0.12.10">FFmpeg.wasm source</a>
-              <a className="underline" href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">GPL v2</a>
-            </li>
+            <li className="flex flex-wrap gap-2"><a className="underline" href="https://mozilla.github.io/pdf.js/">PDF.js (Apache-2.0)</a></li>
           </ul>
         </details>
       </footer>
