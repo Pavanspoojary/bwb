@@ -13,7 +13,9 @@ import {
   Monitor,
   Music,
   Palette,
+  ScanFace,
   Search,
+  ShieldCheck,
 } from 'lucide-react'
 import { Link } from '../lib/seo/router'
 import { CONVERSION_COUNT } from '../lib/converters/file-formats'
@@ -25,7 +27,7 @@ import { Stage } from '../kit/stage'
 import { Window } from '../kit/window'
 import './BwbHub.css'
 
-type ToolFilter = 'all' | 'pdf' | 'image' | 'video' | 'audio' | 'data' | 'hardware'
+type ToolFilter = 'all' | 'pdf' | 'image' | 'video' | 'audio' | 'data' | 'hardware' | 'id'
 
 interface HubTool {
   id: string
@@ -164,6 +166,42 @@ const HUB_TOOLS: HubTool[] = [
     keywords: 'gamepad controller joystick drift xbox ps5 dualsense rumble',
     icon: Gamepad2,
   },
+  {
+    id: 'id-suite',
+    title: 'ID & Exam Prep Suite',
+    description: 'Passport photo, signature resizer, KB compressor & print sheets.',
+    to: '/id-tools/',
+    category: 'id',
+    keywords: 'passport photo signature upsc ssc visa print sheet kb compressor',
+    icon: ScanFace,
+  },
+  {
+    id: 'passport-photo-tool',
+    title: 'Passport Photo & Print Sheet',
+    description: '35x45 mm / 2x2 in cropper and 300 DPI 4x6 / A4 print sheets.',
+    to: '/id-tools/passport-photo/',
+    category: 'id',
+    keywords: 'passport photo maker 35x45 2x2 print sheet 4x6 a4',
+    icon: ScanFace,
+  },
+  {
+    id: 'kb-compressor-tool',
+    title: '20KB / 50KB / 100KB Compressor',
+    description: 'Compress images & PDFs to exact portal KB upload limits.',
+    to: '/id-tools/image-compressor/',
+    category: 'id',
+    keywords: '20kb 50kb 100kb image pdf compressor target size',
+    icon: FileText,
+  },
+  {
+    id: 'visa-validator-tool',
+    title: 'Visa & Upload Validator',
+    description: 'Check visa dimensions, signature size & portal upload rules.',
+    to: '/id-tools/visa-checker/',
+    category: 'id',
+    keywords: 'visa dimension checker upload requirement validator upsc ssc',
+    icon: ShieldCheck,
+  },
 ]
 
 const FILTERS: { id: ToolFilter; label: string }[] = [
@@ -174,6 +212,7 @@ const FILTERS: { id: ToolFilter; label: string }[] = [
   { id: 'audio', label: 'Audio' },
   { id: 'data', label: 'Data' },
   { id: 'hardware', label: 'Hardware' },
+  { id: 'id', label: 'ID & Exam' },
 ]
 
 type DemoState = { phase: 'ready' | 'working' | 'done' }

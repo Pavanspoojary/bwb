@@ -36,7 +36,7 @@ export interface Fact {
   value: string
 }
 
-export type RouteKind = 'home' | 'index' | 'devices' | 'category' | 'format' | 'pair' | 'about' | 'privacy' | 'notFound'
+export type RouteKind = 'home' | 'index' | 'devices' | 'idTools' | 'category' | 'format' | 'pair' | 'about' | 'privacy' | 'notFound'
 
 export interface Page {
   kind: RouteKind
@@ -58,6 +58,7 @@ export interface Page {
   category?: FileCategory
   format?: string
   deviceTool?: string
+  idTool?: string
 }
 
 export interface Pair {
@@ -284,6 +285,7 @@ export function categoryFaqs(category: FileCategory, source?: string, target?: s
 const HOME_PATH = '/'
 const INDEX_PATH = '/converter/'
 const DEVICES_PATH = '/devices/'
+const ID_TOOLS_PATH = '/id-tools/'
 const ABOUT_PATH = '/about/'
 const PRIVACY_PATH = '/privacy/'
 
@@ -502,6 +504,7 @@ function homePage(): Page {
       ...popular.map((pair) => ({ label: `${formatLabel(pair.source)} to ${formatLabel(pair.target)}`, href: pairPath(pair.source, pair.target) })),
       { label: 'All converters', href: INDEX_PATH },
       { label: 'Device testing suite', href: DEVICES_PATH },
+      { label: 'ID & exam prep suite', href: ID_TOOLS_PATH },
       { label: 'About', href: ABOUT_PATH },
       { label: 'Privacy', href: PRIVACY_PATH },
     ],
@@ -768,6 +771,184 @@ function deviceToolPage(tool: DeviceToolSeo): Page {
   }
 }
 
+export interface IdToolSeo {
+  id: string
+  name: string
+  title: string
+  description: string
+  intro: string
+  faqQ: string
+  faqA: string
+}
+
+export const ID_TOOLS_SEO: IdToolSeo[] = [
+  {
+    id: 'passport-photo',
+    name: 'Passport photo maker',
+    title: 'Passport Photo Maker — 35x45 mm & 2x2 in Cropper',
+    description: 'Create 35x45 mm India/UK/Schengen or 2x2 in US passport photos with head alignment guides, background fill, and exact KB limits.',
+    intro: 'Crop, zoom, and align passport or visa photos to official 35x45 mm or 2x2 in dimensions directly in your browser.',
+    faqQ: 'Which passport photo sizes are included?',
+    faqA: 'India/UK/Schengen (35x45 mm at 413x531 px), US (2x2 in at 600x600 px), Japan/China (33x48 mm), and custom pixel sizes.',
+  },
+  {
+    id: 'signature-resizer',
+    name: 'Signature resizer',
+    title: 'Signature Resizer — UPSC, SSC, GATE & Exam Prep',
+    description: 'Resize scanned signatures to exact pixel dimensions and 20 KB or 50 KB limits, with automatic paper-background whitening.',
+    intro: 'Resize and clean scanned signatures for UPSC, SSC, GATE, JEE, and passport portals with pure white background cleanup.',
+    faqQ: 'How does paper-background whitening work?',
+    faqA: 'A luminance threshold converts off-white or gray scanned paper pixels to pure #ffffff while keeping dark ink sharp.',
+  },
+  {
+    id: 'photo-signature-joiner',
+    name: 'Photo and signature joiner',
+    title: 'Photo and Signature Joiner — Combine Into One Image',
+    description: 'Combine your passport photo and signature vertically or side-by-side into a single upload-ready JPG under your target KB size.',
+    intro: 'Merge your photo and signature onto one clean white canvas for exam portals that require a single combined image.',
+    faqQ: 'Can I cap the combined file size?',
+    faqA: 'Yes. Set a target KB limit and the joiner automatically tunes JPEG quality to stay below your portal limit.',
+  },
+  {
+    id: 'image-compressor',
+    name: 'Image compressor (20KB / 50KB / 100KB)',
+    title: 'Image Compressor to 20KB, 50KB or 100KB',
+    description: 'Compress JPG or WebP images to an exact 20 KB, 50 KB, or 100 KB target size locally in your browser using binary-search quality.',
+    intro: 'Hit strict 20 KB, 50 KB, or 100 KB portal limits without guesswork using binary-search JPEG/WebP compression.',
+    faqQ: 'How does it hit an exact KB target?',
+    faqA: 'It binary-searches JPEG or WebP quality (and gently scales down only if minimum quality still exceeds your target KB).',
+  },
+  {
+    id: 'pdf-compressor',
+    name: 'PDF compressor to target size',
+    title: 'PDF Compressor to Target KB Size — Local Browser',
+    description: 'Compress multi-page PDF documents to fit strict 100 KB, 200 KB, or 500 KB upload limits locally in your browser.',
+    intro: 'Reduce PDF file size to meet strict 100 KB, 200 KB, or 500 KB portal limits without uploading sensitive documents.',
+    faqQ: 'Are my PDFs uploaded to a server?',
+    faqA: 'No. PDF pages are rendered and compressed locally in your browser memory using PDF.js.',
+  },
+  {
+    id: 'visa-checker',
+    name: 'Visa photo dimension checker',
+    title: 'Visa Photo Dimension Checker — US, Schengen & UK',
+    description: 'Verify pixel resolution, aspect ratio, file size limit, and light background corners for US DS-160, Schengen, UK, and Canada visas.',
+    intro: 'Check your visa photo against official pixel, aspect ratio, file size, and corner-brightness rules before uploading.',
+    faqQ: 'What does the visa checker inspect?',
+    faqA: 'It checks minimum width/height pixels, aspect ratio tolerance, max KB size, and top-corner background brightness.',
+  },
+  {
+    id: 'print-sheet',
+    name: 'Passport photo printing sheet generator',
+    title: 'Passport Photo Print Sheet Generator — 4x6 & A4',
+    description: 'Arrange multiple passport photos onto 4x6 in, A4, or US Letter 300 DPI sheets with cut guides and export as PNG or Print PDF.',
+    intro: 'Tile passport photos onto 4x6 in, A4, or Letter sheets at 300 DPI ready for home or photo-lab printing.',
+    faqQ: 'Can I export the print sheet as a PDF?',
+    faqA: 'Yes. Every generated sheet exports as both a high-resolution 300 DPI PNG and a ready-to-print PDF.',
+  },
+  {
+    id: 'upload-validator',
+    name: 'Document upload requirement validator',
+    title: 'Document Upload Requirement Validator — Exam & Visa',
+    description: 'Validate file extension, min/max KB size, and pixel dimensions against UPSC, SSC, and custom portal upload rules.',
+    intro: 'Test any image or PDF against portal file-type, KB range, and pixel dimension rules before submitting your form.',
+    faqQ: 'Can I customize the validation rules?',
+    faqA: 'Yes. Pick a preset like UPSC or SSC, or edit the min/max KB and allowed extensions directly.',
+  },
+]
+
+const ID_TOOL_BY_ID = new Map(ID_TOOLS_SEO.map((t) => [t.id, t]))
+
+export function idToolPath(id: string) {
+  return `${ID_TOOLS_PATH}${id}/`
+}
+
+function idToolsPage(): Page {
+  return {
+    kind: 'idTools',
+    path: ID_TOOLS_PATH,
+    title: withBrand('ID & Exam Prep Suite — Passport Photo, Signature & PDF KB'),
+    description: 'Passport photo maker, signature resizer, photo/signature joiner, 20KB/50KB/100KB image & PDF compressor, print sheet & upload validator.',
+    h1: 'ID & exam prep suite',
+    intro: [
+      'Prepare passport photos, exam signatures, exact-KB images and PDFs, 300 DPI print sheets, and validated uploads locally in your browser.',
+      'Built for government, university, and visa portals with zero server uploads.',
+    ],
+    indexable: true,
+    priority: 0.9,
+    updated: UPDATED,
+    crumbs: [{ label: 'ID & exam prep suite', href: ID_TOOLS_PATH }],
+    links: [
+      ...ID_TOOLS_SEO.map((t) => ({ label: t.name, href: idToolPath(t.id) })),
+      { label: 'All converters', href: INDEX_PATH },
+      { label: 'Device testing suite', href: DEVICES_PATH },
+      { label: 'Home', href: HOME_PATH },
+    ],
+    faqs: [
+      { q: 'Are my passport photos or documents uploaded?', a: 'No. Every crop, signature cleanup, PDF compression, and validation runs locally in your browser.' },
+      { q: 'Can I compress images to 20 KB or 50 KB?', a: 'Yes. The image compressor binary-searches quality to fit under 20 KB, 50 KB, 100 KB, or any custom KB target.' },
+    ],
+    facts: [
+      { label: 'Prep tools', value: '8' },
+      { label: 'Upload required', value: 'No' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: [
+      'Pick any of the 8 ID and exam prep tools.',
+      'Upload your photo, signature, or PDF locally.',
+      'Download the portal-ready output.',
+    ],
+    benefits: [
+      '8 portal-ready ID & exam tools in one workspace',
+      'Exact KB targeting for strict upload forms',
+      'Zero server uploads or watermarks',
+    ],
+  }
+}
+
+function idToolPage(tool: IdToolSeo): Page {
+  return {
+    kind: 'idTools',
+    path: idToolPath(tool.id),
+    title: withBrand(tool.title),
+    description: tool.description,
+    h1: tool.name,
+    intro: [
+      tool.intro,
+      'Runs 100% locally in your browser with zero uploads or signups.',
+    ],
+    indexable: true,
+    priority: 0.85,
+    updated: UPDATED,
+    crumbs: [
+      { label: 'ID & exam prep suite', href: ID_TOOLS_PATH },
+      { label: tool.name, href: idToolPath(tool.id) },
+    ],
+    links: [
+      { label: 'All ID & exam tools', href: ID_TOOLS_PATH },
+      ...ID_TOOLS_SEO.filter((t) => t.id !== tool.id).map((t) => ({ label: t.name, href: idToolPath(t.id) })),
+      { label: 'All converters', href: INDEX_PATH },
+    ],
+    faqs: [
+      { q: tool.faqQ, a: tool.faqA },
+      { q: 'Is this tool private?', a: 'Yes. All processing happens locally in your browser with zero file uploads.' },
+    ],
+    facts: [
+      { label: 'Execution', value: 'Browser-native' },
+      { label: 'Upload required', value: 'No' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: [
+      `Use the ${tool.name.toLowerCase()} panel above.`,
+      'Download your output and verify against portal rules.',
+    ],
+    benefits: [
+      'Instant browser-native processing',
+      'Zero uploads or watermarks',
+    ],
+    idTool: tool.id,
+  }
+}
+
 function aboutPage(): Page {
   return {
     kind: 'about',
@@ -881,8 +1062,16 @@ export function pageFor(path: string): Page {
   if (normalized === HOME_PATH) return homePage()
   if (normalized === INDEX_PATH) return indexPage()
   if (normalized === DEVICES_PATH) return devicesPage()
+  if (normalized === ID_TOOLS_PATH) return idToolsPage()
   if (normalized === ABOUT_PATH) return aboutPage()
   if (normalized === PRIVACY_PATH) return privacyPage()
+
+  const idToolMatch = /^\/id-tools\/([a-z0-9-]+)\/$/.exec(normalized)
+  if (idToolMatch) {
+    const tool = ID_TOOL_BY_ID.get(idToolMatch[1])
+    if (tool) return idToolPage(tool)
+    return notFoundPage(normalized)
+  }
 
   const deviceMatch = /^\/devices\/([a-z0-9-]+)\/$/.exec(normalized)
   if (deviceMatch) {
@@ -926,6 +1115,8 @@ export function allPages(): Page[] {
     indexPage(),
     devicesPage(),
     ...DEVICE_TOOLS_SEO.map(deviceToolPage),
+    idToolsPage(),
+    ...ID_TOOLS_SEO.map(idToolPage),
     ...FILE_CATEGORIES.map(categoryHub),
     ...LIVE_FORMATS.map(formatPage),
     ...PAIRS.map(pairPage),
