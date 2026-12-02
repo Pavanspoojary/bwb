@@ -7,19 +7,14 @@ import { Workbench } from './components/Workbench'
 import { SeoPageView } from './components/SeoPageView'
 import { applyHead, headFor } from './lib/seo/meta'
 import { usePathname, Link } from './lib/seo/router'
-import { PAIRS, categoryPath, pairPath, pageFor } from './lib/seo/pages'
-import { CATEGORY_COPY } from './lib/seo/copy'
-import { CONVERSION_COUNT, FILE_CATEGORIES, formatLabel } from './lib/converters/file-formats'
+import { pageFor } from './lib/seo/pages'
+import { CONVERSION_COUNT } from './lib/converters/file-formats'
 import imageMagickNotice from '../node_modules/@imagemagick/magick-wasm/NOTICE?url'
 import imageMagickLicense from '../node_modules/@imagemagick/magick-wasm/LICENSE?url'
 
 function BwbMark() {
   return <img src="/bwb-mark.svg" width="23" height="23" alt="" aria-hidden="true" />
 }
-
-const POPULAR_PAIRS = PAIRS
-  .filter((pair) => ['png-to-jpg', 'heic-to-jpg', 'pdf-to-png', 'pdf-to-txt', 'mp4-to-mp3', 'mov-to-mp4', 'wav-to-mp3', 'docx-to-txt', 'xlsx-to-csv', 'csv-to-json', 'json-to-yaml', 'epub-to-md', 'srt-to-vtt', 'obj-to-stl', 'png-to-pdf', 'webp-to-png', 'svg-to-png', 'zip-to-tar'].includes(pair.slug))
-  .slice(0, 12)
 
 function ConverterHome() {
   return (
@@ -35,35 +30,6 @@ function ConverterHome() {
         <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm text-neutral-400">
           <LockKeyhole className="size-3.5 shrink-0 text-brand-signal" aria-hidden="true" /> Your files stay on your device.
         </p>
-      </section>
-
-      <section aria-labelledby="popular-heading" className="border-t border-neutral-800 pt-7 sm:pt-9">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 id="popular-heading" className="text-xl font-semibold tracking-tight">Popular conversions</h2>
-          <Link to="/converter/" className="text-sm text-brand-signal hover:underline">All converters →</Link>
-        </div>
-        <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {POPULAR_PAIRS.map((pair) => (
-            <li key={pair.slug}>
-              <Link
-                to={pairPath(pair.source, pair.target)}
-                className="flex items-center justify-between gap-2 rounded-lg border border-neutral-800 bg-converter-surface px-3 py-2.5 text-sm text-neutral-200 transition-colors hover:border-brand-signal/60 hover:text-brand-signal"
-              >
-                <span className="truncate">{formatLabel(pair.source)} <span className="text-neutral-500">to</span> {formatLabel(pair.target)}</span>
-                <span aria-hidden="true" className="text-neutral-600">→</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <ul className="mt-3 flex flex-wrap gap-1.5">
-          {FILE_CATEGORIES.map((category) => (
-            <li key={category}>
-              <Link to={categoryPath(category)} className="inline-block rounded-md bg-neutral-900 px-2.5 py-1.5 text-xs text-neutral-300 hover:bg-neutral-800 hover:text-brand-signal">
-                {CATEGORY_COPY[category].label} converter
-              </Link>
-            </li>
-          ))}
-        </ul>
       </section>
 
       <FormatCatalog />

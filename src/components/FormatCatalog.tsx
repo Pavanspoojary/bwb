@@ -1,225 +1,150 @@
 import { useMemo, useState } from 'react'
-import { Search } from 'lucide-react'
-import { CATALOG, CATALOG_EXTENSION_COUNT, CATALOG_GROUP_EXTENSIONS } from '../lib/converters/catalog'
-import {
-  CONVERSION_COUNT,
-  FILE_CATEGORIES,
-  FILE_GROUPS,
-  fileCategory,
-  formatLabel,
-  formatsFor,
-  normalizeExtension,
-  type FileCategory,
-} from '../lib/converters/file-formats'
-import { Link } from '../lib/seo/router.tsx'
-import { formatPath, pairPath } from '../lib/seo/pages.ts'
+import { ChevronDown, Search } from 'lucide-react'
+import { CATALOG } from '../lib/converters/catalog'
+import { FILE_CATEGORIES, FILE_GROUPS, formatLabel, normalizeExtension, type FileCategory } from '../lib/converters/file-formats'
+import { categoryPath, formatPath, formatSlug, formatFromSlug, pairFromSlug, pairPath, PAIRS, PAIRS_BY_CATEGORY } from '../lib/seo/pages'
+import { Link } from '../lib/seo/router'
 
-const POPULAR: { source: string; target: string }[] = [
-  { source: 'png', target: 'jpeg' },
-  { source: 'webp', target: 'png' },
-  { source: 'svg', target: 'png' },
-  { source: 'heic', target: 'jpeg' },
-  { source: 'jpeg', target: 'pdf' },
-  { source: 'mov', target: 'mp4' },
-  { source: 'mp4', target: 'mp3' },
-  { source: 'wav', target: 'mp3' },
-  { source: 'docx', target: 'txt' },
-  { source: 'epub', target: 'md' },
-  { source: 'xlsx', target: 'csv' },
-  { source: 'csv', target: 'json' },
-  { source: 'eml', target: 'txt' },
-  { source: 'srt', target: 'vtt' },
-  { source: 'glb', target: 'obj' },
-]
+const POPULAR = ['png-to-jpg', 'heic-to-jpg', 'pdf-to-png', 'mov-to-mp4', 'mp4-to-mp3', 'csv-to-json']
+  .map(pairFromSlug)
+  .filter((pair) => pair !== undefined)
 
-interface Row {
-  ext: string
-  canonical: string
-  family: string
-  group: string
-  category?: FileCategory
-}
-
-const ROWS: Row[] = CATALOG.flatMap((group) =>
-  group.families.flatMap((family) =>
-    family.exts.map((ext) => {
-      const canonical = normalizeExtension(ext)
-      return {
-        ext,
-        canonical,
-        family: family.label,
-        group: group.title,
-        category: fileCategory(canonical),
-      }
-    })
-  )
+const FORMATS = CATALOG.flatMap(({ id, title, families }) =>
+  families.flatMap(({ label, exts }) => exts.map((ext) => {
+    const canonical = normalizeExtension(ext)
+    return { ext, canonical, label, id, title, available: !!formatFromSlug(formatSlug(canonical)) }
+  }))
 )
 
+const PAIR_PAGE_SIZE = 12
+const FORMAT_PAGE_SIZE = 24
+const CONTROL = 'min-h-10 rounded-md border border-neutral-700 bg-converter-surface px-3 text-sm text-neutral-200'
+const LINK = 'block rounded-sm px-2 py-2.5 text-sm text-neutral-200 hover:bg-neutral-900 hover:text-brand-signal focus-visible:outline-2 focus-visible:outline-brand-signal'
+const MORE = 'mt-2 rounded-sm px-2 py-2 text-sm font-medium text-brand-signal hover:underline focus-visible:outline-2 focus-visible:outline-brand-signal'
+
 export function FormatCatalog() {
-  const [category, setCategory] = useState<FileCategory | null>(null)
-  const [groupId, setGroupId] = useState<string | null>(null)
+  const [category, setCategory] = useState<FileCategory | ''>('')
+  const [group, setGroup] = useState('')
   const [query, setQuery] = useState('')
-  const [limit, setLimit] = useState(24)
+  const [pairLimit, setPairLimit] = useState(PAIR_PAGE_SIZE)
+  const [formatLimit, setFormatLimit] = useState(FORMAT_PAGE_SIZE)
 
-  const searching = query.trim().length > 0 || groupId !== null
-
+  const needle = query.trim().toLowerCase().replace(/^\./, '')
+  const [from, to] = needle.split(/\s+to(?:\s+|$)|\s*(?:->|→)\s*/, 2)
+    .map((part) => normalizeExtension(part.trim().replace(/^\./, '')))
+  const searching = !!needle
   const pairs = useMemo(() => {
-    const [from = '', to] = query.trim().toLowerCase().split(/\s+to(?:\s+|$)|\s*(?:->|→)\s*/)
-      .map((part) => normalizeExtension(part.replace(/^\./, '').trim()))
-    if (category) {
-      return FILE_GROUPS[category].inputs.flatMap((source) =>
-        formatsFor(category, source)
-          .filter((target) => to === undefined ? `${source} ${target}`.includes(from) : source.includes(from) && target.includes(to))
-          .map((target) => ({ source, target }))
-      )
+    if (!searching) return category ? PAIRS_BY_CATEGORY[category] : POPULAR
+    const candidates = category ? PAIRS_BY_CATEGORY[category] : PAIRS
+    return candidates.filter(({ source, target }) => to === undefined
+      ? source.includes(from) || target.includes(from)
+      : source.includes(from) && target.includes(to))
+  }, [category, from, searching, to])
+
+  const formatQuery = to === undefined ? needle : ''
+  const formats = useMemo(() => {
+    const matches = new Map<string, typeof FORMATS[number]>()
+    for (const format of FORMATS) {
+      if (matches.has(format.ext) || (group && group !== format.id)) continue
+      if (
+        !formatQuery ||
+        format.ext.includes(formatQuery) ||
+        format.canonical === from ||
+        format.label.toLowerCase().includes(formatQuery) ||
+        format.title.toLowerCase().includes(formatQuery)
+      ) matches.set(format.ext, format)
     }
-    return FILE_CATEGORIES.flatMap((group) =>
-      FILE_GROUPS[group].inputs.flatMap((source) =>
-        formatsFor(group, source)
-          .filter((target) => to === undefined ? `${source} ${target}`.includes(from) : source.includes(from) && target.includes(to))
-          .map((target) => ({ source, target }))
-      )
-    )
-  }, [category, query])
-
-  const rows = useMemo(() => {
-    const needle = query.trim().toLowerCase().replace(/^\./, '')
-    return ROWS.filter((row) => {
-      if (groupId && row.group !== CATALOG.find((group) => group.id === groupId)?.title) return false
-      if (!needle) return true
-      return row.ext.includes(needle) || row.family.toLowerCase().includes(needle) || row.group.toLowerCase().includes(needle)
-    })
-  }, [query, groupId])
-
-  const groupTitle = CATALOG.find((group) => group.id === groupId)?.title
+    return [...matches.values()]
+  }, [formatQuery, from, group])
 
   return (
-    <section id="capabilities" className="scroll-mt-6 border-t border-neutral-800 pt-7 sm:pt-9" aria-labelledby="formats-heading">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 id="formats-heading" className="text-xl font-semibold tracking-tight">Browse formats</h2>
-          <p className="mt-1 text-sm text-neutral-400">
-            {CATALOG_EXTENSION_COUNT.toLocaleString('en-US')} formats · {CONVERSION_COUNT.toLocaleString('en-US')} conversions in your browser.
-          </p>
-        </div>
-        <label className="flex w-full items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-900/70 px-3 py-2.5 text-neutral-400 focus-within:border-brand-signal sm:w-72">
-          <Search className="size-4 shrink-0" aria-hidden="true" />
-          <span className="sr-only">Search formats</span>
+    <section id="capabilities" className="scroll-mt-6 border-t border-neutral-800 pt-6 sm:pt-8" aria-labelledby="formats-heading">
+      <h2 id="formats-heading" className="text-xl font-semibold tracking-tight">Browse conversions</h2>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <label className={`${CONTROL} flex min-w-0 basis-full items-center gap-2 focus-within:outline-2 focus-within:outline-brand-signal sm:flex-1`}>
+          <Search className="size-4 shrink-0 text-neutral-400" aria-hidden="true" />
+          <span className="sr-only">Search conversions and formats</span>
           <input
             type="search"
-            placeholder="Try heic, epub or PNG to JPG"
+            placeholder="Try PNG to JPG or PDF"
             value={query}
-            onChange={(event) => { setQuery(event.target.value); setLimit(24) }}
-            className="w-full min-w-0 text-sm text-neutral-100 placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-signal"
+            onChange={(event) => {
+              setQuery(event.target.value)
+              setGroup('')
+              setPairLimit(PAIR_PAGE_SIZE)
+              setFormatLimit(FORMAT_PAGE_SIZE)
+            }}
+            className="min-h-10 w-full min-w-0 text-neutral-100 placeholder:text-neutral-400 focus-visible:outline-none"
           />
         </label>
+        <select
+          aria-label="Conversion category"
+          className={`${CONTROL} w-full min-w-0 sm:w-44`}
+          value={category}
+          onChange={(event) => { setCategory(event.target.value as FileCategory | ''); setPairLimit(PAIR_PAGE_SIZE) }}
+        >
+          <option value="">All categories</option>
+          {FILE_CATEGORIES.map((item) => <option key={item} value={item}>{FILE_GROUPS[item].label}</option>)}
+        </select>
       </div>
 
-      {!searching && (
-        <>
-          <div className="my-4 flex flex-wrap gap-1.5" role="group" aria-label="Filter by file type">
-            {[null, ...FILE_CATEGORIES].map((group) => (
-              <button
-                type="button"
-                key={group ?? 'popular'}
-                aria-pressed={category === group}
-                onClick={() => { setCategory(group); setLimit(24) }}
-                className={`rounded-md px-2 py-2 text-sm sm:px-3 ${category === group ? 'bg-neutral-800 text-neutral-100' : 'text-neutral-400 hover:text-neutral-100'}`}
-              >{group ? FILE_GROUPS[group].label : 'Popular'}</button>
-            ))}
-          </div>
-
-          {!category ? (
-            <ul className="grid grid-cols-2 gap-x-3 sm:grid-cols-4">
-              {POPULAR.filter((pair) => fileCategory(pair.source)).map((pair) => (
-                <li key={`${pair.source}-${pair.target}`}>
-                  <Link to={pairPath(pair.source, pair.target)} className="block rounded-md px-2 py-2.5 text-left text-sm text-neutral-200 hover:bg-neutral-900 hover:text-brand-signal">
-                    {formatLabel(pair.source)} <span className="text-neutral-400">to</span> {formatLabel(pair.target)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <ul className="grid grid-cols-2 gap-x-3 sm:grid-cols-4">
-              {pairs.slice(0, limit).map((pair) => (
-                <li key={`${pair.source}-${pair.target}`}>
-                  <Link to={pairPath(pair.source, pair.target)} className="block rounded-md px-2 py-2.5 text-left text-sm text-neutral-200 hover:bg-neutral-900 hover:text-brand-signal">
-                    {formatLabel(pair.source)} <span className="text-neutral-400">to</span> {formatLabel(pair.target)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {category && pairs.length === 0 && (
-            <p role="status" className="py-3 text-sm text-neutral-400">No matching conversions.</p>
-          )}
-          {category && pairs.length > limit && (
-            <button type="button" className="mt-3 rounded-md px-2 py-2 text-sm text-brand-signal hover:bg-neutral-900" onClick={() => setLimit(limit + 48)}>
-              Show more conversions
-            </button>
-          )}
-        </>
-      )}
-
-      <div className="mt-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-sm font-medium text-neutral-300">Format index</h3>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by format family">
-            <button
-              type="button"
-              aria-pressed={groupId === null}
-              onClick={() => { setGroupId(null); setLimit(24) }}
-              className={`rounded-md px-2 py-1 text-xs ${groupId === null ? 'bg-neutral-800 text-neutral-100' : 'text-neutral-400 hover:text-neutral-200'}`}
-            >All groups</button>
-            {CATALOG_GROUP_EXTENSIONS.map((group) => (
-              <button
-                type="button"
-                key={group.id}
-                aria-pressed={groupId === group.id}
-                onClick={() => { setGroupId(group.id); setLimit(48) }}
-                className={`rounded-md px-2 py-1 text-xs ${groupId === group.id ? 'bg-neutral-800 text-neutral-100' : 'text-neutral-400 hover:text-neutral-200'}`}
-              >{group.title.split(/[,(&]/)[0].trim()} <span className="text-neutral-500">{group.count}</span></button>
-            ))}
-          </div>
+      <div className="mt-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-800 pb-2">
+          <h3 className="text-sm font-medium text-neutral-400">
+            {searching ? 'Matching conversions' : category ? FILE_GROUPS[category].label : 'Popular conversions'}
+          </h3>
+          {category && <Link className="text-sm text-brand-signal hover:underline" to={categoryPath(category)}>Browse category</Link>}
         </div>
-
-        {groupTitle && <p className="mt-3 text-xs text-neutral-400">{CATALOG.find((group) => group.id === groupId)?.blurb}</p>}
-
-        <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {rows.slice(0, limit).map((row) => {
-            const className = `flex w-full items-center justify-between gap-2 rounded-md border px-2 py-1.5 text-left text-xs ${
-              row.category
-                ? 'border-neutral-800 bg-neutral-900/60 text-neutral-200 hover:border-brand-signal/60 hover:text-brand-signal'
-                : 'cursor-default border-neutral-900 bg-neutral-900/30 text-neutral-500'
-            }`
-            const content = (
-              <>
-                <span className="truncate font-mono text-[11px]">{row.ext.toUpperCase()}</span>
-                <span className={`shrink-0 rounded px-1 py-0.5 text-[10px] ${row.category ? 'bg-brand-accent/15 text-brand-signal' : 'bg-neutral-800 text-neutral-500'}`}>
-                  {row.category ? 'live' : 'indexed'}
-                </span>
-              </>
-            )
-            return (
-              <li key={`${row.group}-${row.ext}`}>
-                {row.category ? (
-                  <Link to={formatPath(row.canonical)} title={`${row.ext.toUpperCase()} · ${row.family} converter`} className={className}>{content}</Link>
-                ) : (
-                  <span className={className} title={`${row.ext.toUpperCase()} · ${row.family} — recognised, no in-browser engine yet`}>{content}</span>
-                )}
+        {pairs.length ? (
+          <ul className="grid grid-cols-2 gap-x-3 sm:grid-cols-3">
+            {pairs.slice(0, pairLimit).map(({ source, target, slug }) => (
+              <li key={slug} className="border-b border-neutral-800">
+                <Link to={pairPath(source, target)} className={LINK}>
+                  {formatLabel(source)} <span className="text-neutral-400">to</span> {formatLabel(target)}
+                </Link>
               </li>
-            )
-          })}
-        </ul>
-
-        {rows.length === 0 && <p role="status" className="py-3 text-sm text-neutral-400">No format matches “{query}”.</p>}
-        {rows.length > limit && (
-          <button type="button" className="mt-3 rounded-md px-2 py-2 text-sm text-brand-signal hover:bg-neutral-900" onClick={() => setLimit(limit + 96)}>
-            Show more formats ({rows.length - limit} left)
-          </button>
+            ))}
+          </ul>
+        ) : <p role="status" className="py-3 text-sm text-neutral-400">No matching conversions.</p>}
+        {pairs.length > pairLimit && (
+          <button type="button" className={MORE} onClick={() => setPairLimit(pairLimit + 48)}>Show more conversions</button>
         )}
       </div>
+
+      <details open={formatQuery && formats.length ? true : undefined} className="group mt-5 border-y border-neutral-800">
+        <summary className="flex cursor-pointer items-center justify-between gap-3 py-3.5 text-sm font-medium text-neutral-200 hover:text-brand-signal">
+          {formatQuery && formats.length ? 'Matching formats' : 'Format index'}
+          <ChevronDown className="size-4 group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="pb-3">
+          <select
+            aria-label="Format family"
+            value={group}
+            onChange={(event) => { setGroup(event.target.value); setFormatLimit(FORMAT_PAGE_SIZE) }}
+            className={`${CONTROL} max-w-full`}
+          >
+            <option value="">All format families</option>
+            {CATALOG.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
+          </select>
+          <ul aria-label="Formats" className="mt-3 grid grid-cols-2 gap-x-3 sm:grid-cols-4">
+            {formats.slice(0, formatLimit).map(({ ext, canonical, label, available }) => (
+              <li key={ext} className="border-b border-neutral-800">
+                {available ? (
+                  <Link to={formatPath(canonical)} className={LINK} title={label}>{ext.toUpperCase()}</Link>
+                ) : (
+                  <span className="block px-2 py-2.5 text-sm text-neutral-400" title={label}>
+                    {ext.toUpperCase()} <small className="text-xs">Unavailable</small>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+          {!formats.length && <p role="status" className="py-3 text-sm text-neutral-400">No matching formats.</p>}
+          {formats.length > formatLimit && (
+            <button type="button" className={MORE} onClick={() => setFormatLimit(formatLimit + 96)}>Show more formats</button>
+          )}
+        </div>
+      </details>
     </section>
   )
 }
