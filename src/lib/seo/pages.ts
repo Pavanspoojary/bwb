@@ -9,7 +9,7 @@
  * indexable; the long tail is `noindex, follow` so it still serves visitors and
  * passes link equity without bloating the index with near-duplicate pages.
  */
-import { CATALOG_EXTENSION_COUNT, catalogEntry } from '../converters/catalog.ts'
+import { catalogEntry } from '../converters/catalog.ts'
 import {
   CONVERSION_COUNT,
   FILE_CATEGORIES,
@@ -513,7 +513,6 @@ function homePage(): Page {
     facts: [
       { label: 'Live conversions', value: CONVERSION_COUNT.toLocaleString('en-US') },
       { label: 'Formats converted', value: String(LIVE_FORMATS.length) },
-      { label: 'Formats indexed', value: CATALOG_EXTENSION_COUNT.toLocaleString('en-US') },
       { label: 'File families', value: String(FILE_CATEGORIES.length) },
       { label: 'Upload required', value: 'No' },
       { label: 'Price', value: 'Free' },

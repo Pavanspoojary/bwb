@@ -99,7 +99,7 @@ export function FormatCatalog() {
         <div>
           <h2 id="formats-heading" className="text-xl font-semibold tracking-tight">Browse formats</h2>
           <p className="mt-1 text-sm text-neutral-400">
-            {CATALOG_EXTENSION_COUNT.toLocaleString('en-US')} formats indexed · {CONVERSION_COUNT.toLocaleString('en-US')} conversions run in your browser.
+            {CATALOG_EXTENSION_COUNT.toLocaleString('en-US')} formats · {CONVERSION_COUNT.toLocaleString('en-US')} conversions in your browser.
           </p>
         </div>
         <label className="flex w-full items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-900/70 px-3 py-2.5 text-neutral-400 focus-within:border-amber-300 sm:w-72">
