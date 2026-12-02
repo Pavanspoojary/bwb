@@ -10,10 +10,7 @@ import imageMagickLicense from '../node_modules/@imagemagick/magick-wasm/LICENSE
 
 function BwbMark() {
   return (
-    <svg width="23" height="23" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <rect x="1.5" y="1.5" width="17" height="17" rx="4" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M6 7h5.5a2 2 0 1 1 0 4H6V7Zm0 4h6a2 2 0 1 1 0 4H6v-4Z" fill="var(--color-neutral-100)" />
-    </svg>
+    <img src="/bwb-mark.svg" width="23" height="23" alt="" aria-hidden="true" />
   )
 }
 
