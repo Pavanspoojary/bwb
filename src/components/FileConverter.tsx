@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, ChevronDown, Download, File, LoaderCircle, Plus, Upload, X } from 'lucide-react'
+import { Check, ChevronDown, Cloud, Download, File as FileIcon, FolderOpen, HardDrive, Link2, LoaderCircle, Plus, Upload, X } from 'lucide-react'
 import { convertFile, type FileOptions } from '../lib/converters/convert-file'
 import { fileCategory, fileExtension, formatLabel, formatsFor, normalizeExtension, type FileCategory } from '../lib/converters/file-formats'
 import { formatBytes } from '../lib/converters/images'
@@ -30,6 +30,12 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
   const [items, setItems] = useState<QueueItem[]>([])
   const [active, setActive] = useState<number | null>(null)
   const [dragging, setDragging] = useState(false)
+  const [sourceMenuOpen, setSourceMenuOpen] = useState(false)
+  const [urlOpen, setUrlOpen] = useState(false)
+  const [remoteUrl, setRemoteUrl] = useState('')
+  const [urlBusy, setUrlBusy] = useState(false)
+  const [sourceNotice, setSourceNotice] = useState<string | null>(null)
+  const sourceMenuRef = useRef<HTMLDivElement>(null)
   const [quality, setQuality] = useState(85)
   const [maxWidth, setMaxWidth] = useState('')
   const busy = active !== null
@@ -46,10 +52,28 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
     }
   }, [])
 
-  function addFiles(files: FileList) {
-    if (running.current) return
+  useEffect(() => {
+    if (!sourceMenuOpen) return
+    function onPointerDown(event: PointerEvent) {
+      if (sourceMenuRef.current && !sourceMenuRef.current.contains(event.target as Node)) {
+        setSourceMenuOpen(false)
+      }
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setSourceMenuOpen(false)
+    }
+    window.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [sourceMenuOpen])
 
-    const additions = Array.from(files, (file) => {
+  function addFileList(files: File[]) {
+    if (running.current || files.length === 0) return
+
+    const additions = files.map((file) => {
       const source = normalizeExtension(fileExtension(file.name))
       const category = fileCategory(source)
       const outputs = category ? formatsFor(category, source) : []
@@ -65,6 +89,32 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
       }
     })
     setItems((current) => [...current, ...additions])
+  }
+
+  function addFiles(files: FileList) {
+    addFileList(Array.from(files))
+  }
+
+  async function fetchFromUrl() {
+    const trimmed = remoteUrl.trim()
+    if (!trimmed) return
+    setSourceNotice(null)
+    setUrlBusy(true)
+    try {
+      const parsed = new URL(trimmed)
+      const res = await fetch(parsed.toString())
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const blob = await res.blob()
+      const rawName = parsed.pathname.split('/').pop() || 'remote-file'
+      const file = new File([blob], decodeURIComponent(rawName), { type: blob.type || 'application/octet-stream' })
+      addFileList([file])
+      setRemoteUrl('')
+      setUrlOpen(false)
+    } catch {
+      setSourceNotice('Could not fetch that URL directly (CORS or network blocked). Download it to your device and drop it here.')
+    } finally {
+      setUrlBusy(false)
+    }
   }
 
   function updateItem(item: QueueItem, patch?: Partial<QueueItem>) {
@@ -139,7 +189,7 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
               {items.map((item) => (
                 <li key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
                   <div className="flex min-w-0 items-center gap-3">
-                    <File className="size-5 shrink-0 text-neutral-400" aria-hidden="true" />
+                    <FileIcon className="size-5 shrink-0 text-neutral-400" aria-hidden="true" />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium" title={item.file.name}>{item.file.name}</p>
                       <p className="mt-1 text-xs text-neutral-400">{formatBytes(item.file.size)}</p>
@@ -187,13 +237,145 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
             <span className="mb-5 grid size-12 place-items-center rounded-xl border border-neutral-700/80 bg-neutral-900 text-amber-300">
               <Upload className="size-5" strokeWidth={1.7} aria-hidden="true" />
             </span>
-            <button
-              type="button"
-              onClick={() => input.current?.click()}
-              className="rounded-lg bg-amber-300 px-6 py-3 text-sm font-semibold text-neutral-950 hover:bg-amber-200"
-            >
-              Choose files
-            </button>
+            <div ref={sourceMenuRef} className="relative inline-flex">
+              <div className="inline-flex overflow-hidden rounded-lg bg-amber-300 text-neutral-950 shadow-sm">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSourceMenuOpen(false)
+                    setSourceNotice(null)
+                    input.current?.click()
+                  }}
+                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold hover:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                >
+                  <FolderOpen className="size-4" aria-hidden="true" />
+                  <span>Choose files</span>
+                </button>
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded={sourceMenuOpen}
+                  aria-label="More file sources"
+                  onClick={() => setSourceMenuOpen((open) => !open)}
+                  className="inline-flex items-center border-l border-neutral-950/20 px-3 py-3 hover:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                >
+                  <ChevronDown
+                    className={`size-4 transition-transform duration-150 ${sourceMenuOpen ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                  />
+                </button>
+              </div>
+
+              {sourceMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="File sources"
+                  className="absolute left-0 top-full z-20 mt-1.5 w-56 overflow-hidden rounded-xl border border-neutral-700 bg-neutral-900 py-1 text-left shadow-lg"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setSourceMenuOpen(false)
+                      setSourceNotice(null)
+                      setUrlOpen(false)
+                      input.current?.click()
+                    }}
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-sm text-neutral-100 hover:bg-neutral-800"
+                  >
+                    <FolderOpen className="size-4 text-amber-300" aria-hidden="true" />
+                    <span>From Device</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setSourceMenuOpen(false)
+                      setUrlOpen(false)
+                      setSourceNotice('Dropbox picker is not connected yet. Download the file locally or paste a direct link via From URL.')
+                    }}
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-sm text-neutral-200 hover:bg-neutral-800"
+                  >
+                    <Cloud className="size-4 text-neutral-400" aria-hidden="true" />
+                    <span>From Dropbox</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setSourceMenuOpen(false)
+                      setUrlOpen(false)
+                      setSourceNotice('Google Drive picker is not connected yet. Download the file locally or paste a direct link via From URL.')
+                    }}
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-sm text-neutral-200 hover:bg-neutral-800"
+                  >
+                    <HardDrive className="size-4 text-neutral-400" aria-hidden="true" />
+                    <span>From Google Drive</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setSourceMenuOpen(false)
+                      setUrlOpen(false)
+                      setSourceNotice('OneDrive picker is not connected yet. Download the file locally or paste a direct link via From URL.')
+                    }}
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-sm text-neutral-200 hover:bg-neutral-800"
+                  >
+                    <Cloud className="size-4 text-neutral-400" aria-hidden="true" />
+                    <span>From OneDrive</span>
+                  </button>
+                  <div className="my-1 border-t border-neutral-800" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setSourceMenuOpen(false)
+                      setSourceNotice(null)
+                      setUrlOpen(true)
+                    }}
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-sm text-neutral-100 hover:bg-neutral-800"
+                  >
+                    <Link2 className="size-4 text-amber-300" aria-hidden="true" />
+                    <span>From URL</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {urlOpen && (
+              <div className="mt-4 flex w-full max-w-md items-center gap-2">
+                <input
+                  type="url"
+                  value={remoteUrl}
+                  onChange={(e) => setRemoteUrl(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      void fetchFromUrl()
+                    }
+                  }}
+                  placeholder="https://example.com/file.png"
+                  aria-label="Remote file URL"
+                  className={`${CONTROL} flex-1 min-w-0`}
+                />
+                <button
+                  type="button"
+                  disabled={urlBusy || !remoteUrl.trim()}
+                  onClick={() => void fetchFromUrl()}
+                  className="rounded-lg bg-amber-300 px-3.5 py-2 text-xs font-semibold text-neutral-950 hover:bg-amber-200 disabled:opacity-50"
+                >
+                  {urlBusy ? 'Loading...' : 'Add'}
+                </button>
+              </div>
+            )}
+
+            {sourceNotice && (
+              <p role="status" className="mt-3 max-w-md text-xs text-neutral-400">
+                {sourceNotice}
+              </p>
+            )}
+
             <p className="mt-3 text-sm text-neutral-400">{dragging ? 'Release to add your files' : 'or drag and drop them here'}</p>
           </>
         )}
