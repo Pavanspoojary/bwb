@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, LockKeyhole, Moon, Sun } from 'lucide-react'
 import { BwbHub } from './components/BwbHub'
+import { DeviceSuite } from './components/DeviceSuite'
 import { FileConverter } from './components/FileConverter'
 import { FormatCatalog } from './components/FormatCatalog'
 import { Workbench } from './components/Workbench'
@@ -128,9 +129,22 @@ export function App() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold text-neutral-100">All-Type Converter</span>
-                      <span className="rounded bg-brand-accent/15 px-1.5 py-0.5 font-mono text-[10px] text-brand-signal">Live</span>
+                      <span className="rounded bg-brand-accent/15 px-1.5 py-0.5 font-mono text-[10px] text-brand-signal">01</span>
                     </div>
                     <p className="mt-0.5 text-xs text-neutral-400">Images, video, audio, docs & data</p>
+                  </Link>
+
+                  <Link
+                    to="/devices/"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                    className="mt-1 block rounded-lg px-3 py-2.5 transition-colors hover:bg-neutral-900"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-neutral-100">Device Testing Suite</span>
+                      <span className="rounded bg-brand-accent/15 px-1.5 py-0.5 font-mono text-[10px] text-brand-signal">02</span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-neutral-400">Keyboard, mouse, mic, cam & screen</p>
                   </Link>
 
                   <div className="my-1.5 border-t border-neutral-800" />
@@ -158,9 +172,14 @@ export function App() {
                   </div>
 
                   <div className="my-1.5 border-t border-neutral-800" />
-                  <div className="px-3 py-2 text-xs text-neutral-500">
-                    02 · Next product coming soon
-                  </div>
+                  <Link
+                    to="/about/"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                    className="block rounded-md px-3 py-2 text-xs text-neutral-300 hover:bg-neutral-900 hover:text-amber-200"
+                  >
+                    About BuiltWhileBroke
+                  </Link>
                 </div>
               )}
             </div>
@@ -184,6 +203,7 @@ export function App() {
               )}
             </button>
             <Link to="/converter/" className="hidden rounded py-2 hover:text-white md:inline">Converter</Link>
+            <Link to="/devices/" className="hidden rounded py-2 hover:text-white md:inline">Devices</Link>
             <Link to="/about/" className="rounded py-2 hover:text-white">About</Link>
           </nav>
         </div>
@@ -194,6 +214,8 @@ export function App() {
           <BwbHub />
         ) : page.kind === 'index' ? (
           <ConverterHome />
+        ) : page.kind === 'devices' ? (
+          <DeviceSuite />
         ) : (
           <SeoPageView page={page} />
         )}
@@ -203,6 +225,7 @@ export function App() {
         <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-2 border-t border-neutral-800 pt-4">
           <Link to="/" className="hover:text-white">Home</Link>
           <Link to="/converter/" className="hover:text-white">All converters</Link>
+          <Link to="/devices/" className="hover:text-white">Device tests</Link>
           <Link to="/format/png/" className="hover:text-white">PNG</Link>
           <Link to="/format/jpg/" className="hover:text-white">JPG</Link>
           <Link to="/format/pdf/" className="hover:text-white">PDF</Link>

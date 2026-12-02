@@ -1,12 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowUpRight,
+  Gamepad2,
+  Keyboard,
   LockKeyhole,
   FileCode2,
   FileText,
   Film,
   Image as ImageIcon,
   Layers,
+  Mic,
+  Monitor,
   Music,
   Palette,
   Search,
@@ -21,7 +25,7 @@ import { Stage } from '../kit/stage'
 import { Window } from '../kit/window'
 import './BwbHub.css'
 
-type ToolFilter = 'all' | 'pdf' | 'image' | 'video' | 'audio' | 'data'
+type ToolFilter = 'all' | 'pdf' | 'image' | 'video' | 'audio' | 'data' | 'hardware'
 
 interface HubTool {
   id: string
@@ -106,6 +110,51 @@ const HUB_TOOLS: HubTool[] = [
     keywords: 'color palette oklch hex sha256 jwt base64 units time developer',
     icon: Palette,
   },
+  {
+    id: 'device-suite',
+    title: 'Device Testing Suite',
+    description: '10 browser diagnostics for input, AV, display, gamepad & touch.',
+    to: '/devices/',
+    category: 'hardware',
+    keywords: 'device hardware tester keyboard mouse mic webcam screen gamepad touch',
+    icon: Keyboard,
+  },
+  {
+    id: 'keyboard-mouse',
+    title: 'Keyboard & Mouse Tester',
+    description: 'Key rollover, double-click chatter & 8000 Hz polling rate.',
+    to: '/devices/#mouse-double-click',
+    category: 'hardware',
+    keywords: 'keyboard rollover mouse double click chatter polling rate hz',
+    icon: Keyboard,
+  },
+  {
+    id: 'av-tester',
+    title: 'Mic, Webcam & Headphones',
+    description: 'Live mic waveform, camera feed & stereo L/R audio check.',
+    to: '/devices/#mic',
+    category: 'hardware',
+    keywords: 'microphone webcam camera headphones left right stereo audio',
+    icon: Mic,
+  },
+  {
+    id: 'display-tester',
+    title: 'Dead Pixel & Refresh Rate',
+    description: 'Fullscreen pixel test, Hz estimator & touch pad.',
+    to: '/devices/#dead-pixel',
+    category: 'hardware',
+    keywords: 'dead pixel stuck refresh rate hz screen monitor touchscreen',
+    icon: Monitor,
+  },
+  {
+    id: 'gamepad-tester',
+    title: 'Gamepad & Joystick Drift',
+    description: 'Check analog stick drift, buttons, triggers & rumble.',
+    to: '/devices/#gamepad',
+    category: 'hardware',
+    keywords: 'gamepad controller joystick drift xbox ps5 dualsense rumble',
+    icon: Gamepad2,
+  },
 ]
 
 const FILTERS: { id: ToolFilter; label: string }[] = [
@@ -115,6 +164,7 @@ const FILTERS: { id: ToolFilter; label: string }[] = [
   { id: 'video', label: 'Video' },
   { id: 'audio', label: 'Audio' },
   { id: 'data', label: 'Data' },
+  { id: 'hardware', label: 'Hardware' },
 ]
 
 type DemoState = { phase: 'ready' | 'working' | 'done' }

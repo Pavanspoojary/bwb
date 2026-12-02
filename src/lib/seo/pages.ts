@@ -36,7 +36,7 @@ export interface Fact {
   value: string
 }
 
-export type RouteKind = 'home' | 'index' | 'category' | 'format' | 'pair' | 'about' | 'privacy' | 'notFound'
+export type RouteKind = 'home' | 'index' | 'devices' | 'category' | 'format' | 'pair' | 'about' | 'privacy' | 'notFound'
 
 export interface Page {
   kind: RouteKind
@@ -282,6 +282,7 @@ export function categoryFaqs(category: FileCategory, source?: string, target?: s
 
 const HOME_PATH = '/'
 const INDEX_PATH = '/converter/'
+const DEVICES_PATH = '/devices/'
 const ABOUT_PATH = '/about/'
 const PRIVACY_PATH = '/privacy/'
 
@@ -499,6 +500,7 @@ function homePage(): Page {
       ...FILE_CATEGORIES.map((category) => ({ label: `${CATEGORY_COPY[category].label} converter`, href: categoryPath(category) })),
       ...popular.map((pair) => ({ label: `${formatLabel(pair.source)} to ${formatLabel(pair.target)}`, href: pairPath(pair.source, pair.target) })),
       { label: 'All converters', href: INDEX_PATH },
+      { label: 'Device testing suite', href: DEVICES_PATH },
       { label: 'About', href: ABOUT_PATH },
       { label: 'Privacy', href: PRIVACY_PATH },
     ],
@@ -565,6 +567,49 @@ function indexPage(): Page {
     ],
     steps: [],
     benefits: [],
+  }
+}
+
+function devicesPage(): Page {
+  return {
+    kind: 'devices',
+    path: DEVICES_PATH,
+    title: withBrand('Device Testing Suite — Keyboard, Mouse, Mic, Cam & Screen'),
+    description: 'Test keyboard switches, mouse double-click, polling rate, mic, webcam, dead pixels, stereo headphones, gamepad drift, refresh rate and touch in your browser.',
+    h1: 'Device testing suite',
+    intro: [
+      'Run hardware diagnostics locally in your browser: keyboard rollover, mouse switch chatter, polling rate, microphone, webcam, dead pixels, headphones, gamepad drift, screen refresh rate, and multi-touch.',
+      'All sensor, camera, and audio streams stay on your device with zero uploads.',
+    ],
+    indexable: true,
+    priority: 0.9,
+    updated: UPDATED,
+    crumbs: [{ label: 'Device testing suite', href: DEVICES_PATH }],
+    links: [
+      { label: 'All converters', href: INDEX_PATH },
+      { label: 'About', href: ABOUT_PATH },
+      { label: 'Home', href: HOME_PATH },
+    ],
+    faqs: [
+      { q: 'Are my webcam or microphone streams recorded?', a: 'No. Audio and camera streams stay in local browser memory only while the test is active and stop immediately when you close the test.' },
+      { q: 'How accurate is the mouse polling rate tester?', a: 'It reads coalesced pointer events (`getCoalescedEvents`) so high-polling mice report accurately inside supported Chromium and desktop browsers.' },
+      { q: 'Does the gamepad drift test work with Xbox and PS5 controllers?', a: 'Yes. Any standard USB or Bluetooth controller recognized by the browser Gamepad API displays live stick coordinates, deadzone drift, and buttons.' },
+    ],
+    facts: [
+      { label: 'Diagnostic tools', value: '10' },
+      { label: 'Upload required', value: 'No' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: [
+      'Select any of the 10 hardware tests from the grid.',
+      'Grant camera or microphone permission only if you run those AV checks.',
+      'Inspect live metrics and reset or stop streams anytime.',
+    ],
+    benefits: [
+      '10 hardware tests in one fast workspace',
+      'No downloads, drivers, or accounts required',
+      'Camera and mic permissions stay strictly local',
+    ],
   }
 }
 
@@ -680,6 +725,7 @@ export function pageFor(path: string): Page {
   const normalized = normalizePath(path)
   if (normalized === HOME_PATH) return homePage()
   if (normalized === INDEX_PATH) return indexPage()
+  if (normalized === DEVICES_PATH) return devicesPage()
   if (normalized === ABOUT_PATH) return aboutPage()
   if (normalized === PRIVACY_PATH) return privacyPage()
 
@@ -716,6 +762,7 @@ export function allPages(): Page[] {
   return [
     homePage(),
     indexPage(),
+    devicesPage(),
     ...FILE_CATEGORIES.map(categoryHub),
     ...LIVE_FORMATS.map(formatPage),
     ...PAIRS.map(pairPage),
