@@ -5,6 +5,8 @@ import { convertEmail } from '../src/lib/converters/email.ts'
 import { parseMesh, serializeMesh } from '../src/lib/converters/mesh.ts'
 import { readZip } from '../src/lib/converters/zip.ts'
 import { sheetFromJson, writeSpreadsheet } from '../src/lib/converters/spreadsheet.ts'
+import { MEDIA_TARGETS } from '../src/lib/converters/media.ts'
+import { AUDIO_OUTPUTS, VIDEO_OUTPUTS } from '../src/lib/converters/file-formats.ts'
 
 test('JSON5 and JSONC parse comments, bare keys and trailing commas', () => {
   const input = `// config\n{\n  name: 'BWB',\n  nested: { ok: true, list: [1, 2,], },\n  note: 'it\\'s, } fine',\n}`
@@ -54,6 +56,19 @@ test('XLSX and ODS writers produce readable packages', async () => {
   assert.equal(ods[0].name, 'mimetype')
   assert.equal(new TextDecoder().decode(ods[0].data), 'application/vnd.oasis.opendocument.spreadsheet')
   assert.ok(ods.some((entry) => entry.name === 'content.xml'))
+})
+
+test('every media output has a container and a codec plan', () => {
+  const declared = new Set([...VIDEO_OUTPUTS, ...AUDIO_OUTPUTS])
+  assert.deepEqual(new Set(Object.keys(MEDIA_TARGETS)), declared)
+  for (const [target, spec] of Object.entries(MEDIA_TARGETS)) {
+    assert.ok(spec.container, `${target} has no container`)
+    assert.ok(spec.mime, `${target} has no MIME type`)
+    assert.ok(spec.video?.length || spec.audio?.length, `${target} has no codec`)
+  }
+  for (const target of AUDIO_OUTPUTS) {
+    assert.equal(MEDIA_TARGETS[target].video, undefined, `${target} must be audio-only`)
+  }
 })
 
 test('parsed data becomes a spreadsheet sheet', () => {

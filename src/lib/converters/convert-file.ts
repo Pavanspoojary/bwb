@@ -1,6 +1,6 @@
 import { convertData, type DataFormat } from './data'
 import { convertImageFile, type ImageTargetFormat } from './images'
-import type { FileCategory, ImageOutput, RasterFormat } from './file-formats'
+import type { FileCategory, ImageOutput, MediaOutput, RasterFormat } from './file-formats'
 import type { RasterRequest } from './raster'
 
 export interface FileOptions {
@@ -31,7 +31,7 @@ async function convertRaster(request: RasterRequest): Promise<Blob> {
 }
 
 const SIZE_LIMIT_MB: Record<FileCategory, number> = {
-  image: 100, document: 100, spreadsheet: 100, data: 10,
+  image: 100, video: 300, audio: 300, document: 100, spreadsheet: 100, data: 10,
   email: 100, archive: 300, subtitle: 10, mesh: 200,
 }
 
@@ -48,6 +48,11 @@ export async function convertFile(file: File, category: FileCategory, source: st
     const output = convertData(input, source as DataFormat, target as DataFormat)
     return new Blob([output], { type: 'text/plain;charset=utf-8' })
   }
+  if (category === 'audio' || category === 'video') {
+    const { convertMedia } = await import('./media')
+    return convertMedia(file, target as MediaOutput, options.quality)
+  }
+
   if (category === 'document') {
     const { convertDocument } = await import('./documents')
     return convertDocument(

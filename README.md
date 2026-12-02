@@ -5,9 +5,10 @@ A hub of lean, local-first web utilities designed for speed, privacy, and zero b
 ## Products
 
 ### 01. All-Type Converter
-Convert files in the browser with 6,000+ source-to-output combinations across images, documents, spreadsheets, data, email, archives, subtitles, and 3D meshes.
+Convert files in the browser with 6,200+ source-to-output combinations across images, video, audio, documents, spreadsheets, data, email, archives, subtitles, and 3D meshes.
 
 - **Files**: Drop a batch, choose a compatible output per file, and download completed conversions. Single-image outputs use the first frame of animated or multi-page images. The image and media engines load on demand.
+- **Video & audio**: MP4, MOV, M4V, MKV, WebM, MPEG-TS, MP3, WAV, M4A, AAC, FLAC, OGG, and MKA input to MP4, MOV, M4V, MKV, WebM, M4A, AAC, OGG, WAV, FLAC, or MP3. Conversion uses WebCodecs, so the browser only offers outputs it can actually encode; MP3 and FLAC output require a source that already uses that codec.
 - **Documents**: PDF, DOCX, ODT, EPUB, FB2, PPTX, ODP, RTF, Markdown, HTML, and text to TXT, Markdown, HTML, JSON, PDF, or the first page as PNG/JPEG/WebP.
 - **Spreadsheets**: XLSX, XLSM, XLTX, ODS, OTS, and FODS to CSV, TSV, JSON, Markdown, HTML, XML, XLSX, or ODS.
 - **Email & calendars**: EML, EMLX, MBOX, MBX, vCard, and iCalendar to TXT, JSON, Markdown, or HTML.
@@ -21,7 +22,7 @@ Convert files in the browser with 6,000+ source-to-output combinations across im
 
 - React 19 + TypeScript (strict)
 - Vite 8 + Tailwind CSS v4
-- ImageMagick WebAssembly engine
+- ImageMagick and WebCodecs media engines
 
 ## Development
 
@@ -34,6 +35,6 @@ pnpm dev
 
 ```bash
 pnpm typecheck
+pnpm test
 pnpm build
-node --test tests/raster.test.mjs # Node 22.18+
 ```

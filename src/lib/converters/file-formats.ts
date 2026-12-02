@@ -32,6 +32,15 @@ export const IMAGE_INPUTS = [...IMAGE_OUTPUTS, ...IMAGE_INPUTS_EXTRA] as const
 export type RasterFormat = typeof IMAGE_INPUTS[number]
 export type ImageOutput = typeof IMAGE_OUTPUTS[number] | 'pdf'
 
+export const VIDEO_INPUTS = ['mp4', 'm4v', 'mov', 'mkv', 'webm', 'mpeg', 'ts', 'mts', 'm2ts', 'm2t'] as const
+/** Video containers also write audio-only files, so a clip can be stripped to its soundtrack. */
+export const VIDEO_OUTPUTS = ['mp4', 'webm', 'mov', 'mkv', 'm4v', 'mp3', 'wav', 'm4a', 'ogg', 'flac', 'aac'] as const
+
+export const AUDIO_INPUTS = ['mp3', 'wav', 'm4a', 'm4b', 'aac', 'adts', 'flac', 'ogg', 'oga', 'opus', 'mka'] as const
+export const AUDIO_OUTPUTS = ['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac'] as const
+
+export type MediaOutput = typeof VIDEO_OUTPUTS[number] | typeof AUDIO_OUTPUTS[number]
+
 export const DOCUMENT_INPUTS = [
   'pdf', 'txt', 'text', 'md', 'markdown', 'html', 'htm', 'xhtml', 'rtf', 'docx',
   'odt', 'epub', 'fb2', 'pptx', 'pptm', 'ppsx', 'ppsm', 'potx', 'potm', 'odp',
@@ -74,6 +83,20 @@ export const FILE_GROUPS = {
     inputs: IMAGE_INPUTS,
     outputs: [...IMAGE_OUTPUTS, 'pdf'],
     default: 'webp',
+  },
+  video: {
+    label: 'Video',
+    engine: 'WebCodecs transcoding',
+    inputs: VIDEO_INPUTS,
+    outputs: VIDEO_OUTPUTS,
+    default: 'mp4',
+  },
+  audio: {
+    label: 'Audio',
+    engine: 'WebCodecs transcoding',
+    inputs: AUDIO_INPUTS,
+    outputs: AUDIO_OUTPUTS,
+    default: 'mp3',
   },
   document: {
     label: 'Documents',

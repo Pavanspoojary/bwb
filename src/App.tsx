@@ -76,7 +76,7 @@ export function App() {
           <div className="mb-7 text-center sm:mb-9">
             <h1 id="main-heading" className="text-[clamp(2.5rem,7vw,4.25rem)] font-semibold leading-none tracking-[-0.055em]">File converter</h1>
             <p className="mt-4 text-base text-neutral-400">
-              {CONVERSION_COUNT.toLocaleString('en-US')} live conversions for images, documents, spreadsheets, data, email, archives, subtitles and 3D meshes.
+              {CONVERSION_COUNT.toLocaleString('en-US')} live conversions for images, video, audio, documents, spreadsheets, data, email, archives, subtitles and 3D meshes.
             </p>
             <p className="mt-1 text-sm text-neutral-500">
               {CATALOG_EXTENSION_COUNT.toLocaleString('en-US')} extensions indexed — every format in the catalog is recognised, and the ones marked live convert on your device.

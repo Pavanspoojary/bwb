@@ -71,7 +71,7 @@ export const CATALOG: FormatGroup[] = [
     ['GoPro', 'GPR'],
     ['Generic RAW', 'BAY R3D PXN MDC RWZ'],
   ]),
-  group('video', 'Video', 'Indexed formats. Video transcoding is not enabled in this build.', [
+  group('video', 'Video', 'Transcoded in your browser with WebCodecs. Available outputs depend on the browser.', [
     ['Common video', 'MP4 MOV AVI MKV WEBM WMV FLV M4V MPG MPEG'],
     ['MPEG formats', 'M1V M2V M2P MPE MPV MPV2 MPEG1 MPEG2 TS MTS M2TS M2T VOB EVO'],
     ['Mobile video', '3GP 3G2 3GPP 3GPP2 AMV MTV'],
@@ -82,8 +82,8 @@ export const CATALOG: FormatGroup[] = [
     ['Video editing projects', 'PRPROJ AEP AEPX DRP DRA FCPXML FCP VEG KDENLIVE MLT OSP WFP EDL AAF OTIO OTIOZ'],
     ['360° and action-camera media', 'INSV LRV THM 360'],
   ]),
-  group('audio', 'Audio & music', 'Indexed formats. Audio transcoding is not enabled in this build.', [
-    ['Common audio', 'MP3 WAV AAC M4A FLAC OGG OGA OPUS WMA AIFF AIF'],
+  group('audio', 'Audio & music', 'Transcoded in your browser with WebCodecs. Available outputs depend on the browser.', [
+    ['Common audio', 'MP3 WAV AAC M4A M4B ADTS FLAC OGG OGA OPUS WMA AIFF AIF'],
     ['Lossless audio', 'ALAC APE WV TTA TAK SHN MLP'],
     ['Speech and voice', 'AMR AWB SPX GSM G722 G723 G726 VOC DSS DS2 ACT'],
     ['Raw audio', 'PCM RAW S16 S24 S32 F32 F64 ULAW ALAW'],

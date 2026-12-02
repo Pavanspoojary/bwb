@@ -14,6 +14,8 @@ interface QueueItem {
   file: File
   source: string
   category?: FileCategory
+  /** Targets this file can actually reach in this browser. */
+  outputs: string[]
   target: string
   result?: { url: string; name: string; size: number }
   error?: string
@@ -41,6 +43,7 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
   const busy = active !== null
   const pending = items.filter((item) => item.category && !item.result)
   const hasImage = items.some((item) => item.category === 'image')
+  const hasMedia = items.some((item) => item.category === 'video' || item.category === 'audio')
 
   useEffect(() => {
     const liveUrls = urls.current
@@ -70,14 +73,18 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
     }
   }, [sourceMenuOpen])
 
-  function addFileList(files: File[]) {
+  async function addFileList(files: File[]) {
     if (running.current || files.length === 0) return
 
-    const additions = files.map((file) => {
+    const additions = await Promise.all(files.map(async (file) => {
       const source = normalizeExtension(fileExtension(file.name))
       const info = formatInfo(source)
       const category = info?.category
       const outputs = category ? formatsFor(category, source) : []
+      const available = category === 'video' || category === 'audio'
+        ? await (await import('../lib/converters/media'))
+          .availableMediaTargets(file, outputs as import('../lib/converters/file-formats').MediaOutput[])
+        : outputs
       const defaultTarget = category
         ? category === 'document' && source === 'pdf' ? 'png' : FILE_GROUPS[category].default
         : undefined
@@ -87,19 +94,22 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
         file,
         source,
         category,
-        target: chosen && outputs.includes(chosen) ? chosen : outputs[0] ?? '',
+        outputs: available,
+        target: chosen && available.includes(chosen) ? chosen : available[0] ?? '',
         error: !info
           ? 'This extension is not in the format index yet — add it to the catalog or use a desktop tool.'
           : category
-            ? undefined
+            ? available.length
+              ? undefined
+              : 'This browser has no encoder for a compatible output of this file.'
             : `${formatLabel(source)} is indexed as ${info.family} (${info.group.title}), but no in-browser engine can convert it yet.`,
       }
-    })
+    }))
     setItems((current) => [...current, ...additions])
   }
 
   function addFiles(files: FileList) {
-    addFileList(Array.from(files))
+    void addFileList(Array.from(files))
   }
 
   async function fetchFromUrl() {
@@ -114,7 +124,7 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
       const blob = await res.blob()
       const rawName = parsed.pathname.split('/').pop() || 'remote-file'
       const file = new File([blob], decodeURIComponent(rawName), { type: blob.type || 'application/octet-stream' })
-      addFileList([file])
+      await addFileList([file])
       setRemoteUrl('')
       setUrlOpen(false)
     } catch {
@@ -214,7 +224,7 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
                         disabled={busy}
                         onChange={(event) => updateItem(item, { target: event.target.value, error: undefined })}
                       >
-                        {formatsFor(item.category, item.source).map((format) =>
+                        {item.outputs.map((format) =>
                           <option key={format} value={format}>{formatLabel(format)}</option>
                         )}
                         {item.category === 'image' && (IMAGE_OUTPUTS as readonly string[]).includes(item.source) && <option value={item.source}>{formatLabel(item.source)} (keep)</option>}
@@ -353,20 +363,22 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
       {preferred && <p className="text-center text-sm text-amber-200" role="status">New {formatLabel(preferred.source)} files will convert to {formatLabel(preferred.target)}.</p>}
       {items.length > 0 && (
         <div className="flex flex-wrap items-start justify-between gap-3">
-          {hasImage && (
+          {(hasImage || hasMedia) && (
             <details className="min-w-0 flex-1 text-sm text-neutral-300">
-              <summary className="flex w-fit cursor-pointer items-center gap-2 py-2">Image settings <ChevronDown className="size-4" /></summary>
+              <summary className="flex w-fit cursor-pointer items-center gap-2 py-2">Image and media settings <ChevronDown className="size-4" /></summary>
               <div className="flex flex-wrap items-end gap-4 pb-1 pt-2">
                 <label className="grid gap-2">
-                  Quality for JPG, WebP and AVIF · {quality}%
+                  Quality for JPG, WebP, AVIF, video and audio · {quality}%
                   <input type="range" min="10" max="100" value={quality} disabled={busy} onChange={(e) => setQuality(Number(e.target.value))} className="accent-amber-300" />
                 </label>
-                <label className="grid gap-1">
-                  Max width (px)
-                  <input className={`${CONTROL} w-28`} type="number" min="1" max="12000" placeholder="Original" value={maxWidth} disabled={busy} onChange={(e) => setMaxWidth(e.target.value)} />
-                </label>
+                {hasImage && (
+                  <label className="grid gap-1">
+                    Max width (px)
+                    <input className={`${CONTROL} w-28`} type="number" min="1" max="12000" placeholder="Original" value={maxWidth} disabled={busy} onChange={(e) => setMaxWidth(e.target.value)} />
+                  </label>
+                )}
               </div>
-              <p className="mt-2 text-xs text-neutral-400">Animated and multi-page images use the first frame.</p>
+              <p className="mt-2 text-xs text-neutral-400">Animated and multi-page images use the first frame. Video and audio outputs depend on what this browser can encode.</p>
             </details>
           )}
           {pending.length > 0 && (
