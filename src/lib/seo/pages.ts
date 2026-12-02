@@ -57,6 +57,7 @@ export interface Page {
   pair?: Pair
   category?: FileCategory
   format?: string
+  deviceTool?: string
 }
 
 export interface Pair {
@@ -570,6 +571,115 @@ function indexPage(): Page {
   }
 }
 
+export interface DeviceToolSeo {
+  id: string
+  name: string
+  title: string
+  description: string
+  intro: string
+  faqQ: string
+  faqA: string
+}
+
+export const DEVICE_TOOLS_SEO: DeviceToolSeo[] = [
+  {
+    id: 'keyboard',
+    name: 'Keyboard tester',
+    title: 'Keyboard Tester — Key Rollover & Switch Check',
+    description: 'Test every keyboard switch, modifier key, and simultaneous N-key rollover live in your browser with zero downloads or tracking.',
+    intro: 'Verify physical key switches, check modifier combinations, and measure maximum N-key rollover (NKRO) directly in your browser.',
+    faqQ: 'How does the keyboard rollover test work?',
+    faqA: 'Hold multiple keys simultaneously; the tester counts active keydown events to report your keyboard’s live rollover limit.',
+  },
+  {
+    id: 'mouse-double-click',
+    name: 'Mouse double-click tester',
+    title: 'Mouse Double-Click & Chatter Tester',
+    description: 'Detect faulty mouse switches and unintended double-click chatter down to the millisecond on Left, Middle, and Right buttons.',
+    intro: 'Measure exact millisecond intervals between consecutive clicks to spot failing microswitches causing accidental double-clicks.',
+    faqQ: 'What threshold indicates mouse switch chatter?',
+    faqA: 'A single physical click that fires two events under 80 ms usually indicates worn switch contacts or bounce chatter.',
+  },
+  {
+    id: 'polling-rate',
+    name: 'Mouse polling rate tester',
+    title: 'Mouse Polling Rate Tester — Measure Hz Live',
+    description: 'Measure your mouse USB or wireless report frequency from 125 Hz to 8000 Hz using coalesced pointer events in your browser.',
+    intro: 'Move your mouse in smooth circles to read live, peak, and average hardware polling rate (Hz) using coalesced pointer events.',
+    faqQ: 'Can browsers measure 1000 Hz or 8000 Hz mice?',
+    faqA: 'Yes, Chromium-based desktop browsers expose getCoalescedEvents() so high-frequency mouse reports are counted without display-rate capping.',
+  },
+  {
+    id: 'mic',
+    name: 'Microphone tester',
+    title: 'Microphone Tester — Live Gain, Waveform & Playback',
+    description: 'Test your microphone input level, live audio waveform, sample rate, and record a local playback clip with zero server uploads.',
+    intro: 'Inspect real-time RMS input gain, view your live microphone waveform, and record a quick local playback check.',
+    faqQ: 'Is my microphone audio uploaded anywhere?',
+    faqA: 'No. Audio stays in local browser memory via the Web Audio API and stops immediately when you click Stop Mic.',
+  },
+  {
+    id: 'webcam',
+    name: 'Webcam tester',
+    title: 'Webcam Tester — Live Video, FPS & Snapshot',
+    description: 'Preview your webcam feed, verify resolution and frame rate, switch cameras, toggle mirror mode, and save a local PNG snapshot.',
+    intro: 'Check camera framing, lighting, resolution, and frame rate locally in your browser without joining a call.',
+    faqQ: 'Can I switch between multiple cameras?',
+    faqA: 'Yes. Once camera permission is granted, any connected USB or built-in cameras appear in the camera selector.',
+  },
+  {
+    id: 'dead-pixel',
+    name: 'Dead pixel tester',
+    title: 'Dead Pixel Tester — Fullscreen Display Check',
+    description: 'Inspect your monitor or laptop screen for dead, stuck, or hot subpixels across 9 fullscreen calibrated solid colors.',
+    intro: 'Cycle through fullscreen black, white, RGB, CMY, and gray screens to spot dead or stuck pixels on any display.',
+    faqQ: 'How do I tell a dead pixel from a stuck pixel?',
+    faqA: 'A dead pixel stays black on white and color screens, while a stuck subpixel remains lit red, green, or blue on a black screen.',
+  },
+  {
+    id: 'headphones',
+    name: 'Headphone L/R tester',
+    title: 'Headphone Left/Right Stereo Channel Tester',
+    description: 'Test left and right headphone channels, stereo center balance, and run a 40 Hz to 14 kHz driver sweep using pure Web Audio.',
+    intro: 'Verify left/right ear orientation, stereo balance, and driver frequency response with synthesized Web Audio tones.',
+    faqQ: 'Does the headphone test need audio files?',
+    faqA: 'No. It synthesizes pure sine waves and stereo panning directly in your browser using the Web Audio API.',
+  },
+  {
+    id: 'gamepad',
+    name: 'Gamepad & drift tester',
+    title: 'Gamepad & Joystick Drift Tester',
+    description: 'Check analog stick drift against a deadzone ring, test every button and trigger, and run dual-rumble on Xbox or PS5 controllers.',
+    intro: 'Connect a USB or Bluetooth controller to inspect Left and Right stick resting drift, analog triggers, and button states.',
+    faqQ: 'What counts as joystick stick drift?',
+    faqA: 'If either stick rests outside the 0.08 center deadzone without being touched, your analog potentiometer or Hall sensor has drift.',
+  },
+  {
+    id: 'refresh-rate',
+    name: 'Screen refresh rate estimator',
+    title: 'Screen Refresh Rate Estimator — Live Hz & Frame Time',
+    description: 'Estimate your display refresh rate (60 Hz, 120 Hz, 144 Hz, 240 Hz), median frame time in ms, and frame pacing jitter.',
+    intro: 'Measure display frame cadence via requestAnimationFrame to verify whether your monitor is running at 60 Hz, 120 Hz, or higher.',
+    faqQ: 'Why does my 120 Hz screen sometimes show 60 Hz?',
+    faqA: 'Browser battery-saver modes, Low Power Mode, or OS frame throttling can cap requestAnimationFrame to 60 Hz.',
+  },
+  {
+    id: 'touchscreen',
+    name: 'Touchscreen tester',
+    title: 'Touchscreen Tester — Multi-Touch & Dead Zone Check',
+    description: 'Test multi-finger touch points, drag continuity, stylus pressure, and screen dead zones on phones, tablets, and touch laptops.',
+    intro: 'Draw with multiple fingers simultaneously to verify multi-touch tracking, coordinates, and dead zones on your touchscreen.',
+    faqQ: 'How many simultaneous touches can it track?',
+    faqA: 'It tracks as many simultaneous pointer IDs as your touchscreen hardware and browser report.',
+  },
+]
+
+const DEVICE_TOOL_BY_ID = new Map(DEVICE_TOOLS_SEO.map((t) => [t.id, t]))
+
+export function deviceToolPath(id: string) {
+  return `${DEVICES_PATH}${id}/`
+}
+
 function devicesPage(): Page {
   return {
     kind: 'devices',
@@ -586,6 +696,7 @@ function devicesPage(): Page {
     updated: UPDATED,
     crumbs: [{ label: 'Device testing suite', href: DEVICES_PATH }],
     links: [
+      ...DEVICE_TOOLS_SEO.map((t) => ({ label: t.name, href: deviceToolPath(t.id) })),
       { label: 'All converters', href: INDEX_PATH },
       { label: 'About', href: ABOUT_PATH },
       { label: 'Home', href: HOME_PATH },
@@ -610,6 +721,50 @@ function devicesPage(): Page {
       'No downloads, drivers, or accounts required',
       'Camera and mic permissions stay strictly local',
     ],
+  }
+}
+
+function deviceToolPage(tool: DeviceToolSeo): Page {
+  return {
+    kind: 'devices',
+    path: deviceToolPath(tool.id),
+    title: withBrand(tool.title),
+    description: tool.description,
+    h1: tool.name,
+    intro: [
+      tool.intro,
+      'Runs 100% locally in your browser with zero uploads, drivers, or signups.',
+    ],
+    indexable: true,
+    priority: 0.85,
+    updated: UPDATED,
+    crumbs: [
+      { label: 'Device testing suite', href: DEVICES_PATH },
+      { label: tool.name, href: deviceToolPath(tool.id) },
+    ],
+    links: [
+      { label: 'All device tests', href: DEVICES_PATH },
+      ...DEVICE_TOOLS_SEO.filter((t) => t.id !== tool.id).map((t) => ({ label: t.name, href: deviceToolPath(t.id) })),
+      { label: 'All converters', href: INDEX_PATH },
+    ],
+    faqs: [
+      { q: tool.faqQ, a: tool.faqA },
+      { q: 'Does this test upload any data?', a: 'No. All hardware checks run client-side in browser memory with zero network uploads.' },
+    ],
+    facts: [
+      { label: 'Execution', value: 'Browser-native' },
+      { label: 'Upload required', value: 'No' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: [
+      `Use the ${tool.name.toLowerCase()} panel above.`,
+      'Switch to any of the other 9 hardware diagnostics anytime.',
+    ],
+    benefits: [
+      'Instant browser-native diagnostics',
+      'Zero uploads or external dependencies',
+    ],
+    deviceTool: tool.id,
   }
 }
 
@@ -729,6 +884,13 @@ export function pageFor(path: string): Page {
   if (normalized === ABOUT_PATH) return aboutPage()
   if (normalized === PRIVACY_PATH) return privacyPage()
 
+  const deviceMatch = /^\/devices\/([a-z0-9-]+)\/$/.exec(normalized)
+  if (deviceMatch) {
+    const tool = DEVICE_TOOL_BY_ID.get(deviceMatch[1])
+    if (tool) return deviceToolPage(tool)
+    return notFoundPage(normalized)
+  }
+
   const pairMatch = /^\/convert\/([a-z0-9]+)-to-([a-z0-9]+)\/$/.exec(normalized)
   if (pairMatch) {
     const pair = pairFromSlug(`${pairMatch[1]}-to-${pairMatch[2]}`)
@@ -763,6 +925,7 @@ export function allPages(): Page[] {
     homePage(),
     indexPage(),
     devicesPage(),
+    ...DEVICE_TOOLS_SEO.map(deviceToolPage),
     ...FILE_CATEGORIES.map(categoryHub),
     ...LIVE_FORMATS.map(formatPage),
     ...PAIRS.map(pairPage),

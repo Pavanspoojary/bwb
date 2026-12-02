@@ -24,12 +24,22 @@ export function usePathname() {
 }
 
 export function navigate(to: string, options: { replace?: boolean; keepScroll?: boolean } = {}) {
-  const next = normalizePath(to)
-  if (next === normalizePath(window.location.pathname)) return
-  if (options.replace) window.history.replaceState(null, '', next)
-  else window.history.pushState(null, '', next)
+  const hashIdx = to.indexOf('#')
+  const hash = hashIdx >= 0 ? to.slice(hashIdx) : ''
+  const nextPath = normalizePath(to)
+  const nextUrl = `${nextPath}${hash}`
+  const currentUrl = `${normalizePath(window.location.pathname)}${window.location.hash}`
+  if (nextUrl === currentUrl) return
+  if (options.replace) window.history.replaceState(null, '', nextUrl)
+  else window.history.pushState(null, '', nextUrl)
   window.dispatchEvent(new PopStateEvent('popstate'))
-  if (!options.keepScroll) window.scrollTo({ top: 0, behavior: 'auto' })
+  if (hash) {
+    requestAnimationFrame(() => {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'auto' })
+    })
+  } else if (!options.keepScroll) {
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }
 }
 
 function isModified(event: MouseEvent<HTMLAnchorElement>) {

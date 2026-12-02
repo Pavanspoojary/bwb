@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   CATEGORY_SLUGS,
+  DEVICE_TOOLS_SEO,
   LIVE_FORMATS,
   PAIRS,
   PAIRS_BY_CATEGORY,
@@ -34,7 +35,7 @@ test('the page graph covers home, index, devices, categories, formats, pairs, ab
   for (const kind of ['home', 'index', 'devices', 'category', 'format', 'pair', 'about', 'privacy']) {
     assert.ok(kinds.has(kind), `missing ${kind} page kind`)
   }
-  assert.equal(PAGES.length, 1 + 1 + 1 + FILE_CATEGORIES.length + LIVE_FORMATS.length + PAIRS.length + 2)
+  assert.equal(PAGES.length, 1 + 1 + 1 + DEVICE_TOOLS_SEO.length + FILE_CATEGORIES.length + LIVE_FORMATS.length + PAIRS.length + 2)
   assert.equal(new Set(PAGES.map((page) => page.path)).size, PAGES.length, 'duplicate page paths')
   assert.equal(new Set(PAGES.map((page) => outputPathFor(page.path))).size, PAGES.length, 'two routes write the same file')
   for (const category of FILE_CATEGORIES) {
