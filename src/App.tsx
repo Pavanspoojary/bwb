@@ -215,7 +215,7 @@ export function App() {
         ) : page.kind === 'index' ? (
           <ConverterHome />
         ) : page.kind === 'devices' ? (
-          <DeviceSuite />
+          <DeviceSuite page={page} />
         ) : (
           <SeoPageView page={page} />
         )}

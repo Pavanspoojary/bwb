@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   Camera,
+  ChevronDown,
   Gamepad2,
   Hand,
   Headphones,
@@ -12,6 +13,8 @@ import {
   Activity,
   Tv,
 } from 'lucide-react'
+import { Link, navigate } from '../lib/seo/router'
+import { deviceToolPath, type Page } from '../lib/seo/pages'
 import { KeyboardTester, MouseDoubleClickTester, PollingRateTester } from './devices/InputTests'
 import { HeadphoneTester, MicrophoneTester, WebcamTester } from './devices/AvTests'
 import { DeadPixelTester, GamepadTester, RefreshRateTester, TouchscreenTester } from './devices/DisplayTouchTests'
@@ -117,8 +120,19 @@ function initialToolFromHash(): DeviceToolId {
   return VALID_IDS.has(hash) ? hash : 'keyboard'
 }
 
-export function DeviceSuite() {
-  const [activeTool, setActiveTool] = useState<DeviceToolId>(initialToolFromHash)
+export function DeviceSuite({ page }: { page?: Page }) {
+  const [activeTool, setActiveTool] = useState<DeviceToolId>(() => {
+    if (page?.deviceTool && VALID_IDS.has(page.deviceTool as DeviceToolId)) {
+      return page.deviceTool as DeviceToolId
+    }
+    return initialToolFromHash()
+  })
+
+  useEffect(() => {
+    if (page?.deviceTool && VALID_IDS.has(page.deviceTool as DeviceToolId)) {
+      setActiveTool(page.deviceTool as DeviceToolId)
+    }
+  }, [page?.deviceTool])
 
   useEffect(() => {
     function onHashChange() {
@@ -131,15 +145,27 @@ export function DeviceSuite() {
 
   const selectTool = (id: DeviceToolId) => {
     setActiveTool(id)
-    if (typeof window !== 'undefined') {
-      window.history.replaceState(null, '', `#${id}`)
-    }
+    navigate(deviceToolPath(id), { keepScroll: true })
   }
 
   const current = TOOLS.find((t) => t.id === activeTool) ?? TOOLS[0]
 
   return (
     <section className="pb-12 pt-8 sm:pb-16 sm:pt-12" aria-labelledby="devices-heading">
+      {page && page.crumbs.length > 0 && (
+        <nav aria-label="Breadcrumb" className="mb-6 text-xs text-neutral-400">
+          <ol className="flex flex-wrap items-center gap-1.5">
+            <li><Link to="/" className="hover:text-white">Home</Link></li>
+            {page.crumbs.map((crumb) => (
+              <li key={crumb.href} className="flex items-center gap-1.5">
+                <span aria-hidden="true" className="text-neutral-600">/</span>
+                <Link to={crumb.href} className="hover:text-white">{crumb.label}</Link>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+
       <div className="mb-8 text-center">
         <p className="mb-2 font-mono text-xs uppercase tracking-[0.14em] text-brand-signal">
           Product 02 · Hardware diagnostics
@@ -148,10 +174,10 @@ export function DeviceSuite() {
           id="devices-heading"
           className="text-[clamp(2.25rem,6vw,3.75rem)] font-semibold leading-[1.06] tracking-[-0.045em]"
         >
-          Device testing suite
+          {page?.h1 ?? 'Device testing suite'}
         </h1>
         <p className="mt-3 text-sm sm:text-base text-neutral-400">
-          10 browser-native diagnostics for input switches, audio, video, displays, gamepads, and touchscreens.
+          {page?.intro[0] ?? '10 browser-native diagnostics for input switches, audio, video, displays, gamepads, and touchscreens.'}
         </p>
       </div>
 
@@ -201,6 +227,23 @@ export function DeviceSuite() {
         <LockKeyhole className="size-3.5 shrink-0 text-brand-signal" aria-hidden="true" />
         <span>All sensor, camera, and audio diagnostics stay local in your browser.</span>
       </p>
+
+      {page && page.faqs.length > 0 && (
+        <section aria-labelledby="device-faq-heading" className="mt-10 border-t border-neutral-800 pt-7">
+          <h2 id="device-faq-heading" className="text-lg font-semibold tracking-tight">Frequently asked questions</h2>
+          <div className="mt-4 divide-y divide-neutral-800 border-y border-neutral-800">
+            {page.faqs.map((faq) => (
+              <details key={faq.q} className="group py-3">
+                <summary className="flex cursor-pointer items-center justify-between gap-4 text-sm font-medium text-neutral-200">
+                  {faq.q}
+                  <ChevronDown className="size-4 shrink-0 text-neutral-500 transition-transform group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <p className="mt-2 max-w-prose text-sm leading-relaxed text-neutral-400">{faq.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
     </section>
   )
 }
