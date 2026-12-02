@@ -74,7 +74,7 @@ function parseDelimited(input: string, delimiter: string): JsonValue[] {
   if (nonEmpty.length === 0) return []
   const headers = nonEmpty[0].map((h, idx) => h.trim() || `col_${idx + 1}`)
   return nonEmpty.slice(1).map((r) => {
-    const obj: { [key: string]: JsonValue } = {}
+    const obj: { [key: string]: JsonValue } = Object.create(null)
     headers.forEach((h, idx) => {
       obj[h] = parseScalar(r[idx] ?? '')
     })
@@ -107,7 +107,7 @@ function parseYaml(input: string): JsonValue {
           const colonIdx = rest.indexOf(':')
           const key = rest.slice(0, colonIdx).trim()
           const valRaw = rest.slice(colonIdx + 1).trim()
-          const item: { [key: string]: JsonValue } = {}
+          const item: { [key: string]: JsonValue } = Object.create(null)
           if (valRaw) {
             item[key] = parseScalar(valRaw)
             i++
@@ -142,7 +142,7 @@ function parseYaml(input: string): JsonValue {
       return [arr, i]
     }
 
-    const obj: { [key: string]: JsonValue } = {}
+    const obj: { [key: string]: JsonValue } = Object.create(null)
     let i = startIdx
     while (i < lines.length) {
       const line = lines[i]
@@ -180,7 +180,7 @@ function parseXmlNode(el: Element): JsonValue {
   if (children.length === 0) {
     return parseScalar(el.textContent ?? '')
   }
-  const result: { [key: string]: JsonValue } = {}
+  const result: { [key: string]: JsonValue } = Object.create(null)
   for (const child of children) {
     const val = parseXmlNode(child)
     const existing = result[child.tagName]
@@ -204,7 +204,7 @@ function parseXml(input: string): JsonValue {
 }
 
 function parseEnv(input: string): JsonValue {
-  const obj: { [key: string]: JsonValue } = {}
+  const obj: { [key: string]: JsonValue } = Object.create(null)
   for (const rawLine of input.split(/\r?\n/)) {
     const line = rawLine.trim()
     if (!line || line.startsWith('#')) continue
@@ -287,14 +287,18 @@ function escapeXml(s: string): string {
 
 function toXml(value: JsonValue, tag = 'root', indent = 0): string {
   const pad = '  '.repeat(indent)
+  tag = tag.replace(/[^a-zA-Z0-9_.-]/g, '_') || 'item'
+  if (!/^[a-zA-Z_]/.test(tag)) tag = `_${tag}`
   if (Array.isArray(value)) {
-    return value.map((item) => toXml(item, tag, indent)).join('\n')
+    if (value.length === 0) return `${pad}<${tag} />`
+    const inner = value.map((item) => toXml(item, 'item', indent + 1)).join('\n')
+    return `${pad}<${tag}>\n${inner}\n${pad}</${tag}>`
   }
   if (isPlainObject(value)) {
     const entries = Object.entries(value)
     if (entries.length === 0) return `${pad}<${tag} />`
     const inner = entries
-      .map(([k, v]) => toXml(v, k.replace(/[^a-zA-Z0-9_-]/g, '_') || 'item', indent + 1))
+      .map(([k, v]) => toXml(v, k, indent + 1))
       .join('\n')
     return `${pad}<${tag}>\n${inner}\n${pad}</${tag}>`
   }
