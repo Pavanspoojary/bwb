@@ -74,7 +74,7 @@ export function App() {
         <section className="pb-9 pt-12 sm:pb-12 sm:pt-18" aria-labelledby="main-heading">
           <div className="mb-7 text-center sm:mb-9">
             <h1 id="main-heading" className="text-[clamp(2.5rem,7vw,4.25rem)] font-semibold leading-none tracking-[-0.055em]">File converter</h1>
-            <p className="mt-4 text-base text-neutral-400">{CONVERSION_COUNT.toLocaleString('en-US')} conversions for images, video, audio and data.</p>
+            <p className="mt-4 text-base text-neutral-400">{CONVERSION_COUNT.toLocaleString('en-US')} conversions for images, video, audio, documents and data.</p>
           </div>
           <FileConverter preferred={preferred} />
           <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm text-neutral-400">

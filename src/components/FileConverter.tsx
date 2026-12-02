@@ -77,7 +77,13 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
       const source = normalizeExtension(fileExtension(file.name))
       const category = fileCategory(source)
       const outputs = category ? formatsFor(category, source) : []
-      const defaultTarget = category && { image: 'webp', video: 'mp4', audio: 'mp3', data: 'json' }[category]
+      const defaultTarget = category && {
+        image: 'webp',
+        video: 'mp4',
+        audio: 'mp3',
+        document: source === 'pdf' ? 'png' : 'pdf',
+        data: 'json',
+      }[category]
       const chosen = preferred?.source === source ? preferred.target : defaultTarget
       return {
         id: latestId.current++,
