@@ -1,0 +1,727 @@
+/**
+ * The SEO page graph.
+ *
+ * Every live conversion pair, every live format and every engine family gets a
+ * page. The same model powers the React routes, the static prerender and the
+ * sitemap, so a URL can never drift out of sync with the engine lists.
+ *
+ * Index control: high-demand pairs and pairs between common formats are
+ * indexable; the long tail is `noindex, follow` so it still serves visitors and
+ * passes link equity without bloating the index with near-duplicate pages.
+ */
+import { CATALOG_EXTENSION_COUNT, catalogEntry } from '../converters/catalog.ts'
+import {
+  CONVERSION_COUNT,
+  FILE_CATEGORIES,
+  FILE_GROUPS,
+  formatLabel,
+  formatsFor,
+  type FileCategory,
+} from '../converters/file-formats.ts'
+import { CATEGORY_COPY, FORMAT_NOTES, SHORT_SUMMARY, pairQuality } from './copy.ts'
+import { absoluteUrl, SITE_NAME } from './site.ts'
+
+export interface PageLink {
+  label: string
+  href: string
+}
+
+export interface Faq {
+  q: string
+  a: string
+}
+
+export interface Fact {
+  label: string
+  value: string
+}
+
+export type RouteKind = 'home' | 'index' | 'category' | 'format' | 'pair' | 'about' | 'privacy' | 'notFound'
+
+export interface Page {
+  kind: RouteKind
+  path: string
+  title: string
+  description: string
+  h1: string
+  intro: string[]
+  indexable: boolean
+  priority: number
+  updated: string
+  crumbs: PageLink[]
+  links: PageLink[]
+  faqs: Faq[]
+  facts: Fact[]
+  steps: string[]
+  benefits: string[]
+  pair?: Pair
+  category?: FileCategory
+  format?: string
+}
+
+export interface Pair {
+  source: string
+  target: string
+  category: FileCategory
+  slug: string
+}
+
+/** Friendly URL segment; `jpeg` becomes `jpg` because that is what people type. */
+export function formatSlug(ext: string) {
+  return ext === 'jpeg' ? 'jpg' : ext
+}
+
+export function pairSlug(source: string, target: string) {
+  return `${formatSlug(source)}-to-${formatSlug(target)}`
+}
+
+export function pairPath(source: string, target: string) {
+  return `/convert/${pairSlug(source, target)}/`
+}
+
+export function formatPath(ext: string) {
+  return `/format/${formatSlug(ext)}/`
+}
+
+export const CATEGORY_SLUGS: Record<FileCategory, string> = {
+  image: 'images',
+  video: 'video',
+  audio: 'audio',
+  document: 'documents',
+  spreadsheet: 'spreadsheets',
+  data: 'data',
+  email: 'email',
+  archive: 'archives',
+  subtitle: 'subtitles',
+  mesh: '3d',
+}
+
+const SLUG_CATEGORIES = new Map(Object.entries(CATEGORY_SLUGS).map(([category, slug]) => [slug, category as FileCategory]))
+
+export function categoryPath(category: FileCategory) {
+  return `/converter/${CATEGORY_SLUGS[category]}/`
+}
+
+export const UPDATED = '2026-12-02'
+
+/* ------------------------------------------------------------------ pairs -- */
+
+export const PAIRS: Pair[] = []
+const PAIR_BY_SLUG = new Map<string, Pair>()
+
+for (const category of FILE_CATEGORIES) {
+  for (const source of FILE_GROUPS[category].inputs as readonly string[]) {
+    for (const target of formatsFor(category, source)) {
+      const slug = pairSlug(source, target)
+      if (PAIR_BY_SLUG.has(slug)) continue
+      const pair: Pair = { source, target, category, slug }
+      PAIR_BY_SLUG.set(slug, pair)
+      PAIRS.push(pair)
+    }
+  }
+}
+
+export const PAIRS_BY_CATEGORY = FILE_CATEGORIES.reduce((map, category) => {
+  map[category] = PAIRS.filter((pair) => pair.category === category)
+  return map
+}, {} as Record<FileCategory, Pair[]>)
+
+export function pairFromSlug(slug: string) {
+  return PAIR_BY_SLUG.get(slug)
+}
+
+export const LIVE_FORMATS = Array.from(new Set(PAIRS.flatMap((pair) => [pair.source, pair.target]))).sort()
+
+const FORMAT_BY_SLUG = new Map(LIVE_FORMATS.map((ext) => [formatSlug(ext), ext]))
+
+export function formatFromSlug(slug: string) {
+  return FORMAT_BY_SLUG.get(slug)
+}
+
+export function targetsOf(source: string) {
+  return PAIRS.filter((pair) => pair.source === source)
+}
+
+export function sourcesOf(target: string) {
+  return PAIRS.filter((pair) => pair.target === target)
+}
+
+/* ------------------------------------------------------------ index tiers -- */
+
+const COMMON: Record<FileCategory, { sources: string[]; targets: string[] }> = {
+  image: {
+    sources: ['png', 'jpeg', 'webp', 'heic', 'heif', 'svg', 'gif', 'bmp', 'tiff', 'avif', 'ico', 'jxl', 'jp2', 'psd', 'cr2', 'nef', 'arw', 'dng', 'tga', 'exr', 'hdr', 'dds', 'xcf'],
+    targets: ['png', 'jpeg', 'webp', 'avif', 'gif', 'bmp', 'tiff', 'ico', 'pdf', 'jxl', 'jp2', 'tga', 'exr', 'hdr', 'dds', 'pbm', 'xbm', 'xpm', 'wbmp', 'ppm', 'pgm'],
+  },
+  video: {
+    sources: ['mp4', 'mov', 'mkv', 'webm', 'm4v', 'mpeg', 'ts', 'mts', 'm2ts'],
+    targets: ['mp4', 'webm', 'mov', 'mkv', 'm4v', 'mp3', 'wav', 'm4a', 'ogg', 'flac', 'aac'],
+  },
+  audio: {
+    sources: ['mp3', 'wav', 'm4a', 'm4b', 'aac', 'flac', 'ogg', 'oga', 'opus', 'mka'],
+    targets: ['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac'],
+  },
+  document: {
+    sources: ['pdf', 'docx', 'doc', 'odt', 'rtf', 'txt', 'md', 'html', 'epub', 'fb2', 'pptx', 'odp', 'pages', 'hwp'],
+    targets: ['pdf', 'txt', 'md', 'html', 'json', 'png', 'jpeg', 'webp'],
+  },
+  spreadsheet: {
+    sources: ['xlsx', 'xlsm', 'xls', 'ods', 'ots', 'fods'],
+    targets: ['csv', 'tsv', 'json', 'md', 'html', 'xml', 'xlsx', 'ods'],
+  },
+  data: {
+    sources: ['json', 'json5', 'jsonc', 'yaml', 'yml', 'csv', 'tsv', 'xml', 'toml', 'ini', 'env', 'properties', 'props', 'ndjson', 'jsonl', 'sql'],
+    targets: ['json', 'json5', 'jsonc', 'yaml', 'csv', 'tsv', 'xml', 'toml', 'ini', 'env', 'properties', 'ndjson', 'sql', 'md', 'html', 'xlsx', 'ods'],
+  },
+  email: {
+    sources: ['eml', 'emlx', 'mbox', 'mbx', 'vcf', 'vcard', 'ics', 'ical', 'ifb', 'vcs'],
+    targets: ['txt', 'json', 'html', 'md'],
+  },
+  archive: {
+    sources: ['zip', 'jar', 'apk', 'ipa', 'whl', 'nupkg', 'vsix', 'cbz', 'gz', 'gzip', 'tgz', 'tar'],
+    targets: ['zip', 'tar', 'tgz', 'gz', 'txt'],
+  },
+  subtitle: {
+    sources: ['srt', 'vtt', 'ass', 'ssa', 'sbv', 'sub', 'lrc', 'ttml', 'dfxp', 'smi', 'sami'],
+    targets: ['srt', 'vtt', 'ass', 'txt'],
+  },
+  mesh: {
+    sources: ['obj', 'stl', 'ply', 'gltf', 'glb'],
+    targets: ['obj', 'stl', 'ply', 'gltf', 'glb'],
+  },
+}
+
+const COMMON_SETS = Object.fromEntries(
+  FILE_CATEGORIES.map((category) => [
+    category,
+    { sources: new Set(COMMON[category].sources), targets: new Set(COMMON[category].targets) },
+  ])
+) as Record<FileCategory, { sources: Set<string>; targets: Set<string> }>
+
+/** The searches this tool is most likely to be found by. */
+export const POPULAR: [string, string][] = [
+  ['png', 'jpeg'], ['jpeg', 'png'], ['heic', 'jpeg'], ['webp', 'png'], ['webp', 'jpeg'],
+  ['svg', 'png'], ['avif', 'jpeg'], ['tiff', 'jpeg'], ['bmp', 'png'], ['gif', 'png'],
+  ['psd', 'png'], ['cr2', 'jpeg'], ['nef', 'jpeg'], ['dng', 'jpeg'], ['arw', 'jpeg'],
+  ['png', 'pdf'], ['jpeg', 'pdf'], ['pdf', 'png'], ['pdf', 'jpeg'], ['pdf', 'txt'],
+  ['svg', 'jpeg'], ['png', 'ico'], ['png', 'webp'], ['jpeg', 'webp'], ['ico', 'png'],
+  ['mov', 'mp4'], ['mkv', 'mp4'], ['webm', 'mp4'], ['mp4', 'mp3'], ['mp4', 'wav'],
+  ['ts', 'mp4'], ['m4v', 'mp4'], ['mp4', 'mov'], ['mov', 'webm'],
+  ['wav', 'mp3'], ['m4a', 'mp3'], ['flac', 'mp3'], ['ogg', 'mp3'], ['opus', 'mp3'], ['mp3', 'wav'],
+  ['docx', 'txt'], ['docx', 'md'], ['docx', 'pdf'], ['epub', 'md'], ['epub', 'txt'],
+  ['md', 'html'], ['html', 'md'], ['html', 'txt'], ['txt', 'pdf'], ['md', 'pdf'], ['odt', 'pdf'],
+  ['xlsx', 'csv'], ['xlsx', 'json'], ['csv', 'json'], ['csv', 'xlsx'], ['ods', 'csv'], ['tsv', 'csv'],
+  ['json', 'csv'], ['json', 'yaml'], ['yaml', 'json'], ['json', 'xml'], ['xml', 'json'], ['json', 'md'],
+  ['eml', 'pdf'], ['eml', 'json'], ['mbox', 'json'], ['vcf', 'json'], ['ics', 'json'],
+  ['zip', 'tar'], ['tar', 'zip'], ['gz', 'zip'], ['zip', 'txt'],
+  ['srt', 'vtt'], ['vtt', 'srt'], ['ass', 'srt'],
+  ['obj', 'stl'], ['stl', 'obj'], ['glb', 'obj'], ['gltf', 'glb'], ['ply', 'stl'],
+]
+
+const POPULAR_SLUGS = new Set(POPULAR.map(([source, target]) => pairSlug(source, target)))
+
+export function isIndexablePair(pair: Pair) {
+  if (POPULAR_SLUGS.has(pair.slug)) return true
+  const common = COMMON_SETS[pair.category]
+  return common.sources.has(pair.source) && common.targets.has(pair.target)
+}
+
+export function isTierOne(pair: Pair) {
+  return POPULAR_SLUGS.has(pair.slug)
+}
+
+/* ------------------------------------------------------------------- copy -- */
+
+function clamp(text: string, max: number) {
+  if (text.length <= max) return text
+  const cut = text.slice(0, max - 1)
+  return `${cut.slice(0, cut.lastIndexOf(' '))}…`
+}
+
+function withBrand(title: string) {
+  const branded = `${title} | ${SITE_NAME}`
+  return branded.length <= 62 ? branded : title
+}
+
+export function formatNote(ext: string) {
+  if (FORMAT_NOTES[ext]) return FORMAT_NOTES[ext]
+  const info = catalogEntry(ext)
+  if (info) return `${formatLabel(ext)} is a ${info.group.title.toLowerCase()} format from the ${info.family.label} family.`
+  return `${formatLabel(ext)} is recognised by the ${SITE_NAME} format index.`
+}
+
+export function categoryFaqs(category: FileCategory, source?: string, target?: string): Faq[] {
+  const copy = CATEGORY_COPY[category]
+  const S = source ? formatLabel(source) : copy.label
+  const T = target ? formatLabel(target) : 'other formats'
+  return [
+    {
+      q: `Is the ${copy.label.toLowerCase()} converter free?`,
+      a: `Yes. Converting ${S} to ${T} is free and unlimited, with no account, watermark or daily quota.`,
+    },
+    {
+      q: 'Do my files get uploaded to a server?',
+      a: `No. ${SITE_NAME} runs ${copy.engine} on your own device, so the file you pick never leaves your browser.`,
+    },
+    {
+      q: `How large can ${/^[aeiou]/i.test(copy.label) ? 'an' : 'a'} ${copy.label.toLowerCase()} file be?`,
+      a: `Each file can be up to ${copy.limitMb} MB. That limit keeps the conversion in memory on your device instead of on a server.`,
+    },
+    {
+      q: 'Can I convert more than one file at a time?',
+      a: 'Yes. Drop a batch, pick an output per file, and every completed conversion is offered as a separate download.',
+    },
+    {
+      q: 'Does this work on phones and tablets?',
+      a: 'It runs in any current version of Chrome, Edge, Firefox or Safari, including on iPhone, iPad and Android. Available video and audio outputs follow the codecs your browser exposes.',
+    },
+  ]
+}
+
+/* ------------------------------------------------------------------ pages -- */
+
+const HOME_PATH = '/'
+const INDEX_PATH = '/converter/'
+const ABOUT_PATH = '/about/'
+const PRIVACY_PATH = '/privacy/'
+
+function categoryHub(category: FileCategory): Page {
+  const copy = CATEGORY_COPY[category]
+  const pairs = PAIRS_BY_CATEGORY[category]
+  const sources = Array.from(new Set(pairs.map((pair) => pair.source)))
+  const topPairs = pairs.filter(isIndexablePair).sort((a, b) => Number(isTierOne(b)) - Number(isTierOne(a))).slice(0, 60)
+  return {
+    kind: 'category',
+    path: categoryPath(category),
+    title: withBrand(`${copy.label} Converter — ${pairs.length.toLocaleString('en-US')} Free Conversions`),
+    description: clamp(`${pairs.length.toLocaleString('en-US')} free ${copy.label.toLowerCase()} conversions in your browser. ${SHORT_SUMMARY[category]}`, 158),
+    h1: `${copy.label} converter`,
+    intro: [copy.blurb, ...copy.notes],
+    indexable: true,
+    priority: 0.9,
+    updated: UPDATED,
+    crumbs: [{ label: 'Converters', href: INDEX_PATH }, { label: copy.label, href: categoryPath(category) }],
+    links: [
+      ...sources.slice(0, 70).map((ext) => ({ label: `${formatLabel(ext)} converter`, href: formatPath(ext) })),
+      ...topPairs.map((pair) => ({ label: `${formatLabel(pair.source)} to ${formatLabel(pair.target)}`, href: pairPath(pair.source, pair.target) })),
+    ],
+    faqs: categoryFaqs(category, pairs[0]?.source, pairs[0]?.target),
+    facts: [
+      { label: 'Conversions', value: pairs.length.toLocaleString('en-US') },
+      { label: 'Source formats', value: String(sources.length) },
+      { label: 'Engine', value: copy.engine },
+      { label: 'File size limit', value: `${copy.limitMb} MB per file` },
+      { label: 'Upload', value: 'None — runs on your device' },
+      { label: 'Price', value: 'Free, no account' },
+    ],
+    steps: [
+      `Drop your ${copy.plural} onto the converter above, or choose files from your device.`,
+      `Pick ${copy.label.toLowerCase()} output for each file — every compatible target is listed.`,
+      'Download the finished files. Nothing was uploaded, so there is no queue or waiting room.',
+    ],
+    benefits: copy.benefits,
+    category,
+  }
+}
+
+function formatPage(ext: string): Page {
+  const targets = targetsOf(ext)
+  const sources = sourcesOf(ext)
+  const category = (targets[0] ?? sources[0]).category
+  const copy = CATEGORY_COPY[category]
+  const S = formatLabel(ext)
+  const isTargetOnly = targets.length === 0
+  const linkList: PageLink[] = [
+    ...targets.map((pair) => ({ label: `${S} to ${formatLabel(pair.target)}`, href: pairPath(pair.source, pair.target) })),
+    ...sources.map((pair) => ({ label: `${formatLabel(pair.source)} to ${S}`, href: pairPath(pair.source, pair.target) })),
+  ]
+
+  return {
+    kind: 'format',
+    path: formatPath(ext),
+    title: withBrand(isTargetOnly
+      ? `Convert to ${S} — ${linkList.length} Free Converters`
+      : `${S} Converter — Convert ${S} to ${targets.length} Formats`),
+    description: clamp(`${isTargetOnly ? `${sources.length} formats convert to ${S}` : `${S} converts to ${targets.length} formats`} in the browser, free and without an upload. No account, no watermark, files stay on your device.`, 158),
+    h1: isTargetOnly ? `Convert to ${S}` : `${S} converter`,
+    intro: [
+      formatNote(ext),
+      isTargetOnly
+        ? `${sources.length} formats convert to ${S} on this device using ${copy.engine}.`
+        : `${targets.length} output formats are available from ${S}, using ${copy.engine}.`,
+    ],
+    indexable: true,
+    priority: 0.8,
+    updated: UPDATED,
+    crumbs: [
+      { label: 'Converters', href: INDEX_PATH },
+      { label: copy.label, href: categoryPath(category) },
+      { label: S, href: formatPath(ext) },
+    ],
+    links: linkList.slice(0, 80),
+    faqs: [
+      {
+        q: `What can I convert ${S} to?`,
+        a: targets.length
+          ? `${S} converts to ${targets.map((pair) => formatLabel(pair.target)).join(', ')} in the browser.`
+          : `${S} is an output format here; ${sources.length} input formats can produce it.`,
+      },
+      { q: `Is the ${S} converter free?`, a: `Yes — free, unlimited and without an account. ${SITE_NAME} is supported by a single small ad slot, not by selling your files.` },
+      { q: 'Where does the conversion happen?', a: `On your device, using ${copy.engine}. No file is uploaded, which is why there is no queue and no download limit.` },
+      { q: `How do I convert ${S} on a phone?`, a: `Open this page in Safari or Chrome on your phone, tap the upload area and pick a ${S} file from Files or Photos. The same limits apply as on a desktop.` },
+      { q: `What is ${S}?`, a: formatNote(ext) },
+    ],
+    facts: [
+      { label: 'Source conversions', value: String(targets.length) },
+      { label: 'Target conversions', value: String(sources.length) },
+      { label: 'Family', value: catalogEntry(ext)?.family.label ?? copy.label },
+      { label: 'Group', value: catalogEntry(ext)?.group.title ?? copy.label },
+      { label: 'Engine', value: copy.engine },
+      { label: 'Privacy', value: 'Stays on your device' },
+    ],
+    steps: [
+      `Drop a ${S} file onto the converter, or pick one from your device.`,
+      `Choose ${targets.length ? `an output such as ${formatLabel(targets[0].target)}` : 'the output you want'}.`,
+      'Download the converted file. Nothing left your device.',
+    ],
+    benefits: copy.benefits,
+    format: ext,
+  }
+}
+
+function pairPage(pair: Pair): Page {
+  const { source, target, category } = pair
+  const copy = CATEGORY_COPY[category]
+  const S = formatLabel(source)
+  const T = formatLabel(target)
+  const quality = pairQuality(source, target, category)
+  const lead = `Convert ${S} to ${T} free in your browser.`
+  const tail = 'No upload, no account.'
+  const body = lead.length + quality.length + tail.length + 2 <= 158 ? quality : SHORT_SUMMARY[category]
+  const description = lead.length + body.length + tail.length + 2 <= 158
+    ? `${lead} ${body} ${tail}`
+    : `${lead} Free, private and entirely on your device.`
+  const indexable = isIndexablePair(pair)
+  const sameSource = targetsOf(source).filter((other) => other.slug !== pair.slug).slice(0, 8)
+  const sameTarget = sourcesOf(target).filter((other) => other.slug !== pair.slug).slice(0, 8)
+
+  return {
+    kind: 'pair',
+    path: pairPath(source, target),
+    title: withBrand(`${S} to ${T} Converter — Free & Private`),
+    description,
+    h1: `${S} to ${T} converter`,
+    intro: [
+      `Convert ${S} to ${T} with zero uploads. ${SITE_NAME} runs ${copy.engine} inside this page, so your file never leaves your device.`,
+      quality,
+    ],
+    indexable,
+    priority: indexable ? (isTierOne(pair) ? 0.8 : 0.5) : 0,
+    updated: UPDATED,
+    crumbs: [
+      { label: 'Converters', href: INDEX_PATH },
+      { label: copy.label, href: categoryPath(category) },
+      { label: `${S} to ${T}`, href: pairPath(source, target) },
+    ],
+    links: [
+      ...sameTarget.map((other) => ({ label: `${formatLabel(other.source)} to ${T}`, href: pairPath(other.source, other.target) })),
+      ...sameSource.map((other) => ({ label: `${S} to ${formatLabel(other.target)}`, href: pairPath(other.source, other.target) })),
+      { label: `${copy.label} converter`, href: categoryPath(category) },
+      { label: `${S} converter`, href: formatPath(source) },
+      { label: `${T} converter`, href: formatPath(target) },
+      { label: 'All converters', href: INDEX_PATH },
+    ],
+    faqs: [
+      {
+        q: `How do I convert ${S} to ${T}?`,
+        a: `Drop a ${S} file on this page, choose ${T} as the output, and download the result. The conversion runs on your device, so there is no upload step.`,
+      },
+      {
+        q: `Is ${S} to ${T} free?`,
+        a: `Yes. Every conversion on ${SITE_NAME} is free and unlimited — no account, no watermark and no daily cap.`,
+      },
+      {
+        q: `Will converting ${S} to ${T} reduce quality?`,
+        a: quality,
+      },
+      {
+        q: `How large can my ${S} file be?`,
+        a: `${copy.limitMb} MB per file. ${copy.notes[0]}.`,
+      },
+      {
+        q: 'Can I convert several files at once?',
+        a: 'Yes. Drop a batch of files, choose an output for each one, and download them as they finish.',
+      },
+      {
+        q: `Does the converter work offline or on a phone?`,
+        a: 'The page runs in any modern browser on desktop, Android, iPhone and iPad. Assets are cached after the first visit, and no file is ever sent over the network.',
+      },
+    ],
+    facts: [
+      { label: 'Input', value: `${S} · ${catalogEntry(source)?.family.label ?? copy.label}` },
+      { label: 'Output', value: `${T} · ${catalogEntry(target)?.family.label ?? copy.label}` },
+      { label: 'Engine', value: copy.engine },
+      { label: 'File size limit', value: `${copy.limitMb} MB` },
+      { label: 'Upload required', value: 'No' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: [
+      `Select or drop your ${S} file — it stays on this device.`,
+      `Set the output to ${T}${category === 'image' ? ' and adjust the quality slider if you want a smaller file' : ''}.`,
+      `Download the converted ${T}.`,
+    ],
+    benefits: copy.benefits,
+    pair,
+  }
+}
+
+function homePage(): Page {
+  const popular = POPULAR
+    .map(([source, target]) => pairFromSlug(pairSlug(source, target)))
+    .filter((pair): pair is Pair => Boolean(pair))
+    .slice(0, 24)
+
+  return {
+    kind: 'home',
+    path: HOME_PATH,
+    title: `Free File Converter — Zero Uploads, 100% Private`,
+    description: clamp('Convert PDFs, images, video, audio, documents, spreadsheets, data, email, archives, subtitles and 3D models in your browser. Zero uploads, 100% private, free.', 158),
+    h1: 'Free file converter',
+    intro: [
+      `${CONVERSION_COUNT.toLocaleString('en-US')} live conversions across ${FILE_CATEGORIES.length} file families — PDFs, images, video, audio, documents, spreadsheets, data and more — all running on your own device.`,
+      'Zero uploads and 100% private: pick a file, choose an output and download the result. No account, no watermark, no server.',
+    ],
+    indexable: true,
+    priority: 1,
+    updated: UPDATED,
+    crumbs: [],
+    links: [
+      ...FILE_CATEGORIES.map((category) => ({ label: `${CATEGORY_COPY[category].label} converter`, href: categoryPath(category) })),
+      ...popular.map((pair) => ({ label: `${formatLabel(pair.source)} to ${formatLabel(pair.target)}`, href: pairPath(pair.source, pair.target) })),
+      { label: 'All converters', href: INDEX_PATH },
+      { label: 'About', href: ABOUT_PATH },
+      { label: 'Privacy', href: PRIVACY_PATH },
+    ],
+    faqs: [
+      { q: 'Is the file converter really free?', a: `Yes. All ${CONVERSION_COUNT.toLocaleString('en-US')} conversions are free and unlimited, with no account and no watermark.` },
+      { q: 'Are my files uploaded?', a: 'No. The converters run in your browser using WebAssembly and WebCodecs, so files are read and written on your device. There is no server-side conversion.' },
+      { q: 'Which formats are supported?', a: `The live engine covers ${LIVE_FORMATS.length} formats across images, video, audio, documents, spreadsheets, data, email, archives, subtitles and 3D meshes. The format index recognises many more.` },
+      { q: 'What is the maximum file size?', a: '10 MB for text-style data and subtitles, 100 MB for images, documents, spreadsheets and email, and 300 MB for video, audio and archives.' },
+      { q: 'Does it work on iPhone and Android?', a: 'Yes — it runs in Safari, Chrome and other current mobile browsers. Video and audio outputs depend on the codecs your browser exposes.' },
+      { q: 'Can I convert files offline?', a: 'After the page and its engine have loaded once, no network request is needed for the conversion itself. Files never touch a network at all.' },
+    ],
+    facts: [
+      { label: 'Live conversions', value: CONVERSION_COUNT.toLocaleString('en-US') },
+      { label: 'Formats converted', value: String(LIVE_FORMATS.length) },
+      { label: 'Formats indexed', value: CATALOG_EXTENSION_COUNT.toLocaleString('en-US') },
+      { label: 'File families', value: String(FILE_CATEGORIES.length) },
+      { label: 'Upload required', value: 'No' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: [
+      'Drop a file, choose one from your device, or paste text into the data tools.',
+      'Pick the output format — only formats your browser can actually write are offered.',
+      'Download the result. The file never left your device.',
+    ],
+    benefits: [
+      'Private by construction: there is no upload endpoint',
+      'Free with no account, watermark or file limit',
+      'Batch conversions with a per-file output format',
+      'Works on desktop, Android, iPhone and iPad',
+    ],
+  }
+}
+
+function indexPage(): Page {
+  const top = PAIRS.filter(isTierOne)
+  return {
+    kind: 'index',
+    path: INDEX_PATH,
+    title: withBrand(`All File Converters — ${CONVERSION_COUNT.toLocaleString('en-US')} Conversions`),
+    description: clamp(`Browse every free converter: ${CONVERSION_COUNT.toLocaleString('en-US')} source-to-output pairs for images, video, audio, documents, spreadsheets, data, email, archives, subtitles and 3D.`, 158),
+    h1: 'All file converters',
+    intro: [
+      `Every live conversion in one place: ${CONVERSION_COUNT.toLocaleString('en-US')} pairs across ${FILE_CATEGORIES.length} families.`,
+      'Pick a family for context, a format page for everything one extension can do, or jump straight to a pair.',
+    ],
+    indexable: true,
+    priority: 0.9,
+    updated: UPDATED,
+    crumbs: [{ label: 'Converters', href: INDEX_PATH }],
+    links: [
+      ...FILE_CATEGORIES.map((category) => ({ label: `${CATEGORY_COPY[category].label} converter`, href: categoryPath(category) })),
+      ...top.map((pair) => ({ label: `${formatLabel(pair.source)} to ${formatLabel(pair.target)}`, href: pairPath(pair.source, pair.target) })),
+      ...LIVE_FORMATS.map((ext) => ({ label: `${formatLabel(ext)} converter`, href: formatPath(ext) })),
+    ],
+    faqs: [
+      { q: 'How many conversions does the tool support?', a: `${CONVERSION_COUNT.toLocaleString('en-US')} source-to-output pairs are live today. Each one is listed on this page and has its own converter page.` },
+      { q: 'Which conversion should I start with?', a: 'The most used are PNG to JPG, HEIC to JPG, PDF to PNG, MP4 to MP3, WAV to MP3, DOCX to TXT, XLSX to CSV and SRT to VTT. All of them run locally.' },
+      { q: 'Why are some formats listed but not offered?', a: 'The format index recognises more extensions than any browser can decode. Only pairs with a real, tested writer are offered, so a format is never silently attempted and failed.' },
+    ],
+    facts: [
+      { label: 'Live conversions', value: CONVERSION_COUNT.toLocaleString('en-US') },
+      { label: 'Live formats', value: String(LIVE_FORMATS.length) },
+      { label: 'File families', value: String(FILE_CATEGORIES.length) },
+      { label: 'Upload required', value: 'No' },
+    ],
+    steps: [],
+    benefits: [],
+  }
+}
+
+function aboutPage(): Page {
+  return {
+    kind: 'about',
+    path: ABOUT_PATH,
+    title: withBrand('About BuiltWhileBroke — Free, Local-First File Tools'),
+    description: 'BuiltWhileBroke builds small, local-first web tools. The converter runs entirely in your browser: no uploads, no account and no watermark.',
+    h1: 'About BuiltWhileBroke',
+    intro: [
+      'BuiltWhileBroke is a small collection of utilities built around one rule: if the browser can do the work, the server does not need your file.',
+      `The converter is the first product: ${CONVERSION_COUNT.toLocaleString('en-US')} live conversions across ${FILE_CATEGORIES.length} file families, powered by ImageMagick compiled to WebAssembly, WebCodecs and a set of hand-written parsers.`,
+      'Every format listing on this site is checked against the engine lists, so the interface never offers a conversion that cannot be completed.',
+    ],
+    indexable: true,
+    priority: 0.4,
+    updated: UPDATED,
+    crumbs: [{ label: 'About', href: ABOUT_PATH }],
+    links: [
+      { label: 'All converters', href: INDEX_PATH },
+      { label: 'Privacy', href: PRIVACY_PATH },
+      { label: 'Home', href: HOME_PATH },
+    ],
+    faqs: [
+      { q: 'How is the site paid for?', a: 'A single small ad slot, and only for visitors on the free allowance. Conversion is never gated behind payment.' },
+      { q: 'Who builds it?', a: 'An independent developer. The stack is React, TypeScript and Vite, with the conversion engines running client-side.' },
+    ],
+    facts: [
+      { label: 'Founded', value: '2026' },
+      { label: 'Products', value: 'All-Type Converter' },
+      { label: 'Stack', value: 'React 19, TypeScript, Vite, WebAssembly' },
+    ],
+    steps: [],
+    benefits: [],
+  }
+}
+
+function privacyPage(): Page {
+  return {
+    kind: 'privacy',
+    path: PRIVACY_PATH,
+    title: withBrand('Privacy — Your Files Never Leave Your Device'),
+    description: 'The converter runs locally in your browser. Files are never uploaded, stored or analysed, and no account is required.',
+    h1: 'Privacy policy',
+    intro: [
+      'Zero uploads, 100% private: files you convert with BuiltWhileBroke are read and written in your browser. There is no upload endpoint, so your documents, photos and recordings are never transmitted to a server.',
+      'The page loads static assets and a single ad slot. It does not use an account, does not fingerprint you for conversion and does not keep a copy of your output.',
+    ],
+    indexable: true,
+    priority: 0.4,
+    updated: UPDATED,
+    crumbs: [{ label: 'Privacy', href: PRIVACY_PATH }],
+    links: [
+      { label: 'About', href: ABOUT_PATH },
+      { label: 'All converters', href: INDEX_PATH },
+      { label: 'Home', href: HOME_PATH },
+    ],
+    faqs: [
+      { q: 'Are my files uploaded?', a: 'No. Conversion runs on your device through WebAssembly and WebCodecs. There is no server-side conversion path to upload to.' },
+      { q: 'Do you store converted files?', a: 'No. Outputs are created as in-memory blobs and downloaded directly from your browser. Nothing is kept after you close the tab.' },
+      { q: 'What is collected?', a: 'Anonymous page analytics and the ad slot described on this page. File names, contents and conversion output are never sent anywhere.' },
+    ],
+    facts: [
+      { label: 'Uploads', value: 'None' },
+      { label: 'Storage of files', value: 'None' },
+      { label: 'Account', value: 'Not required' },
+    ],
+    steps: [],
+    benefits: [],
+  }
+}
+
+function notFoundPage(path: string): Page {
+  return {
+    kind: 'notFound',
+    path,
+    title: withBrand('Page not found'),
+    description: 'That conversion does not exist. Browse every live file converter instead.',
+    h1: 'Page not found',
+    intro: ['That URL does not match a live conversion. The link may be outdated, or the format may not have an in-browser engine.'],
+    indexable: false,
+    priority: 0,
+    updated: UPDATED,
+    crumbs: [],
+    links: [
+      { label: 'All converters', href: INDEX_PATH },
+      { label: 'Home', href: HOME_PATH },
+      ...FILE_CATEGORIES.map((category) => ({ label: `${CATEGORY_COPY[category].label} converter`, href: categoryPath(category) })),
+    ],
+    faqs: [],
+    facts: [],
+    steps: [],
+    benefits: [],
+  }
+}
+
+/* ------------------------------------------------------------------ routes -- */
+
+export function normalizePath(input: string) {
+  let path = (input.split('?')[0].split('#')[0] || '/').replace(/\/{2,}/g, '/')
+  if (!path.startsWith('/')) path = `/${path}`
+  try {
+    path = decodeURIComponent(path)
+  } catch {
+    return '/'
+  }
+  if (path !== '/' && !path.endsWith('/')) path = `${path}/`
+  return path.toLowerCase()
+}
+
+export function pageFor(path: string): Page {
+  const normalized = normalizePath(path)
+  if (normalized === HOME_PATH) return homePage()
+  if (normalized === INDEX_PATH) return indexPage()
+  if (normalized === ABOUT_PATH) return aboutPage()
+  if (normalized === PRIVACY_PATH) return privacyPage()
+
+  const pairMatch = /^\/convert\/([a-z0-9]+)-to-([a-z0-9]+)\/$/.exec(normalized)
+  if (pairMatch) {
+    const pair = pairFromSlug(`${pairMatch[1]}-to-${pairMatch[2]}`)
+    if (pair) return pairPage(pair)
+    return notFoundPage(normalized)
+  }
+
+  const categoryMatch = /^\/converter\/([a-z0-9]+)\/$/.exec(normalized)
+  if (categoryMatch) {
+    const category = SLUG_CATEGORIES.get(categoryMatch[1])
+    if (category) return categoryHub(category)
+    return notFoundPage(normalized)
+  }
+
+  const formatMatch = /^\/format\/([a-z0-9.+-]+)\/$/.exec(normalized)
+  if (formatMatch) {
+    const ext = formatFromSlug(formatMatch[1])
+    if (ext) return formatPage(ext)
+    return notFoundPage(normalized)
+  }
+
+  return notFoundPage(normalized)
+}
+
+export function canonicalFor(page: Page) {
+  return absoluteUrl(page.path)
+}
+
+/** Every indexable page, in the order the sitemap should list it. */
+export function allPages(): Page[] {
+  return [
+    homePage(),
+    indexPage(),
+    ...FILE_CATEGORIES.map(categoryHub),
+    ...LIVE_FORMATS.map(formatPage),
+    ...PAIRS.map(pairPage),
+    aboutPage(),
+    privacyPage(),
+  ]
+}
+

@@ -1,0 +1,154 @@
+import { ArrowRight, ChevronDown } from 'lucide-react'
+import { FileConverter, type PreferredFormat } from './FileConverter'
+import { Link } from '../lib/seo/router.tsx'
+import { formatLabel } from '../lib/converters/file-formats.ts'
+import { PAIRS, type Page } from '../lib/seo/pages.ts'
+import { SITE_NAME } from '../lib/seo/site.ts'
+
+function preferredFor(page: Page): PreferredFormat | null {
+  if (page.pair) return { source: page.pair.source, target: page.pair.target }
+  if (page.format) {
+    const first = PAIRS.find((pair) => pair.source === page.format)
+    if (first) return { source: first.source, target: first.target }
+  }
+  return null
+}
+
+function Breadcrumbs({ page }: { page: Page }) {
+  if (page.crumbs.length === 0) return null
+  return (
+    <nav aria-label="Breadcrumb" className="mb-6 text-xs text-neutral-400">
+      <ol className="flex flex-wrap items-center gap-1.5">
+        <li><Link to="/" className="hover:text-white">Home</Link></li>
+        {page.crumbs.map((crumb) => (
+          <li key={crumb.href} className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="text-neutral-600">/</span>
+            <Link to={crumb.href} className="hover:text-white">{crumb.label}</Link>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+function FaqList({ page }: { page: Page }) {
+  if (page.faqs.length === 0) return null
+  return (
+    <section aria-labelledby="faq-heading" className="mt-10 border-t border-neutral-800 pt-7">
+      <h2 id="faq-heading" className="text-xl font-semibold tracking-tight">Frequently asked questions</h2>
+      <div className="mt-4 divide-y divide-neutral-800 border-y border-neutral-800">
+        {page.faqs.map((faq) => (
+          <details key={faq.q} className="group py-3">
+            <summary className="flex cursor-pointer items-center justify-between gap-4 text-sm font-medium text-neutral-200">
+              {faq.q}
+              <ChevronDown className="size-4 shrink-0 text-neutral-500 transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <p className="mt-2 max-w-prose text-sm leading-relaxed text-neutral-400">{faq.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function LinkGrid({ page, limit = 48 }: { page: Page; limit?: number }) {
+  if (page.links.length === 0) return null
+  const links = page.links.slice(0, limit)
+  return (
+    <section aria-labelledby="related-heading" className="mt-10 border-t border-neutral-800 pt-7">
+      <h2 id="related-heading" className="text-xl font-semibold tracking-tight">
+        {page.kind === 'pair' ? 'Related conversions' : page.kind === 'format' ? 'Available conversions' : 'Browse converters'}
+      </h2>
+      <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
+        {links.map((link) => (
+          <li key={`${link.href}-${link.label}`}>
+            <Link to={link.href} className="block rounded px-1.5 py-1.5 text-sm text-neutral-300 hover:bg-neutral-900 hover:text-amber-200">
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+export function SeoPageView({ page }: { page: Page }) {
+  const preferred = preferredFor(page)
+  const convertHeading = page.pair
+    ? `Convert ${formatLabel(page.pair.source)} to ${formatLabel(page.pair.target)}`
+    : page.format
+      ? `Convert ${formatLabel(page.format)} files`
+      : 'Convert a file'
+
+  return (
+    <article className="pb-4">
+      <Breadcrumbs page={page} />
+      <header>
+        <h1 className="text-[clamp(2rem,5.5vw,3.25rem)] font-semibold leading-[1.05] tracking-[-0.045em]">{page.h1}</h1>
+        {page.intro.map((paragraph) => (
+          <p key={paragraph} className="mt-3 max-w-prose text-base leading-relaxed text-neutral-400">{paragraph}</p>
+        ))}
+      </header>
+
+      <div className="mt-7">
+        <h2 className="sr-only">{convertHeading}</h2>
+        <FileConverter preferred={preferred} />
+        <p className="mt-3 text-center text-xs text-neutral-500">
+          Zero uploads · 100% private · No account
+        </p>
+      </div>
+
+      {page.steps.length > 0 && (
+        <section aria-labelledby="how-heading" className="mt-10 border-t border-neutral-800 pt-7">
+          <h2 id="how-heading" className="text-xl font-semibold tracking-tight">
+            How to {page.pair ? `convert ${formatLabel(page.pair.source)} to ${formatLabel(page.pair.target)}` : page.kind === 'format' && page.format ? `convert ${formatLabel(page.format)}` : 'convert a file'}
+          </h2>
+          <ol className="mt-4 space-y-2.5">
+            {page.steps.map((step, index) => (
+              <li key={step} className="flex gap-3 text-sm leading-relaxed text-neutral-300">
+                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border border-neutral-700 text-[11px] font-semibold text-amber-300">{index + 1}</span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {page.benefits.length > 0 && (
+        <section aria-labelledby="why-heading" className="mt-9 border-t border-neutral-800 pt-7">
+          <h2 id="why-heading" className="text-xl font-semibold tracking-tight">Why use this converter</h2>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+            {page.benefits.map((benefit) => (
+              <li key={benefit} className="flex gap-2.5 text-sm leading-relaxed text-neutral-300">
+                <ArrowRight className="mt-0.5 size-4 shrink-0 text-amber-300" aria-hidden="true" />
+                <span>{benefit}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {page.facts.length > 0 && (
+        <section aria-labelledby="facts-heading" className="mt-9 border-t border-neutral-800 pt-7">
+          <h2 id="facts-heading" className="text-xl font-semibold tracking-tight">At a glance</h2>
+          <dl className="mt-4 max-w-prose divide-y divide-neutral-800/70 text-sm">
+            {page.facts.map((fact) => (
+              <div key={fact.label} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-4 py-2">
+                <dt className="text-neutral-400">{fact.label}</dt>
+                <dd className="text-right font-medium text-neutral-200">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
+      <FaqList page={page} />
+      <LinkGrid page={page} limit={page.kind === 'index' ? 120 : 60} />
+
+      <p className="mt-10 max-w-prose text-xs leading-relaxed text-neutral-500">
+        {SITE_NAME} converts on your device. Read the <Link to="/privacy/" className="underline hover:text-neutral-300">privacy policy</Link> or
+        browse <Link to="/converter/" className="underline hover:text-neutral-300">all converters</Link>.
+      </p>
+    </article>
+  )
+}

@@ -16,7 +16,8 @@ function xml(text: string) {
 }
 
 function localName(element: Element) {
-  return element.localName || element.tagName.split(':').pop() || element.tagName
+  const name = element.localName || element.tagName
+  return name.split(':').pop() || name
 }
 
 function childElements(element: Element, name: string) {

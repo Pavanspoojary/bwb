@@ -1,26 +1,96 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ChevronDown, LockKeyhole, Moon, Sun } from 'lucide-react'
-import { FileConverter, type PreferredFormat } from './components/FileConverter'
+import { FileConverter } from './components/FileConverter'
 import { FormatCatalog } from './components/FormatCatalog'
 import { Workbench } from './components/Workbench'
-import { CONVERSION_COUNT } from './lib/converters/file-formats'
+import { SeoPageView } from './components/SeoPageView'
+import { applyHead, headFor } from './lib/seo/meta'
+import { usePathname, Link } from './lib/seo/router'
+import { PAIRS, categoryPath, pairPath, pageFor } from './lib/seo/pages'
+import { CATEGORY_COPY } from './lib/seo/copy'
+import { CONVERSION_COUNT, FILE_CATEGORIES, formatLabel } from './lib/converters/file-formats'
 import { CATALOG_EXTENSION_COUNT } from './lib/converters/catalog'
 import imageMagickNotice from '../node_modules/@imagemagick/magick-wasm/NOTICE?url'
 import imageMagickLicense from '../node_modules/@imagemagick/magick-wasm/LICENSE?url'
 
 function BwbMark() {
+  return <img src="/bwb-mark.svg" width="23" height="23" alt="" aria-hidden="true" />
+}
+
+const POPULAR_PAIRS = PAIRS
+  .filter((pair) => ['png-to-jpg', 'heic-to-jpg', 'pdf-to-png', 'pdf-to-txt', 'mp4-to-mp3', 'mov-to-mp4', 'wav-to-mp3', 'docx-to-txt', 'xlsx-to-csv', 'csv-to-json', 'json-to-yaml', 'epub-to-md', 'srt-to-vtt', 'obj-to-stl', 'png-to-pdf', 'webp-to-png', 'svg-to-png', 'zip-to-tar'].includes(pair.slug))
+  .slice(0, 12)
+
+function Home() {
   return (
-    <img src="/bwb-mark.svg" width="23" height="23" alt="" aria-hidden="true" />
+    <>
+      <section className="pb-9 pt-8 sm:pb-12 sm:pt-12" aria-labelledby="main-heading">
+        <div className="mb-7 text-center sm:mb-9">
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-1 text-xs font-medium text-amber-200">
+            <LockKeyhole className="size-3.5" aria-hidden="true" /> Zero uploads · 100% private
+          </p>
+          <h1 id="main-heading" className="text-[clamp(2.5rem,7vw,4.25rem)] font-semibold leading-none tracking-[-0.055em]">Free file converter</h1>
+          <p className="mt-4 text-base text-neutral-400">
+            {CONVERSION_COUNT.toLocaleString('en-US')} live conversions for images, video, audio, documents, spreadsheets, data, email, archives, subtitles and 3D meshes.
+          </p>
+          <p className="mt-1 text-sm text-neutral-500">
+            {CATALOG_EXTENSION_COUNT.toLocaleString('en-US')} extensions indexed — every format in the catalog is recognised, and the ones marked live convert on your device.
+          </p>
+        </div>
+        <FileConverter preferred={null} />
+        <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm text-neutral-400">
+          <LockKeyhole className="size-3.5 shrink-0 text-amber-300" aria-hidden="true" /> Zero uploads — your files never leave your device.
+        </p>
+      </section>
+
+      <section aria-labelledby="popular-heading" className="border-t border-neutral-800 pt-7 sm:pt-9">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 id="popular-heading" className="text-xl font-semibold tracking-tight">Popular conversions</h2>
+          <Link to="/converter/" className="text-sm text-amber-200 hover:underline">All converters →</Link>
+        </div>
+        <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {POPULAR_PAIRS.map((pair) => (
+            <li key={pair.slug}>
+              <Link
+                to={pairPath(pair.source, pair.target)}
+                className="flex items-center justify-between gap-2 rounded-lg border border-neutral-800 bg-converter-surface px-3 py-2.5 text-sm text-neutral-200 transition-colors hover:border-amber-300/60 hover:text-amber-200"
+              >
+                <span className="truncate">{formatLabel(pair.source)} <span className="text-neutral-500">to</span> {formatLabel(pair.target)}</span>
+                <span aria-hidden="true" className="text-neutral-600">→</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <ul className="mt-3 flex flex-wrap gap-1.5">
+          {FILE_CATEGORIES.map((category) => (
+            <li key={category}>
+              <Link to={categoryPath(category)} className="inline-block rounded-md bg-neutral-900 px-2.5 py-1.5 text-xs text-neutral-300 hover:bg-neutral-800 hover:text-amber-200">
+                {CATEGORY_COPY[category].label} converter
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <FormatCatalog />
+
+      <details id="tools" className="mt-7 scroll-mt-6 border-y border-neutral-800 sm:mt-9">
+        <summary className="flex cursor-pointer items-center justify-between gap-3 py-4 text-sm font-medium text-neutral-300 hover:text-white">
+          Text, data, color and unit tools <ChevronDown className="size-4" aria-hidden="true" />
+        </summary>
+        <Workbench />
+      </details>
+    </>
   )
 }
 
 export function App() {
-  const [preferred, setPreferred] = useState<PreferredFormat | null>(null)
+  const path = usePathname()
+  const page = pageFor(path)
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     const saved = typeof window !== 'undefined' ? window.localStorage.getItem('bwb-theme') : null
     return saved === 'light' ? 'light' : 'dark'
   })
-  const tools = useRef<HTMLDetailsElement>(null)
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
@@ -28,22 +98,21 @@ export function App() {
     window.localStorage.setItem('bwb-theme', theme)
   }, [theme])
 
-  function pickConversion(pair: PreferredFormat) {
-    setPreferred(pair)
-    const converter = document.getElementById('workbench')
-    converter?.scrollIntoView({ block: 'center' })
-    converter?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true })
-  }
+  useEffect(() => {
+    applyHead(headFor(page))
+    if (!window.location.hash) window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [page])
 
   return (
-    <div id="top" className={`min-h-screen bg-converter-ground text-neutral-100 ${theme === 'dark' ? 'scheme-dark' : 'scheme-light'}`}>
+    <div className={`min-h-screen bg-converter-ground text-neutral-100 ${theme === 'dark' ? 'scheme-dark' : 'scheme-light'}`}>
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-amber-300 focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-neutral-950">Skip to content</a>
       <header className="border-b border-neutral-800/80">
         <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-          <a href="#top" className="flex items-center gap-2 rounded text-sm font-semibold">
+          <Link to="/" className="flex items-center gap-2 rounded text-sm font-semibold">
             <span className="text-amber-300"><BwbMark /></span>
             BuiltWhileBroke
-          </a>
-          <nav aria-label="Site" className="flex items-center gap-4 text-sm font-medium text-neutral-300 sm:gap-7">
+          </Link>
+          <nav aria-label="Site" className="flex items-center gap-3 text-sm font-medium text-neutral-300 sm:gap-6">
             <button
               type="button"
               onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
@@ -53,57 +122,49 @@ export function App() {
               {theme === 'dark' ? (
                 <>
                   <Sun className="size-3.5 text-amber-300" aria-hidden="true" />
-                  <span>Light</span>
+                  <span className="hidden sm:inline">Light</span>
                 </>
               ) : (
                 <>
                   <Moon className="size-3.5 text-amber-300" aria-hidden="true" />
-                  <span>Dark</span>
+                  <span className="hidden sm:inline">Dark</span>
                 </>
               )}
             </button>
-            <a href="#capabilities" className="rounded py-2 hover:text-white">Formats</a>
-            <a href="#tools" onClick={() => { if (tools.current) tools.current.open = true }} className="rounded py-2 hover:text-white">Tools</a>
+            <Link to="/converter/" className="rounded py-2 hover:text-white">Converters</Link>
+            <Link to="/converter/images/" className="hidden rounded py-2 hover:text-white sm:inline">Images</Link>
+            <Link to="/about/" className="rounded py-2 hover:text-white">About</Link>
           </nav>
         </div>
       </header>
 
-      <main className="mx-auto max-w-[52rem] px-5 sm:px-8">
-        <section className="pb-9 pt-12 sm:pb-12 sm:pt-18" aria-labelledby="main-heading">
-          <div className="mb-7 text-center sm:mb-9">
-            <h1 id="main-heading" className="text-[clamp(2.5rem,7vw,4.25rem)] font-semibold leading-none tracking-[-0.055em]">File converter</h1>
-            <p className="mt-4 text-base text-neutral-400">
-              {CONVERSION_COUNT.toLocaleString('en-US')} live conversions for images, video, audio, documents, spreadsheets, data, email, archives, subtitles and 3D meshes.
-            </p>
-            <p className="mt-1 text-sm text-neutral-500">
-              {CATALOG_EXTENSION_COUNT.toLocaleString('en-US')} extensions indexed — every format in the catalog is recognised, and the ones marked live convert on your device.
-            </p>
-          </div>
-          <FileConverter preferred={preferred} />
-          <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm text-neutral-400">
-            <LockKeyhole className="size-3.5 shrink-0 text-amber-300" aria-hidden="true" /> Your files stay on your device.
-          </p>
-        </section>
-
-        <FormatCatalog onPick={pickConversion} />
-
-        <details id="tools" ref={tools} className="mt-7 scroll-mt-6 border-y border-neutral-800 sm:mt-9">
-          <summary className="flex cursor-pointer items-center justify-between gap-3 py-4 text-sm font-medium text-neutral-300 hover:text-white">
-            Text, data, color and unit tools <ChevronDown className="size-4" aria-hidden="true" />
-          </summary>
-          <Workbench />
-        </details>
+      <main id="main" className="mx-auto max-w-[52rem] px-5 sm:px-8">
+        {page.kind === 'home' ? <Home /> : <SeoPageView page={page} />}
       </main>
 
-      <footer className="mx-auto flex max-w-[52rem] flex-wrap items-start justify-between gap-3 px-5 pb-8 pt-6 text-xs text-neutral-400 sm:px-8">
-        <span>BuiltWhileBroke</span>
-        <details>
-          <summary className="cursor-pointer hover:text-white">Open-source licenses</summary>
-          <ul className="mt-3 space-y-2">
-            <li className="flex flex-wrap gap-2"><a className="underline" href={imageMagickLicense}>ImageMagick license</a><a className="underline" href={imageMagickNotice}>Notices</a></li>
-            <li className="flex flex-wrap gap-2"><a className="underline" href="https://mozilla.github.io/pdf.js/">PDF.js (Apache-2.0)</a></li>
-          </ul>
-        </details>
+      <footer className="mx-auto max-w-[52rem] px-5 pb-8 pt-6 text-xs text-neutral-400 sm:px-8">
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-2 border-t border-neutral-800 pt-4">
+          <Link to="/" className="hover:text-white">Home</Link>
+          <Link to="/converter/" className="hover:text-white">All converters</Link>
+          <Link to="/format/png/" className="hover:text-white">PNG</Link>
+          <Link to="/format/jpg/" className="hover:text-white">JPG</Link>
+          <Link to="/format/pdf/" className="hover:text-white">PDF</Link>
+          <Link to="/format/mp4/" className="hover:text-white">MP4</Link>
+          <Link to="/format/mp3/" className="hover:text-white">MP3</Link>
+          <Link to="/converter/data/" className="hover:text-white">Data tools</Link>
+          <Link to="/about/" className="hover:text-white">About</Link>
+          <Link to="/privacy/" className="hover:text-white">Privacy</Link>
+        </nav>
+        <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
+          <span>BuiltWhileBroke · local-first file tools</span>
+          <details>
+            <summary className="cursor-pointer hover:text-white">Open-source licenses</summary>
+            <ul className="mt-3 space-y-2">
+              <li className="flex flex-wrap gap-2"><a className="underline" href={imageMagickLicense}>ImageMagick license</a><a className="underline" href={imageMagickNotice}>Notices</a></li>
+              <li className="flex flex-wrap gap-2"><a className="underline" href="https://mozilla.github.io/pdf.js/">PDF.js (Apache-2.0)</a></li>
+            </ul>
+          </details>
+        </div>
       </footer>
     </div>
   )

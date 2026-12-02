@@ -1,4 +1,4 @@
-import { bufferOf, readZip, writeZip, type ZipEntry } from './zip'
+import { bufferOf, readZip, writeZip, type ZipEntry } from './zip.ts'
 
 export type ArchiveTarget = 'zip' | 'tar' | 'tgz' | 'gz' | 'txt'
 

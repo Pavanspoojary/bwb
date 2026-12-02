@@ -11,9 +11,10 @@ import {
   normalizeExtension,
   type FileCategory,
 } from '../lib/converters/file-formats'
-import type { PreferredFormat } from './FileConverter'
+import { Link } from '../lib/seo/router.tsx'
+import { formatPath, pairPath } from '../lib/seo/pages.ts'
 
-const POPULAR: PreferredFormat[] = [
+const POPULAR: { source: string; target: string }[] = [
   { source: 'png', target: 'jpeg' },
   { source: 'webp', target: 'png' },
   { source: 'svg', target: 'png' },
@@ -33,6 +34,7 @@ const POPULAR: PreferredFormat[] = [
 
 interface Row {
   ext: string
+  canonical: string
   family: string
   group: string
   category?: FileCategory
@@ -40,16 +42,20 @@ interface Row {
 
 const ROWS: Row[] = CATALOG.flatMap((group) =>
   group.families.flatMap((family) =>
-    family.exts.map((ext) => ({
-      ext,
-      family: family.label,
-      group: group.title,
-      category: fileCategory(ext),
-    }))
+    family.exts.map((ext) => {
+      const canonical = normalizeExtension(ext)
+      return {
+        ext,
+        canonical,
+        family: family.label,
+        group: group.title,
+        category: fileCategory(canonical),
+      }
+    })
   )
 )
 
-export function FormatCatalog({ onPick }: { onPick: (pair: PreferredFormat) => void }) {
+export function FormatCatalog() {
   const [category, setCategory] = useState<FileCategory | null>(null)
   const [groupId, setGroupId] = useState<string | null>(null)
   const [query, setQuery] = useState('')
@@ -127,9 +133,9 @@ export function FormatCatalog({ onPick }: { onPick: (pair: PreferredFormat) => v
             <ul className="grid grid-cols-2 gap-x-3 sm:grid-cols-4">
               {POPULAR.filter((pair) => fileCategory(pair.source)).map((pair) => (
                 <li key={`${pair.source}-${pair.target}`}>
-                  <button type="button" onClick={() => onPick(pair)} className="w-full rounded-md px-2 py-2.5 text-left text-sm text-neutral-200 hover:bg-neutral-900 hover:text-amber-200">
+                  <Link to={pairPath(pair.source, pair.target)} className="block rounded-md px-2 py-2.5 text-left text-sm text-neutral-200 hover:bg-neutral-900 hover:text-amber-200">
                     {formatLabel(pair.source)} <span className="text-neutral-400">to</span> {formatLabel(pair.target)}
-                  </button>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -137,9 +143,9 @@ export function FormatCatalog({ onPick }: { onPick: (pair: PreferredFormat) => v
             <ul className="grid grid-cols-2 gap-x-3 sm:grid-cols-4">
               {pairs.slice(0, limit).map((pair) => (
                 <li key={`${pair.source}-${pair.target}`}>
-                  <button type="button" onClick={() => onPick(pair)} className="w-full rounded-md px-2 py-2.5 text-left text-sm text-neutral-200 hover:bg-neutral-900 hover:text-amber-200">
+                  <Link to={pairPath(pair.source, pair.target)} className="block rounded-md px-2 py-2.5 text-left text-sm text-neutral-200 hover:bg-neutral-900 hover:text-amber-200">
                     {formatLabel(pair.source)} <span className="text-neutral-400">to</span> {formatLabel(pair.target)}
-                  </button>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -181,28 +187,30 @@ export function FormatCatalog({ onPick }: { onPick: (pair: PreferredFormat) => v
         {groupTitle && <p className="mt-3 text-xs text-neutral-400">{CATALOG.find((group) => group.id === groupId)?.blurb}</p>}
 
         <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {rows.slice(0, limit).map((row) => (
-            <li key={`${row.group}-${row.ext}`}>
-              <button
-                type="button"
-                disabled={!row.category}
-                onClick={() => row.category && onPick({ source: row.ext, target: FILE_GROUPS[row.category].default })}
-                title={row.category
-                  ? `${row.ext.toUpperCase()} · ${row.family} → ${FILE_GROUPS[row.category].default.toUpperCase()}`
-                  : `${row.ext.toUpperCase()} · ${row.family} — recognised, no in-browser engine yet`}
-                className={`flex w-full items-center justify-between gap-2 rounded-md border px-2 py-1.5 text-left text-xs ${
-                  row.category
-                    ? 'border-neutral-800 bg-neutral-900/60 text-neutral-200 hover:border-amber-300/60 hover:text-amber-200'
-                    : 'cursor-default border-neutral-900 bg-neutral-900/30 text-neutral-500'
-                }`}
-              >
+          {rows.slice(0, limit).map((row) => {
+            const className = `flex w-full items-center justify-between gap-2 rounded-md border px-2 py-1.5 text-left text-xs ${
+              row.category
+                ? 'border-neutral-800 bg-neutral-900/60 text-neutral-200 hover:border-amber-300/60 hover:text-amber-200'
+                : 'cursor-default border-neutral-900 bg-neutral-900/30 text-neutral-500'
+            }`
+            const content = (
+              <>
                 <span className="truncate font-mono text-[11px]">{row.ext.toUpperCase()}</span>
                 <span className={`shrink-0 rounded px-1 py-0.5 text-[10px] ${row.category ? 'bg-amber-300/15 text-amber-200' : 'bg-neutral-800 text-neutral-500'}`}>
                   {row.category ? 'live' : 'indexed'}
                 </span>
-              </button>
-            </li>
-          ))}
+              </>
+            )
+            return (
+              <li key={`${row.group}-${row.ext}`}>
+                {row.category ? (
+                  <Link to={formatPath(row.canonical)} title={`${row.ext.toUpperCase()} · ${row.family} converter`} className={className}>{content}</Link>
+                ) : (
+                  <span className={className} title={`${row.ext.toUpperCase()} · ${row.family} — recognised, no in-browser engine yet`}>{content}</span>
+                )}
+              </li>
+            )
+          })}
         </ul>
 
         {rows.length === 0 && <p role="status" className="py-3 text-sm text-neutral-400">No format matches “{query}”.</p>}

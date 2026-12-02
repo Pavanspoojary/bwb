@@ -160,8 +160,9 @@ function unescapeIcs(value: string) {
 }
 
 function parseEvents(text: string): Event[] {
+  const unfolded = unfold(text)
   const events: Event[] = []
-  for (const block of unfold(text).split(/BEGIN:VEVENT/i).slice(1)) {
+  for (const block of unfolded.split(/BEGIN:VEVENT/i).slice(1)) {
     const event: Event = { summary: '', start: '', end: '', location: '', description: '' }
     for (const line of block.split(/\r?\n/)) {
       if (/^END:VEVENT/i.test(line)) break
@@ -176,6 +177,24 @@ function parseEvents(text: string): Event[] {
       else if (key === 'DESCRIPTION') event.description = value
     }
     events.push(event)
+  }
+  if (events.length) return events
+
+  // Free/busy files (.ifb) carry their window in VFREEBUSY instead of VEVENT.
+  for (const block of unfolded.split(/BEGIN:VFREEBUSY/i).slice(1)) {
+    const event: Event = { summary: 'Free/busy', start: '', end: '', location: '', description: '' }
+    for (const line of block.split(/\r?\n/)) {
+      if (/^END:VFREEBUSY/i.test(line)) break
+      const colon = line.indexOf(':')
+      if (colon < 0) continue
+      const key = line.slice(0, colon).split(';')[0].toUpperCase()
+      const value = unescapeIcs(line.slice(colon + 1))
+      if (key === 'DTSTART') event.start = value
+      else if (key === 'DTEND') event.end = value
+      else if (key === 'FREEBUSY') event.description = value
+      else if (key === 'ORGANIZER') event.location = value
+    }
+    if (event.start || event.end || event.description) events.push(event)
   }
   if (!events.length) throw new Error('No events were found in this calendar file.')
   return events

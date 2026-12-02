@@ -401,6 +401,12 @@ function toXml(value: JsonValue, tag = 'root', indent = 0): string {
   return `${pad}<${tag}>${escapeXml(value === null ? '' : String(value))}</${tag}>`
 }
 
+/** Stringify a value, including the null-prototype objects the parsers return. */
+function text(value: JsonValue): string {
+  if (value === null || value === undefined) return ''
+  return typeof value === 'object' ? JSON.stringify(value) : String(value)
+}
+
 function toEnv(value: JsonValue, prefix = ''): string {
   if (isPlainObject(value)) {
     return Object.entries(value)
@@ -416,14 +422,14 @@ function toEnv(value: JsonValue, prefix = ''): string {
   if (Array.isArray(value)) {
     return value.map((v, i) => `ITEM_${i}=${JSON.stringify(v)}`).join('\n')
   }
-  return `VALUE=${String(value ?? '')}`
+  return `VALUE=${text(value)}`
 }
 
 function toProperties(value: JsonValue, prefix = ''): string {
-  if (!isPlainObject(value)) return `${prefix || 'value'}=${typeof value === 'object' ? JSON.stringify(value) : String(value ?? '')}`
+  if (!isPlainObject(value)) return `${prefix || 'value'}=${text(value)}`
   return Object.entries(value).flatMap(([key, item]) => {
     const path = prefix ? `${prefix}.${key}` : key
-    return isPlainObject(item) ? [toProperties(item, path)] : [`${path}=${typeof item === 'object' ? JSON.stringify(item) : String(item ?? '')}`]
+    return isPlainObject(item) ? [toProperties(item, path)] : [`${path}=${text(item)}`]
   }).join('\n')
 }
 
@@ -478,14 +484,14 @@ function parseSqlInserts(input: string): JsonValue[] {
 }
 
 function toIniOrToml(value: JsonValue, isToml: boolean): string {
-  if (!isPlainObject(value)) return `value = ${isToml ? JSON.stringify(value) : String(value ?? '')}`
+  if (!isPlainObject(value)) return `value = ${isToml ? JSON.stringify(value) : text(value)}`
   const lines: string[] = []
   const sections: [string, { [key: string]: JsonValue }][] = []
   for (const [k, v] of Object.entries(value)) {
     if (isPlainObject(v)) {
       sections.push([k, v])
     } else {
-      const formatted = isToml ? JSON.stringify(v) : String(v ?? '')
+      const formatted = isToml ? JSON.stringify(v) : text(v)
       lines.push(`${k} = ${formatted}`)
     }
   }
@@ -493,7 +499,7 @@ function toIniOrToml(value: JsonValue, isToml: boolean): string {
     if (lines.length > 0) lines.push('')
     lines.push(`[${sec}]`)
     for (const [k, v] of Object.entries(obj)) {
-      lines.push(`${k} = ${isToml ? JSON.stringify(v) : String(v ?? '')}`)
+      lines.push(`${k} = ${isToml ? JSON.stringify(v) : text(v)}`)
     }
   }
   return lines.join('\n')

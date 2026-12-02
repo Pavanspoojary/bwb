@@ -1,6 +1,5 @@
-import { extractPdfText, renderPdfToBlob } from './pdf'
-import type { ImageTargetFormat } from './images'
-import { readZip } from './zip'
+import type { ImageTargetFormat } from './images.ts'
+import { readZip } from './zip.ts'
 
 export type DocumentInput =
   | 'pdf' | 'txt' | 'text' | 'md' | 'markdown' | 'html' | 'htm' | 'xhtml'
@@ -43,7 +42,9 @@ function htmlToText(markup: string) {
   const doc = new DOMParser().parseFromString(markup, 'text/html')
   doc.querySelectorAll('script,style,noscript').forEach((node) => node.remove())
   doc.querySelectorAll('p,div,br,li,h1,h2,h3,h4,h5,h6,tr').forEach((node) => node.append('\n'))
-  return (doc.body.textContent ?? '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim()
+  // Fragments may parse into an empty body outside a full browser.
+  const text = doc.body?.textContent || doc.documentElement?.textContent || ''
+  return text.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim()
 }
 
 async function extractDocxText(file: File): Promise<string> {
@@ -279,6 +280,7 @@ export async function convertDocument(
   maxWidth?: number
 ): Promise<Blob> {
   if (source === 'pdf' && (target === 'png' || target === 'jpeg' || target === 'webp')) {
+    const { renderPdfToBlob } = await import('./pdf.ts')
     return renderPdfToBlob(file, target as ImageTargetFormat, quality / 100, maxWidth)
   }
 
@@ -287,6 +289,7 @@ export async function convertDocument(
   let htmlText = ''
 
   if (source === 'pdf') {
+    const { extractPdfText } = await import('./pdf.ts')
     const pages = await extractPdfText(file)
     plainText = pages.join('\n\n')
     mdText = pages.map((p, i) => `## Page ${i + 1}\n\n${p}`).join('\n\n')

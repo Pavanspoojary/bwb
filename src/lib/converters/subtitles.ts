@@ -147,8 +147,7 @@ function parseTtml(input: string): Cue[] {
     const amount = Number(offset[1])
     return amount * ({ h: 3_600_000, m: 60_000, s: 1000, ms: 1 }[offset[2] as 'h'] ?? 1)
   }
-  return Array.from(doc.getElementsByTagName('*'))
-    .filter((node) => node.tagName.toLowerCase() === 'p')
+  return Array.from(doc.getElementsByTagName('p'))
     .map((node) => ({
       start: time(node.getAttribute('begin')),
       end: time(node.getAttribute('end')),
