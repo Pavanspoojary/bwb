@@ -1,35 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="BuiltWhileBroke file converter">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#10100f" />
-      <stop offset="1" stop-color="#1a1916" />
-    </linearGradient>
-    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#fcd34d" />
-      <stop offset="1" stop-color="#f59e0b" />
-    </linearGradient>
+    <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#101010" opacity=".37" />
+    </pattern>
   </defs>
-  <rect width="1200" height="630" fill="url(#bg)" />
-  <g opacity="0.5">
-    <circle cx="1080" cy="90" r="240" fill="#f59e0b" opacity="0.08" />
-    <circle cx="120" cy="600" r="200" fill="#fcd34d" opacity="0.05" />
+  <rect width="1200" height="630" fill="#101010" />
+  <path d="M806 188 1128 140v366l-322 48Z" fill="#d7f51b" />
+  <path d="M806 188 1128 140v366l-322 48Z" fill="url(#dots)" />
+  <g transform="translate(842 225) rotate(-8 110 120)">
+    <path d="M8 8h146l56 56v192H8Z" fill="#101010" />
+    <path d="M0 0h146l56 56v192H0Z" fill="#f7f7f0" stroke="#101010" stroke-width="3" />
+    <path d="M146 0v56h56" fill="none" stroke="#101010" stroke-width="3" />
+    <text x="25" y="205" fill="#101010" font-family="Menlo, monospace" font-size="43" font-weight="700">WEBP</text>
   </g>
-  <rect x="72" y="72" width="72" height="72" rx="18" fill="url(#mark)" />
-  <path d="M92 108 L108 84 L124 108 Z" fill="#10100f" />
-  <text x="164" y="122" fill="#f5f5f2" font-family="Helvetica, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="-1">BuiltWhileBroke</text>
-  <text x="72" y="288" fill="#fafaf8" font-family="Helvetica, Arial, sans-serif" font-size="80" font-weight="700" letter-spacing="-2.5">The file converter</text>
-  <text x="72" y="378" fill="#fafaf8" font-family="Helvetica, Arial, sans-serif" font-size="80" font-weight="700" letter-spacing="-2.5">that never uploads.</text>
-  <text x="72" y="470" fill="#a8a8a0" font-family="Helvetica, Arial, sans-serif" font-size="34">6,224 conversions · 229 formats · 100% on your device</text>
-  <g font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#10100f" font-weight="700">
-    <rect x="72" y="520" width="150" height="52" rx="10" fill="#fcd34d" />
-    <text x="96" y="554">Images</text>
-    <rect x="238" y="520" width="130" height="52" rx="10" fill="#fcd34d" />
-    <text x="262" y="554">Video</text>
-    <rect x="384" y="520" width="128" height="52" rx="10" fill="#fcd34d" />
-    <text x="408" y="554">Audio</text>
-    <rect x="528" y="520" width="190" height="52" rx="10" fill="#fcd34d" />
-    <text x="552" y="554">Documents</text>
-    <rect x="734" y="520" width="190" height="52" rx="10" fill="#fcd34d" />
-    <text x="758" y="554">Data &amp; more</text>
+  <g transform="translate(72 67) scale(1.5)">
+    <rect x="2" y="2" width="28" height="28" rx="8" fill="#101010" stroke="#d7f51b" stroke-width="2.5" />
+    <path fill="#fff" fill-rule="evenodd" d="M11 8h8.1a5.9 5.9 0 0 1 4.1 10.2A5.9 5.9 0 0 1 19 27h-8V8Zm4.2 4v4.5h3.5a2.25 2.25 0 1 0 0-4.5h-3.5Zm0 8.5V23h3.8a2.25 2.25 0 1 0 0-4.5h-3.8Z" />
+  </g>
+  <g font-family="Helvetica, Arial, sans-serif">
+    <text x="137" y="102" fill="#f7f7f0" font-size="33" font-weight="700" letter-spacing="-1">BuiltWhileBroke</text>
+    <text x="72" y="288" fill="#f7f7f0" font-size="84" font-weight="700" letter-spacing="-5">Convert files.</text>
+    <text x="72" y="379" fill="#f7f7f0" font-size="84" font-weight="700" letter-spacing="-5">Keep them yours.</text>
+    <text x="76" y="477" fill="#c7c7c0" font-size="30">File conversion directly in your browser.</text>
   </g>
 </svg>
