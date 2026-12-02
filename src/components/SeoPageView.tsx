@@ -62,7 +62,7 @@ function LinkGrid({ page, limit = 48 }: { page: Page; limit?: number }) {
       <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
         {links.map((link) => (
           <li key={`${link.href}-${link.label}`}>
-            <Link to={link.href} className="block rounded px-1.5 py-1.5 text-sm text-neutral-300 hover:bg-neutral-900 hover:text-amber-200">
+            <Link to={link.href} className="block rounded px-1.5 py-1.5 text-sm text-neutral-300 hover:bg-neutral-900 hover:text-brand-signal">
               {link.label}
             </Link>
           </li>
@@ -106,7 +106,7 @@ export function SeoPageView({ page }: { page: Page }) {
           <ol className="mt-4 space-y-2.5">
             {page.steps.map((step, index) => (
               <li key={step} className="flex gap-3 text-sm leading-relaxed text-neutral-300">
-                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border border-neutral-700 text-[11px] font-semibold text-amber-300">{index + 1}</span>
+                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border border-neutral-700 text-[11px] font-semibold text-brand-signal">{index + 1}</span>
                 <span>{step}</span>
               </li>
             ))}
@@ -120,7 +120,7 @@ export function SeoPageView({ page }: { page: Page }) {
           <ul className="mt-4 grid gap-2 sm:grid-cols-2">
             {page.benefits.map((benefit) => (
               <li key={benefit} className="flex gap-2.5 text-sm leading-relaxed text-neutral-300">
-                <ArrowRight className="mt-0.5 size-4 shrink-0 text-amber-300" aria-hidden="true" />
+                <ArrowRight className="mt-0.5 size-4 shrink-0 text-brand-signal" aria-hidden="true" />
                 <span>{benefit}</span>
               </li>
             ))}

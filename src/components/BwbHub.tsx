@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowUpRight,
-  CheckCircle2,
+  LockKeyhole,
   FileCode2,
   FileText,
   Film,
@@ -13,7 +13,13 @@ import {
 } from 'lucide-react'
 import { Link } from '../lib/seo/router'
 import { CONVERSION_COUNT } from '../lib/converters/file-formats'
-import { Badge, Bar, Collapse, Roll, Stage, Window, type Act } from '../kit'
+import type { Act } from '../kit/act'
+import { Button } from '../kit/controls/Button'
+import { Roll } from '../kit/motion/Roll'
+import { Row } from '../kit/parts/Row'
+import { Stage } from '../kit/stage'
+import { Window } from '../kit/window'
+import './BwbHub.css'
 
 type ToolFilter = 'all' | 'pdf' | 'image' | 'video' | 'audio' | 'data'
 
@@ -25,19 +31,17 @@ interface HubTool {
   category: Exclude<ToolFilter, 'all'>
   keywords: string
   icon: typeof Layers
-  accentClass: string
 }
 
 const HUB_TOOLS: HubTool[] = [
   {
     id: 'all-converter',
-    title: 'All-Type File Converter',
-    description: `${CONVERSION_COUNT.toLocaleString('en-US')} local conversions across every format.`,
+    title: 'File Converter',
+    description: `${CONVERSION_COUNT.toLocaleString('en-US')} conversions across images, documents, media, and data.`,
     to: '/converter/',
     category: 'image',
     keywords: 'all file converter convert anything png jpg pdf mp4',
     icon: Layers,
-    accentClass: 'text-amber-300 border-amber-300/25 bg-amber-300/10',
   },
   {
     id: 'pdf-converter',
@@ -47,17 +51,15 @@ const HUB_TOOLS: HubTool[] = [
     category: 'pdf',
     keywords: 'pdf document extract image png jpg txt md',
     icon: FileText,
-    accentClass: 'text-rose-300 border-rose-300/25 bg-rose-300/10',
   },
   {
     id: 'image-converter',
     title: 'Image Converter',
-    description: 'Smaller files in WebP, AVIF, PNG, JPG & SVG.',
+    description: 'Convert between WebP, AVIF, PNG, JPG, and more.',
     to: '/converter/images/',
     category: 'image',
     keywords: 'image compressor resize webp avif png jpg svg heic',
     icon: ImageIcon,
-    accentClass: 'text-sky-300 border-sky-300/25 bg-sky-300/10',
   },
   {
     id: 'video-converter',
@@ -67,7 +69,6 @@ const HUB_TOOLS: HubTool[] = [
     category: 'video',
     keywords: 'video mp4 mov webm mkv gif clip',
     icon: Film,
-    accentClass: 'text-orange-300 border-orange-300/25 bg-orange-300/10',
   },
   {
     id: 'audio-converter',
@@ -77,17 +78,15 @@ const HUB_TOOLS: HubTool[] = [
     category: 'audio',
     keywords: 'audio mp3 wav flac m4a ogg opus sound',
     icon: Music,
-    accentClass: 'text-emerald-300 border-emerald-300/25 bg-emerald-300/10',
   },
   {
     id: 'data-bridge',
-    title: 'JSON & Data Bridge',
-    description: 'Cleanly map JSON, YAML, CSV, TOML, SQL & XML.',
+    title: 'Data Converter',
+    description: 'Convert JSON, CSV, YAML, TOML, SQL, and XML.',
     to: '/converter/data/',
     category: 'data',
     keywords: 'json yaml csv tsv toml ini sql xml env data developer',
     icon: FileCode2,
-    accentClass: 'text-cyan-300 border-cyan-300/25 bg-cyan-300/10',
   },
   {
     id: 'doc-tools',
@@ -97,17 +96,15 @@ const HUB_TOOLS: HubTool[] = [
     category: 'pdf',
     keywords: 'docx rtf markdown html txt pdf document',
     icon: FileText,
-    accentClass: 'text-amber-200 border-amber-200/25 bg-amber-200/10',
   },
   {
     id: 'dev-workbench',
-    title: 'Color, Hash & Unit Lab',
+    title: 'Color, Hash & Unit Tools',
     description: 'OKLCH swatches, SHA-256, JWT decode & timestamps.',
     to: '/converter/#tools',
     category: 'data',
     keywords: 'color palette oklch hex sha256 jwt base64 units time developer',
     icon: Palette,
-    accentClass: 'text-pink-300 border-pink-300/25 bg-pink-300/10',
   },
 ]
 
@@ -120,77 +117,75 @@ const FILTERS: { id: ToolFilter; label: string }[] = [
   { id: 'data', label: 'Data' },
 ]
 
-type DemoState = { done: boolean; kb: number }
+type DemoState = { phase: 'ready' | 'working' | 'done' }
 
 async function demoScript(a: Act<DemoState>) {
+  await a.wait(850)
+  await a.move('convert')
+  await a.click('convert')
+  a.put({ phase: 'working' })
   await a.wait(700)
-  await a.move('demo-target')
-  await a.click('demo-target')
-  a.put({ done: true, kb: 142 })
-  await a.wait(2200)
-  a.put({ done: false, kb: 840 })
-  await a.wait(400)
+  a.put({ phase: 'done' })
 }
 
 function HubStagePreview() {
   return (
-    <div className="mt-10 overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950">
+    <div className="hub-preview" aria-hidden="true">
+      <div className="hub-preview__file">
+        <ImageIcon size={28} strokeWidth={1.55} />
+        <span>PNG</span>
+      </div>
       <Stage<DemoState>
-        width={720}
-        height={240}
-        compact={{ below: 520, width: 358, height: 220 }}
-        theme="dark"
-        initial={{ done: false, kb: 840 }}
-        poster={{ done: true, kb: 142 }}
+        width={510}
+        height={236}
+        compact={{ below: 470, width: 350, height: 204 }}
+        theme="light"
+        play="once"
+        accent="var(--color-brand-accent)"
+        tokens={{
+          '--ss-surface': '#fff',
+          '--ss-chrome': '#f7f7f0',
+          '--ss-text-strong': '#161616',
+          '--ss-text': '#525252',
+          '--ss-font': 'var(--font-sans)',
+        }}
+        cursor={{ at: { wide: { x: 493, y: 219 }, compact: { x: 337, y: 191 } }, ripple: true, idle: 1100 }}
+        initial={{ phase: 'ready' }}
+        poster={{ phase: 'done' }}
         script={demoScript}
       >
-        {(s) => (
-          <Window
-            url="builtwhilebroke.tech/converter"
-            style={{ position: 'absolute', left: 20, top: 18, width: 680, height: 220 }}
-          >
-            <div className="flex flex-col gap-3 p-4 text-neutral-100">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-semibold text-neutral-200">Local Conversion Queue</span>
-                <span
-                  data-target="demo-target"
-                  className={`rounded-md px-2.5 py-1 text-[11px] font-semibold ${
-                    s.done ? 'bg-amber-300/15 text-amber-300' : 'bg-amber-300 text-neutral-950'
-                  }`}
-                >
-                  {s.done ? 'Ready' : 'Convert'}
-                </span>
-              </div>
-              <div className="divide-y divide-neutral-800/80 rounded-lg border border-neutral-800 bg-neutral-950/80">
-                <div className="grid grid-cols-[minmax(0,1fr)_80px_76px] items-center gap-3 px-3 py-2.5 text-xs">
-                  <span className="truncate font-medium text-neutral-100">
-                    {s.done ? 'launch-hero.webp' : 'launch-hero.png'}
-                  </span>
-                  <span className="text-right font-mono text-neutral-400">
-                    <Roll>{String(s.kb)}</Roll> KB
-                  </span>
-                  <span className="flex justify-end">
-                    <Badge tone={s.done ? 'success' : 'neutral'}>{s.done ? 'Done' : 'Queued'}</Badge>
-                  </span>
-                </div>
-                <Collapse open={s.done} reveal="drop">
-                  <div className="grid grid-cols-[minmax(0,1fr)_80px_76px] items-center gap-3 px-3 py-2 text-[11px] text-neutral-400">
-                    <span>-83% smaller · 0 bytes uploaded</span>
-                    <span className="text-right font-mono text-amber-300">14 ms</span>
-                    <span className="flex justify-end">
-                      <Badge tone="accent">Local</Badge>
-                    </span>
-                  </div>
-                </Collapse>
-                <div className="grid grid-cols-[minmax(0,1fr)_80px_76px] items-center gap-3 px-3 py-2.5">
-                  <Bar w={132} h={8} r={4} tone={2} />
-                  <div className="flex justify-end"><Bar w={40} h={7} r={3.5} tone={1} /></div>
-                  <div className="flex justify-end"><Bar w={44} h={16} r={8} tone={1} /></div>
+        {({ phase }, _, layout) => {
+          const done = phase === 'done'
+          const small = layout === 'compact'
+          return (
+            <Window
+              className="hub-preview__window"
+              chrome="hairline"
+              url="builtwhilebroke.tech/converter"
+              style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: small ? 312 : 418 }}
+            >
+              <div className="hub-preview__body">
+                <span className="hub-preview__label">File converter</span>
+                <Row
+                  className="hub-preview__row"
+                  lead={<ImageIcon size={20} strokeWidth={1.65} />}
+                  title={<Roll variant="fade">{done ? 'studio.webp' : 'studio.png'}</Roll>}
+                  meta={<Roll variant="fade">{done ? '142 KB' : '840 KB'}</Roll>}
+                  pad={11}
+                />
+                <div className="hub-preview__actions">
+                  <span className="hub-preview__status"><Roll variant="fade">{done ? 'WebP file ready' : phase === 'working' ? 'Converting…' : 'Output · WebP'}</Roll></span>
+                  <Button
+                    data-target="convert"
+                    variant="primary"
+                  >
+                    Convert
+                  </Button>
                 </div>
               </div>
-            </div>
-          </Window>
-        )}
+            </Window>
+          )
+        }}
       </Stage>
     </div>
   )
@@ -226,117 +221,80 @@ export function BwbHub() {
   }, [filter, query])
 
   return (
-    <section className="pb-12 pt-10 sm:pb-16 sm:pt-14" aria-labelledby="hub-heading">
-      <div className="mx-auto max-w-2xl text-center">
-        <p className="mb-3 font-mono text-xs font-medium uppercase tracking-[0.14em] text-amber-300">
-          Free tools. Zero nonsense.
-        </p>
-        <h1
-          id="hub-heading"
-          className="text-[clamp(2.25rem,6.5vw,3.75rem)] font-semibold leading-[1.06] tracking-[-0.045em] text-neutral-100"
-        >
-          Everything you need. Nothing to pay.
-        </h1>
-        <p className="mt-4 text-sm sm:text-base text-neutral-400">
-          Convert, create, compress and build.
-        </p>
+    <>
+      <section className="hub-hero" aria-labelledby="hub-heading">
+        <div className="hub-hero__inner mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="hub-hero__copy">
+            <h1 id="hub-heading" className="hub-hero__title">
+              Convert files.<br />Keep them yours.
+            </h1>
+            <p className="hub-hero__intro">
+              {CONVERSION_COUNT.toLocaleString('en-US')} ways to convert files directly in your browser.
+            </p>
+            <Link to="/converter/" className="hub-hero__cta">
+              Open file converter <ArrowUpRight size={19} aria-hidden="true" />
+            </Link>
+            <p className="hub-hero__privacy"><LockKeyhole size={14} aria-hidden="true" /> No uploads</p>
+          </div>
+          <HubStagePreview />
+        </div>
+      </section>
 
-        <label className="mt-7 flex items-center gap-3 rounded-xl border border-neutral-800 bg-converter-surface px-4 py-3 text-neutral-400 transition-colors focus-within:border-amber-300/70">
-          <Search className="size-4 shrink-0 text-neutral-400" aria-hidden="true" />
-          <span className="sr-only">Find a tool</span>
-          <input
-            ref={searchRef}
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Find a tool..."
-            className="w-full min-w-0 bg-transparent text-sm text-neutral-100 placeholder:text-neutral-400 focus-visible:outline-none"
-          />
-          <kbd className="hidden sm:inline-flex items-center gap-1 rounded border border-neutral-800 bg-neutral-900 px-2 py-0.5 font-mono text-[11px] text-neutral-400">
-            Cmd K
-          </kbd>
-        </label>
-      </div>
+      <section className="hub-directory mx-auto max-w-6xl px-5 sm:px-8" aria-labelledby="tools-heading">
+        <div className="hub-directory__header">
+          <h2 id="tools-heading">Find a tool</h2>
+          <label className="hub-directory__search">
+            <Search size={19} aria-hidden="true" />
+            <span className="sr-only">Search tools</span>
+            <input
+              ref={searchRef}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search by format or tool"
+              aria-keyshortcuts="Meta+K Control+K"
+            />
+            <kbd>⌘ / Ctrl K</kbd>
+          </label>
+        </div>
 
-      <div className="mt-7 flex flex-wrap items-center gap-2" role="group" aria-label="Filter tools by category">
-        {FILTERS.map((item) => {
-          const active = filter === item.id
-          return (
+        <div className="hub-directory__filters" role="group" aria-label="Filter tools by category">
+          {FILTERS.map((item) => (
             <button
               key={item.id}
               type="button"
-              aria-pressed={active}
+              aria-pressed={filter === item.id}
               onClick={() => setFilter(item.id)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
-                active
-                  ? 'bg-amber-300 font-semibold text-neutral-950'
-                  : 'border border-neutral-800 bg-converter-surface text-neutral-300 hover:border-neutral-700 hover:text-neutral-100'
-              }`}
             >
               {item.label}
             </button>
-          )
-        })}
-      </div>
-
-      <div className="mt-6">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-semibold tracking-tight text-neutral-200">Popular tools</h2>
-          <Link to="/converter/" className="text-xs font-medium text-amber-300 hover:underline">
-            Open full converter
-          </Link>
+          ))}
         </div>
 
         {visibleTools.length > 0 ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {visibleTools.map((tool) => {
-              const Icon = tool.icon
-              return (
-                <Link
-                  key={tool.id}
-                  to={tool.to}
-                  className="group flex flex-col justify-between gap-4 rounded-xl border border-neutral-800 bg-converter-surface p-5 transition-[border-color,background-color] duration-150 ease-out hover:border-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <span className={`grid size-9 place-items-center rounded-lg border ${tool.accentClass}`}>
-                      <Icon className="size-4" aria-hidden="true" />
-                    </span>
-                    <ArrowUpRight
-                      className="size-4 text-neutral-500 transition-[color,transform] duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-amber-300"
-                      aria-hidden="true"
-                    />
-                  </div>
+          <ul className="hub-directory__list">
+            {visibleTools.map(({ id, icon: Icon, to, title, description }) => (
+              <li key={id}>
+                <Link to={to} className="hub-directory__tool">
+                  <span className="hub-directory__icon"><Icon size={21} strokeWidth={1.65} aria-hidden="true" /></span>
                   <div>
-                    <h3 className="text-sm font-semibold tracking-tight text-neutral-100">{tool.title}</h3>
-                    <p className="mt-1 text-xs leading-relaxed text-neutral-400">{tool.description}</p>
+                    <h3>{title}</h3>
+                    <span className="hub-directory__description">{description}</span>
                   </div>
+                  <ArrowUpRight size={19} aria-hidden="true" />
                 </Link>
-              )
-            })}
-          </div>
+              </li>
+            ))}
+          </ul>
         ) : (
-          <div className="rounded-xl border border-neutral-800 bg-converter-surface p-6 text-center text-sm text-neutral-400">
-            No matching tools.{' '}
-            <button
-              type="button"
-              onClick={() => {
-                setQuery('')
-                setFilter('all')
-              }}
-              className="text-amber-300 underline"
-            >
+          <div className="hub-directory__empty">
+            <p role="status">No matching tools.</p>
+            <button type="button" onClick={() => { setQuery(''); setFilter('all'); searchRef.current?.focus() }}>
               Reset filters
             </button>
           </div>
         )}
-      </div>
-
-      <HubStagePreview />
-
-      <p className="mt-8 flex items-center justify-center gap-2 text-xs text-neutral-400">
-        <CheckCircle2 className="size-3.5 text-amber-300" aria-hidden="true" />
-        <span>Free · No signup · No nonsense</span>
-      </p>
-    </section>
+      </section>
+    </>
   )
 }

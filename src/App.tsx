@@ -26,28 +26,28 @@ function ConverterHome() {
     <>
       <section className="pb-9 pt-8 sm:pb-12 sm:pt-12" aria-labelledby="main-heading">
         <div className="mb-7 text-center sm:mb-9">
-          <h1 id="main-heading" className="text-[clamp(2.5rem,7vw,4.25rem)] font-semibold leading-none tracking-[-0.055em]">Free file converter</h1>
+          <h1 id="main-heading" className="text-[clamp(2.75rem,7vw,5.5rem)] font-bold leading-[0.94] tracking-[-0.06em] [word-spacing:0.035em]">Free file converter</h1>
           <p className="mt-4 text-base text-neutral-400">
-            {CONVERSION_COUNT.toLocaleString('en-US')} live conversions for images, video, audio, documents, spreadsheets, data, email, archives, subtitles and 3D meshes.
+            {CONVERSION_COUNT.toLocaleString('en-US')} conversions for images, video, audio, documents, and more.
           </p>
         </div>
         <FileConverter preferred={null} />
         <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm text-neutral-400">
-          <LockKeyhole className="size-3.5 shrink-0 text-amber-300" aria-hidden="true" /> Your files never leave your device.
+          <LockKeyhole className="size-3.5 shrink-0 text-brand-signal" aria-hidden="true" /> Your files stay on your device.
         </p>
       </section>
 
       <section aria-labelledby="popular-heading" className="border-t border-neutral-800 pt-7 sm:pt-9">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 id="popular-heading" className="text-xl font-semibold tracking-tight">Popular conversions</h2>
-          <Link to="/converter/" className="text-sm text-amber-200 hover:underline">All converters →</Link>
+          <Link to="/converter/" className="text-sm text-brand-signal hover:underline">All converters →</Link>
         </div>
         <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {POPULAR_PAIRS.map((pair) => (
             <li key={pair.slug}>
               <Link
                 to={pairPath(pair.source, pair.target)}
-                className="flex items-center justify-between gap-2 rounded-lg border border-neutral-800 bg-converter-surface px-3 py-2.5 text-sm text-neutral-200 transition-colors hover:border-amber-300/60 hover:text-amber-200"
+                className="flex items-center justify-between gap-2 rounded-lg border border-neutral-800 bg-converter-surface px-3 py-2.5 text-sm text-neutral-200 transition-colors hover:border-brand-signal/60 hover:text-brand-signal"
               >
                 <span className="truncate">{formatLabel(pair.source)} <span className="text-neutral-500">to</span> {formatLabel(pair.target)}</span>
                 <span aria-hidden="true" className="text-neutral-600">→</span>
@@ -58,7 +58,7 @@ function ConverterHome() {
         <ul className="mt-3 flex flex-wrap gap-1.5">
           {FILE_CATEGORIES.map((category) => (
             <li key={category}>
-              <Link to={categoryPath(category)} className="inline-block rounded-md bg-neutral-900 px-2.5 py-1.5 text-xs text-neutral-300 hover:bg-neutral-800 hover:text-amber-200">
+              <Link to={categoryPath(category)} className="inline-block rounded-md bg-neutral-900 px-2.5 py-1.5 text-xs text-neutral-300 hover:bg-neutral-800 hover:text-brand-signal">
                 {CATEGORY_COPY[category].label} converter
               </Link>
             </li>
@@ -85,7 +85,7 @@ export function App() {
   const menuRef = useRef<HTMLDivElement>(null)
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     const saved = typeof window !== 'undefined' ? window.localStorage.getItem('bwb-theme') : null
-    return saved === 'light' ? 'light' : 'dark'
+    return saved === 'dark' ? 'dark' : 'light'
   })
 
   useEffect(() => {
@@ -121,14 +121,16 @@ export function App() {
     if (!window.location.hash) window.scrollTo({ top: 0, behavior: 'auto' })
   }, [page])
 
+  const isHub = page.kind === 'home'
+
   return (
     <div className={`min-h-screen bg-converter-ground text-neutral-100 ${theme === 'dark' ? 'scheme-dark' : 'scheme-light'}`}>
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-amber-300 focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-neutral-950">Skip to content</a>
-      <header className="border-b border-neutral-800/80">
-        <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-brand-accent focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-ink">Skip to content</a>
+      <header className="site-header border-b border-neutral-800">
+        <div className="mx-auto flex min-h-18 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link to="/" className="flex items-center gap-2 rounded text-sm font-semibold">
-            <span className="text-amber-300"><BwbMark /></span>
-            BuiltWhileBroke
+            <span className="text-brand-signal"><BwbMark /></span>
+            <span className="sr-only min-[360px]:not-sr-only">BuiltWhileBroke</span>
           </Link>
           <nav aria-label="Site" className="flex items-center gap-3 text-sm font-medium text-neutral-300 sm:gap-5">
             <div ref={menuRef} className="relative">
@@ -137,11 +139,11 @@ export function App() {
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 onClick={() => setMenuOpen((open) => !open)}
-                className="inline-flex items-center gap-1.5 rounded-md border border-neutral-800 bg-converter-surface px-3 py-1.5 text-xs font-medium text-neutral-200 transition-[color,background-color,border-color,transform] duration-150 ease-out hover:border-neutral-700 hover:text-neutral-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                className="inline-flex items-center gap-1.5 rounded-md border border-neutral-800 bg-converter-surface px-3 py-1.5 text-xs font-medium text-neutral-200 transition-[color,background-color,border-color,transform] duration-150 ease-out hover:border-neutral-700 hover:text-neutral-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
               >
                 <span>Products</span>
                 <ChevronDown
-                  className={`size-3.5 text-amber-300 transition-transform duration-150 ${menuOpen ? 'rotate-180' : ''}`}
+                  className={`size-3.5 text-brand-signal transition-transform duration-150 ${menuOpen ? 'rotate-180' : ''}`}
                   aria-hidden="true"
                 />
               </button>
@@ -150,7 +152,7 @@ export function App() {
                 <div
                   role="menu"
                   aria-label="BuiltWhileBroke products"
-                  className="absolute right-0 top-full z-30 mt-2 w-64 overflow-hidden rounded-xl border border-neutral-800 bg-converter-surface p-1.5 shadow-xl"
+                  className="absolute right-0 top-full z-30 mt-2 w-64 overflow-hidden rounded-xl border border-neutral-800 bg-converter-surface p-1.5 shadow-xl max-md:right-auto max-md:left-1/2 max-md:-translate-x-1/2"
                 >
                   <Link
                     to="/converter/"
@@ -160,7 +162,7 @@ export function App() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold text-neutral-100">All-Type Converter</span>
-                      <span className="rounded bg-amber-300/15 px-1.5 py-0.5 font-mono text-[10px] text-amber-300">Live</span>
+                      <span className="rounded bg-brand-accent/15 px-1.5 py-0.5 font-mono text-[10px] text-brand-signal">Live</span>
                     </div>
                     <p className="mt-0.5 text-xs text-neutral-400">Images, video, audio, docs & data</p>
                   </Link>
@@ -182,7 +184,7 @@ export function App() {
                         to={item.to}
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
-                        className="rounded-md px-3 py-1.5 text-xs text-neutral-300 transition-colors hover:bg-neutral-900 hover:text-amber-200"
+                        className="rounded-md px-3 py-1.5 text-xs text-neutral-300 transition-colors hover:bg-neutral-900 hover:text-brand-signal"
                       >
                         {item.label}
                       </Link>
@@ -201,28 +203,28 @@ export function App() {
               type="button"
               onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="inline-flex items-center gap-1.5 rounded-md border border-neutral-800 bg-converter-surface px-2.5 py-1.5 text-xs font-medium text-neutral-300 transition-[color,background-color,border-color,transform] duration-150 ease-out hover:border-neutral-700 hover:text-neutral-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              className="inline-flex items-center gap-1.5 rounded-md border border-neutral-800 bg-converter-surface px-2.5 py-1.5 text-xs font-medium text-neutral-300 transition-[color,background-color,border-color,transform] duration-150 ease-out hover:border-neutral-700 hover:text-neutral-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
             >
               {theme === 'dark' ? (
                 <>
-                  <Sun className="size-3.5 text-amber-300" aria-hidden="true" />
+                  <Sun className="size-3.5 text-brand-signal" aria-hidden="true" />
                   <span className="hidden sm:inline">Light</span>
                 </>
               ) : (
                 <>
-                  <Moon className="size-3.5 text-amber-300" aria-hidden="true" />
+                  <Moon className="size-3.5 text-brand-signal" aria-hidden="true" />
                   <span className="hidden sm:inline">Dark</span>
                 </>
               )}
             </button>
-            <Link to="/converter/" className="hidden rounded py-2 hover:text-white sm:inline">Converter</Link>
+            <Link to="/converter/" className="hidden rounded py-2 hover:text-white md:inline">Converter</Link>
             <Link to="/about/" className="rounded py-2 hover:text-white">About</Link>
           </nav>
         </div>
       </header>
 
-      <main id="main" className="mx-auto max-w-[52rem] px-5 sm:px-8">
-        {page.kind === 'home' ? (
+      <main id="main" className={isHub ? undefined : 'mx-auto max-w-[52rem] px-5 sm:px-8'}>
+        {isHub ? (
           <BwbHub />
         ) : page.kind === 'index' ? (
           <ConverterHome />
@@ -231,7 +233,7 @@ export function App() {
         )}
       </main>
 
-      <footer className="mx-auto max-w-[52rem] px-5 pb-8 pt-6 text-xs text-neutral-400 sm:px-8">
+      <footer className={`mx-auto px-5 pb-8 pt-6 text-xs text-neutral-400 sm:px-8 ${isHub ? 'max-w-6xl' : 'max-w-[52rem]'}`}>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-2 border-t border-neutral-800 pt-4">
           <Link to="/" className="hover:text-white">Home</Link>
           <Link to="/converter/" className="hover:text-white">All converters</Link>

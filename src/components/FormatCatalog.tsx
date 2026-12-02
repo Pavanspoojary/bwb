@@ -102,7 +102,7 @@ export function FormatCatalog() {
             {CATALOG_EXTENSION_COUNT.toLocaleString('en-US')} formats · {CONVERSION_COUNT.toLocaleString('en-US')} conversions in your browser.
           </p>
         </div>
-        <label className="flex w-full items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-900/70 px-3 py-2.5 text-neutral-400 focus-within:border-amber-300 sm:w-72">
+        <label className="flex w-full items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-900/70 px-3 py-2.5 text-neutral-400 focus-within:border-brand-signal sm:w-72">
           <Search className="size-4 shrink-0" aria-hidden="true" />
           <span className="sr-only">Search formats</span>
           <input
@@ -110,7 +110,7 @@ export function FormatCatalog() {
             placeholder="Try heic, epub or PNG to JPG"
             value={query}
             onChange={(event) => { setQuery(event.target.value); setLimit(24) }}
-            className="w-full min-w-0 text-sm text-neutral-100 placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+            className="w-full min-w-0 text-sm text-neutral-100 placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-signal"
           />
         </label>
       </div>
@@ -133,7 +133,7 @@ export function FormatCatalog() {
             <ul className="grid grid-cols-2 gap-x-3 sm:grid-cols-4">
               {POPULAR.filter((pair) => fileCategory(pair.source)).map((pair) => (
                 <li key={`${pair.source}-${pair.target}`}>
-                  <Link to={pairPath(pair.source, pair.target)} className="block rounded-md px-2 py-2.5 text-left text-sm text-neutral-200 hover:bg-neutral-900 hover:text-amber-200">
+                  <Link to={pairPath(pair.source, pair.target)} className="block rounded-md px-2 py-2.5 text-left text-sm text-neutral-200 hover:bg-neutral-900 hover:text-brand-signal">
                     {formatLabel(pair.source)} <span className="text-neutral-400">to</span> {formatLabel(pair.target)}
                   </Link>
                 </li>
@@ -143,7 +143,7 @@ export function FormatCatalog() {
             <ul className="grid grid-cols-2 gap-x-3 sm:grid-cols-4">
               {pairs.slice(0, limit).map((pair) => (
                 <li key={`${pair.source}-${pair.target}`}>
-                  <Link to={pairPath(pair.source, pair.target)} className="block rounded-md px-2 py-2.5 text-left text-sm text-neutral-200 hover:bg-neutral-900 hover:text-amber-200">
+                  <Link to={pairPath(pair.source, pair.target)} className="block rounded-md px-2 py-2.5 text-left text-sm text-neutral-200 hover:bg-neutral-900 hover:text-brand-signal">
                     {formatLabel(pair.source)} <span className="text-neutral-400">to</span> {formatLabel(pair.target)}
                   </Link>
                 </li>
@@ -155,7 +155,7 @@ export function FormatCatalog() {
             <p role="status" className="py-3 text-sm text-neutral-400">No matching conversions.</p>
           )}
           {category && pairs.length > limit && (
-            <button type="button" className="mt-3 rounded-md px-2 py-2 text-sm text-amber-200 hover:bg-neutral-900" onClick={() => setLimit(limit + 48)}>
+            <button type="button" className="mt-3 rounded-md px-2 py-2 text-sm text-brand-signal hover:bg-neutral-900" onClick={() => setLimit(limit + 48)}>
               Show more conversions
             </button>
           )}
@@ -190,13 +190,13 @@ export function FormatCatalog() {
           {rows.slice(0, limit).map((row) => {
             const className = `flex w-full items-center justify-between gap-2 rounded-md border px-2 py-1.5 text-left text-xs ${
               row.category
-                ? 'border-neutral-800 bg-neutral-900/60 text-neutral-200 hover:border-amber-300/60 hover:text-amber-200'
+                ? 'border-neutral-800 bg-neutral-900/60 text-neutral-200 hover:border-brand-signal/60 hover:text-brand-signal'
                 : 'cursor-default border-neutral-900 bg-neutral-900/30 text-neutral-500'
             }`
             const content = (
               <>
                 <span className="truncate font-mono text-[11px]">{row.ext.toUpperCase()}</span>
-                <span className={`shrink-0 rounded px-1 py-0.5 text-[10px] ${row.category ? 'bg-amber-300/15 text-amber-200' : 'bg-neutral-800 text-neutral-500'}`}>
+                <span className={`shrink-0 rounded px-1 py-0.5 text-[10px] ${row.category ? 'bg-brand-accent/15 text-brand-signal' : 'bg-neutral-800 text-neutral-500'}`}>
                   {row.category ? 'live' : 'indexed'}
                 </span>
               </>
@@ -215,7 +215,7 @@ export function FormatCatalog() {
 
         {rows.length === 0 && <p role="status" className="py-3 text-sm text-neutral-400">No format matches “{query}”.</p>}
         {rows.length > limit && (
-          <button type="button" className="mt-3 rounded-md px-2 py-2 text-sm text-amber-200 hover:bg-neutral-900" onClick={() => setLimit(limit + 96)}>
+          <button type="button" className="mt-3 rounded-md px-2 py-2 text-sm text-brand-signal hover:bg-neutral-900" onClick={() => setLimit(limit + 96)}>
             Show more formats ({rows.length - limit} left)
           </button>
         )}

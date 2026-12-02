@@ -60,7 +60,7 @@ const TEXT_MODES: { id: TextTransform; label: string }[] = [
 ]
 
 const CONTROL_BTN =
-  'inline-flex items-center gap-1.5 rounded-md border border-neutral-800 bg-neutral-900 px-2.5 py-1.5 text-xs font-medium text-neutral-300 transition-[color,background-color,border-color,transform] duration-150 ease-out hover:border-neutral-700 hover:bg-neutral-800 hover:text-neutral-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400'
+  'inline-flex items-center gap-1.5 rounded-md border border-neutral-800 bg-neutral-900 px-2.5 py-1.5 text-xs font-medium text-neutral-300 transition-[color,background-color,border-color,transform] duration-150 ease-out hover:border-neutral-700 hover:bg-neutral-800 hover:text-neutral-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-signal'
 
 function CopyButton({ value, label = 'Copy' }: { value: string; label?: string }) {
   const [copied, setCopied] = useState(false)
@@ -74,7 +74,7 @@ function CopyButton({ value, label = 'Copy' }: { value: string; label?: string }
 
   return (
     <button type="button" onClick={handleCopy} disabled={!value} className={CONTROL_BTN}>
-      {copied ? <Check className="w-3.5 h-3.5 text-amber-400" /> : <Copy className="w-3.5 h-3.5" />}
+      {copied ? <Check className="w-3.5 h-3.5 text-brand-signal" /> : <Copy className="w-3.5 h-3.5" />}
       <span>{copied ? 'Copied' : label}</span>
     </button>
   )
@@ -99,13 +99,13 @@ export function Workbench() {
             type="button"
             aria-pressed={isActive}
             onClick={() => setActiveTab(tab.id)}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400 ${
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-signal ${
               isActive
                 ? 'bg-neutral-800 text-neutral-100 border border-neutral-700/70'
                 : 'text-neutral-400 border border-transparent hover:text-neutral-200 hover:bg-neutral-800/40'
             }`}
           >
-            <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-amber-400' : 'text-neutral-500'}`} />
+            <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-brand-signal' : 'text-neutral-500'}`} />
             <span>{tab.label}</span>
           </button>
         )
@@ -162,7 +162,7 @@ function DataPanel() {
             aria-label="Source data format"
             value={from}
             onChange={(e) => setFrom(e.target.value as DataFormat)}
-            className="rounded-md border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs font-medium text-neutral-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400"
+            className="rounded-md border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs font-medium text-neutral-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-signal"
           >
             {DATA_FORMATS.map((f) => (
               <option key={f.id} value={f.id}>
@@ -172,7 +172,7 @@ function DataPanel() {
           </select>
 
           <button type="button" onClick={swapFormats} aria-label="Swap formats" className={CONTROL_BTN}>
-            <ArrowLeftRight className="w-3.5 h-3.5 text-amber-400" />
+            <ArrowLeftRight className="w-3.5 h-3.5 text-brand-signal" />
             <span>Swap</span>
           </button>
 
@@ -180,7 +180,7 @@ function DataPanel() {
             aria-label="Target data format"
             value={to}
             onChange={(e) => setTo(e.target.value as DataFormat)}
-            className="rounded-md border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs font-medium text-neutral-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400"
+            className="rounded-md border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs font-medium text-neutral-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-signal"
           >
             {DATA_FORMATS.map((f) => (
               <option key={f.id} value={f.id}>
@@ -225,7 +225,7 @@ function DataPanel() {
             rows={12}
             spellCheck={false}
             placeholder="Paste JSON, YAML, CSV, TSV, XML, or .env..."
-            className="w-full rounded-lg border border-neutral-800 bg-neutral-950 p-3 text-xs font-mono text-neutral-100 placeholder:text-neutral-600 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400"
+            className="w-full rounded-lg border border-neutral-800 bg-neutral-950 p-3 text-xs font-mono text-neutral-100 placeholder:text-neutral-600 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-signal"
           />
         </div>
 
@@ -283,7 +283,7 @@ function TextPanel() {
           aria-label="Text transformation mode"
           value={mode}
           onChange={(e) => setMode(e.target.value as TextTransform)}
-          className="rounded-md border border-neutral-800 bg-neutral-950 px-3 py-1.5 text-xs font-medium text-neutral-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400"
+          className="rounded-md border border-neutral-800 bg-neutral-950 px-3 py-1.5 text-xs font-medium text-neutral-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-signal"
         >
           {TEXT_MODES.map((m) => (
             <option key={m.id} value={m.id}>
@@ -301,7 +301,7 @@ function TextPanel() {
           rows={9}
           spellCheck={false}
           placeholder="Enter text, JWT, Markdown, HTML, or encoded string..."
-          className="w-full rounded-lg border border-neutral-800 bg-neutral-950 p-3 text-xs font-mono text-neutral-100 placeholder:text-neutral-600 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400"
+          className="w-full rounded-lg border border-neutral-800 bg-neutral-950 p-3 text-xs font-mono text-neutral-100 placeholder:text-neutral-600 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-signal"
         />
         <textarea
           readOnly
@@ -345,7 +345,7 @@ function ColorPanel() {
           value={raw}
           onChange={(e) => setRaw(e.target.value)}
           placeholder="#f59e0b or rgb(245, 158, 11)"
-          className="flex-1 min-w-[220px] rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm font-mono text-neutral-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400"
+          className="flex-1 min-w-[220px] rounded-md border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm font-mono text-neutral-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-signal"
         />
       </div>
 
@@ -448,7 +448,7 @@ function UnitsPanel() {
             aria-label="Unit category"
             value={category}
             onChange={(e) => handleCategoryChange(e.target.value as UnitCategory)}
-            className="rounded-md border border-neutral-800 bg-neutral-900 px-2.5 py-1 text-xs text-neutral-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400"
+            className="rounded-md border border-neutral-800 bg-neutral-900 px-2.5 py-1 text-xs text-neutral-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-signal"
           >
             <option value="bytes">Data Size</option>
             <option value="length">Length</option>
@@ -462,12 +462,12 @@ function UnitsPanel() {
             type="number"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm font-mono text-neutral-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400"
+            className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm font-mono text-neutral-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-signal"
           />
           <select
             value={fromUnit}
             onChange={(e) => setFromUnit(e.target.value)}
-            className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-xs text-neutral-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400"
+            className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-xs text-neutral-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-signal"
           >
             {units.map((u) => (
               <option key={u.id} value={u.id}>
@@ -481,12 +481,12 @@ function UnitsPanel() {
           <input
             readOnly
             value={converted}
-            className="rounded-md border border-neutral-800 bg-neutral-900/50 px-3 py-2 text-sm font-mono text-amber-400 focus-visible:outline-none"
+            className="rounded-md border border-neutral-800 bg-neutral-900/50 px-3 py-2 text-sm font-mono text-brand-signal focus-visible:outline-none"
           />
           <select
             value={toUnit}
             onChange={(e) => setToUnit(e.target.value)}
-            className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-xs text-neutral-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400"
+            className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-xs text-neutral-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-signal"
           >
             {units.map((u) => (
               <option key={u.id} value={u.id}>
@@ -513,7 +513,7 @@ function UnitsPanel() {
           value={unixInput}
           onChange={(e) => setUnixInput(e.target.value)}
           placeholder="Unix seconds, ms, or ISO 8601"
-          className="w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm font-mono text-neutral-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400"
+          className="w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm font-mono text-neutral-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-signal"
         />
         {parsedDate ? (
           <div className="divide-y divide-neutral-800/80 rounded-md border border-neutral-800 bg-neutral-900/50 text-xs font-mono">

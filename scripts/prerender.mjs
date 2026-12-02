@@ -29,31 +29,31 @@ const escapeHtml = (value) =>
 
 const CRITICAL_CSS = `
     :root { color-scheme: dark; }
-    body { margin: 0; background: #10100f; color: #f5f5f2; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+    body { margin: 0; background: #101010; color: #f5f5f2; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
     .s-shell { max-width: 52rem; margin: 0 auto; padding: 0 1.25rem 3rem; }
     .s-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; border-bottom: 1px solid #262624; }
     .s-brand { display: inline-flex; align-items: center; gap: .5rem; color: #f5f5f2; font-weight: 600; font-size: .875rem; text-decoration: none; }
     .s-nav { display: flex; gap: 1rem; font-size: .8125rem; }
     .s-nav a { color: #a3a39c; text-decoration: none; }
     .s-nav a:hover { color: #fff; }
-    main { padding-top: 2.5rem; }
-    h1 { font-size: clamp(2rem, 5.5vw, 3.25rem); line-height: 1.05; letter-spacing: -.045em; margin: 0 0 1rem; }
-    h2 { font-size: 1.25rem; letter-spacing: -.01em; margin: 2.25rem 0 .75rem; }
-    p, li, dd, dt { font-size: .9375rem; line-height: 1.65; color: #b9b9b1; }
+    .s-shell main { padding-top: 2.5rem; }
+    .s-shell h1 { font-size: clamp(2rem, 5.5vw, 3.25rem); line-height: 1.05; letter-spacing: -.045em; margin: 0 0 1rem; }
+    .s-shell h2 { font-size: 1.25rem; letter-spacing: -.01em; margin: 2.25rem 0 .75rem; }
+    .s-shell p, .s-shell li, .s-shell dd, .s-shell dt { font-size: .9375rem; line-height: 1.65; color: #b9b9b1; }
     .s-crumbs { font-size: .75rem; color: #82827a; margin-bottom: 1.5rem; }
     .s-crumbs a { color: #82827a; text-decoration: none; }
     .s-lead { max-width: 42rem; }
     .s-slot { margin: 1.75rem 0; border: 1px dashed #3a3a36; border-radius: 1rem; padding: 1.25rem; color: #a3a39c; font-size: .875rem; background: #141413; }
-    ol, ul { padding-left: 1.15rem; }
-    li { margin: .35rem 0; }
-    dl { display: grid; gap: .25rem; }
+    .s-shell ol, .s-shell ul { padding-left: 1.15rem; }
+    .s-shell li { margin: .35rem 0; }
+    .s-shell dl { display: grid; gap: .25rem; }
     .s-fact { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #262624; padding: .4rem 0; }
     .s-fact dd { margin: 0; color: #e8e8e3; font-weight: 500; text-align: right; }
-    details { border-bottom: 1px solid #262624; padding: .6rem 0; }
-    summary { cursor: pointer; color: #e8e8e3; font-size: .875rem; font-weight: 500; }
+    .s-shell details { border-bottom: 1px solid #262624; padding: .6rem 0; }
+    .s-shell summary { cursor: pointer; color: #e8e8e3; font-size: .875rem; font-weight: 500; }
     .s-links { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .25rem 1rem; }
     .s-links a { color: #d4d4cd; text-decoration: none; font-size: .875rem; }
-    .s-links a:hover { color: #fcd34d; }
+    .s-links a:hover { color: #d7f51b; }
     .s-foot { border-top: 1px solid #262624; margin-top: 3rem; padding-top: 1rem; font-size: .75rem; color: #82827a; display: flex; flex-wrap: wrap; gap: .75rem 1rem; }
     .s-foot a { color: #82827a; }
 `
@@ -157,7 +157,7 @@ export function renderDocument(page, template, { compact = false } = {}) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/bwb-mark.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#10100f" />
+    <meta name="theme-color" content="#101010" />
     ${headHtml(head, { minimal: compact })}
     <style>${CRITICAL_CSS}</style>
     ${assetTags(template)}

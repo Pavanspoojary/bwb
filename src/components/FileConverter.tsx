@@ -198,7 +198,7 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
           setDragging(false)
           addFiles(event.dataTransfer.files)
         }}
-        className={`rounded-2xl border border-dashed transition-colors ${dragging ? 'border-amber-400 bg-amber-400/10' : 'border-neutral-700 bg-converter-surface'} ${items.length ? 'px-4 py-4 sm:px-5' : 'flex min-h-[256px] flex-col items-center justify-center p-7 text-center'}`}
+        className={`rounded-2xl border border-dashed transition-colors ${dragging ? 'border-brand-signal bg-brand-accent/10' : 'border-neutral-700 bg-converter-surface'} ${items.length ? 'px-4 py-4 sm:px-5' : 'flex min-h-[256px] flex-col items-center justify-center p-7 text-center'}`}
       >
         {items.length ? (
           <>
@@ -240,7 +240,7 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
                   </div>
                   {item.result && (
                     <a className={`${CONTROL} col-span-2 flex w-fit items-center gap-2 sm:col-span-1`} href={item.result.url} download={item.result.name} aria-label={`Download ${item.result.name}`}>
-                      <Download className="size-4 text-amber-300" aria-hidden="true" /> Download <span className="text-xs text-neutral-400">{formatBytes(item.result.size)}</span>
+                      <Download className="size-4 text-brand-signal" aria-hidden="true" /> Download <span className="text-xs text-neutral-400">{formatBytes(item.result.size)}</span>
                     </a>
                   )}
                   {active === item.id && <p role="status" className="col-span-2 flex items-center gap-2 text-sm text-neutral-300 sm:col-span-1"><LoaderCircle className="size-4 motion-safe:animate-spin" /> Converting</p>}
@@ -254,11 +254,11 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
           </>
         ) : (
           <>
-            <span className="mb-5 grid size-12 place-items-center rounded-xl border border-neutral-700/80 bg-neutral-900 text-amber-300">
+            <span className="mb-5 grid size-12 place-items-center rounded-xl border border-neutral-700/80 bg-neutral-900 text-brand-signal">
               <Upload className="size-5" strokeWidth={1.7} aria-hidden="true" />
             </span>
             <div ref={sourceMenuRef} className="relative inline-flex">
-              <div className="inline-flex overflow-hidden rounded-lg bg-amber-300 text-neutral-950 shadow-sm">
+              <div className="inline-flex overflow-hidden rounded-lg bg-brand-accent text-brand-ink shadow-sm">
                 <button
                   type="button"
                   onClick={() => {
@@ -266,7 +266,7 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
                     setSourceNotice(null)
                     input.current?.click()
                   }}
-                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold hover:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
                 >
                   <FolderOpen className="size-4" aria-hidden="true" />
                   <span>Choose files</span>
@@ -277,7 +277,7 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
                   aria-expanded={sourceMenuOpen}
                   aria-label="More file sources"
                   onClick={() => setSourceMenuOpen((open) => !open)}
-                  className="inline-flex items-center border-l border-neutral-950/20 px-3 py-3 hover:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                  className="inline-flex items-center border-l border-neutral-950/20 px-3 py-3 hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
                 >
                   <ChevronDown
                     className={`size-4 transition-transform duration-150 ${sourceMenuOpen ? 'rotate-180' : ''}`}
@@ -303,7 +303,7 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
                     }}
                     className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-sm text-neutral-100 hover:bg-neutral-800"
                   >
-                    <FolderOpen className="size-4 text-amber-300" aria-hidden="true" />
+                    <FolderOpen className="size-4 text-brand-signal" aria-hidden="true" />
                     <span>From Device</span>
                   </button>
                   <button
@@ -316,7 +316,7 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
                     }}
                     className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-sm text-neutral-100 hover:bg-neutral-800"
                   >
-                    <Link2 className="size-4 text-amber-300" aria-hidden="true" />
+                    <Link2 className="size-4 text-brand-signal" aria-hidden="true" />
                     <span>From URL</span>
                   </button>
                 </div>
@@ -343,7 +343,7 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
                   type="button"
                   disabled={urlBusy || !remoteUrl.trim()}
                   onClick={() => void fetchFromUrl()}
-                  className="rounded-lg bg-amber-300 px-3.5 py-2 text-xs font-semibold text-neutral-950 hover:bg-amber-200 disabled:opacity-50"
+                  className="rounded-lg bg-brand-accent px-3.5 py-2 text-xs font-semibold text-brand-ink hover:bg-brand-hover disabled:opacity-50"
                 >
                   {urlBusy ? 'Loading...' : 'Add'}
                 </button>
@@ -360,7 +360,7 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
           </>
         )}
       </div>
-      {preferred && <p className="text-center text-sm text-amber-200" role="status">New {formatLabel(preferred.source)} files will convert to {formatLabel(preferred.target)}.</p>}
+      {preferred && <p className="text-center text-sm text-brand-signal" role="status">New {formatLabel(preferred.source)} files will convert to {formatLabel(preferred.target)}.</p>}
       {items.length > 0 && (
         <div className="flex flex-wrap items-start justify-between gap-3">
           {(hasImage || hasMedia) && (
@@ -369,7 +369,7 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
               <div className="flex flex-wrap items-end gap-4 pb-1 pt-2">
                 <label className="grid gap-2">
                   Quality for JPG, WebP, AVIF, video and audio · {quality}%
-                  <input type="range" min="10" max="100" value={quality} disabled={busy} onChange={(e) => setQuality(Number(e.target.value))} className="accent-amber-300" />
+                  <input type="range" min="10" max="100" value={quality} disabled={busy} onChange={(e) => setQuality(Number(e.target.value))} className="accent-brand-accent" />
                 </label>
                 {hasImage && (
                   <label className="grid gap-1">
@@ -382,11 +382,11 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
             </details>
           )}
           {pending.length > 0 && (
-            <button type="submit" disabled={busy} className="ml-auto rounded-lg bg-amber-300 px-5 py-2.5 text-sm font-semibold text-neutral-950 hover:bg-amber-200 disabled:opacity-60">
+            <button type="submit" disabled={busy} className="ml-auto rounded-lg bg-brand-accent px-5 py-2.5 text-sm font-semibold text-brand-ink hover:bg-brand-hover disabled:opacity-60">
               {busy ? 'Converting…' : `Convert ${pending.length} ${pending.length === 1 ? 'file' : 'files'}`}
             </button>
           )}
-          {pending.length === 0 && items.some((item) => item.result) && <p role="status" className="ml-auto flex items-center gap-2 py-2 text-sm text-neutral-300"><Check className="size-4 text-amber-300" /> Downloads ready</p>}
+          {pending.length === 0 && items.some((item) => item.result) && <p role="status" className="ml-auto flex items-center gap-2 py-2 text-sm text-neutral-300"><Check className="size-4 text-brand-signal" /> Downloads ready</p>}
         </div>
       )}
     </form>
