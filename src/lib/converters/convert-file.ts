@@ -44,6 +44,15 @@ export async function convertFile(file: File, category: FileCategory, source: st
     return convertMedia(file, source, target as MediaOutput)
   }
 
+  if (source === 'pdf') {
+    const { renderPdfToBlob } = await import('./pdf')
+    const nativeTargets = ['png', 'jpeg', 'webp']
+    const nativeTarget = nativeTargets.includes(target) ? target as ImageTargetFormat : 'png'
+    const blob = await renderPdfToBlob(file, nativeTarget, options.quality / 100, options.maxWidth)
+    if (nativeTargets.includes(target)) return blob
+    return convertRaster({ ...options, buffer: await blob.arrayBuffer(), source: 'png', target: target as ImageOutput })
+  }
+
   if (source === 'svg') {
     // Decode as an image so scripts and external SVG resources stay disabled.
     const svg = new File([file], file.name, { type: 'image/svg+xml' })

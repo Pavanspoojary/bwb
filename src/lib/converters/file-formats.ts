@@ -14,7 +14,7 @@ export type MediaOutput = typeof VIDEO_FORMATS[number] | typeof AUDIO_FORMATS[nu
 export type FileCategory = 'image' | 'video' | 'audio' | 'data'
 
 export const FILE_GROUPS = {
-  image: { label: 'Images', inputs: [...IMAGE_FORMATS, 'svg'], outputs: [...IMAGE_FORMATS, 'pdf'] },
+  image: { label: 'Images', inputs: [...IMAGE_FORMATS, 'svg', 'pdf'], outputs: [...IMAGE_FORMATS, 'pdf'] },
   video: { label: 'Video', inputs: VIDEO_FORMATS, outputs: [...VIDEO_FORMATS, ...AUDIO_FORMATS] },
   audio: { label: 'Audio', inputs: AUDIO_FORMATS, outputs: AUDIO_FORMATS },
   data: { label: 'Data', inputs: DATA_FORMATS, outputs: DATA_FORMATS },
