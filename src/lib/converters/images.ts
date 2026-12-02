@@ -7,17 +7,6 @@ export interface ImageConversionOptions {
   backgroundColor?: string
 }
 
-export interface ImageConversionResult {
-  blob: Blob
-  url: string
-  width: number
-  height: number
-  originalSize: number
-  convertedSize: number
-  durationMs: number
-  outputName: string
-}
-
 const MIME_BY_FORMAT: Record<ImageTargetFormat, string> = {
   png: 'image/png',
   jpeg: 'image/jpeg',
@@ -36,12 +25,6 @@ export function formatBytes(bytes: number): string {
   return `${value.toFixed(value >= 100 ? 0 : 1)} ${units[idx]}`
 }
 
-function replaceExtension(filename: string, ext: string): string {
-  const dot = filename.lastIndexOf('.')
-  const base = dot > 0 ? filename.slice(0, dot) : filename
-  return `${base}.${ext}`
-}
-
 function loadImageElement(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()
@@ -54,21 +37,23 @@ function loadImageElement(src: string): Promise<HTMLImageElement> {
 export async function convertImageFile(
   file: File,
   options: ImageConversionOptions
-): Promise<ImageConversionResult> {
-  const start = performance.now()
+): Promise<{ blob: Blob }> {
   const objectUrl = URL.createObjectURL(file)
 
   try {
     const img = await loadImageElement(objectUrl)
-    const naturalW = img.naturalWidth || 800
-    const naturalH = img.naturalHeight || 600
+    const naturalW = img.naturalWidth
+    const naturalH = img.naturalHeight
+    if (!naturalW || !naturalH || naturalW > 12000 || naturalH > 12000 || naturalW * naturalH > 40_000_000) {
+      throw new Error('Image dimensions exceed browser conversion limits.')
+    }
 
     let targetW = naturalW
     let targetH = naturalH
     if (options.maxWidth && options.maxWidth > 0 && naturalW > options.maxWidth) {
       const ratio = options.maxWidth / naturalW
       targetW = Math.round(options.maxWidth)
-      targetH = Math.round(naturalH * ratio)
+      targetH = Math.max(1, Math.round(naturalH * ratio))
     }
 
     const canvas = document.createElement('canvas')
@@ -90,7 +75,7 @@ export async function convertImageFile(
     const blob = await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob(
         (result) => {
-          if (result) resolve(result)
+          if (result?.type === mime) resolve(result)
           else reject(new Error(`Browser failed to encode ${options.targetFormat.toUpperCase()}.`))
         },
         mime,
@@ -98,17 +83,7 @@ export async function convertImageFile(
       )
     })
 
-    const durationMs = Math.max(1, Math.round(performance.now() - start))
-    return {
-      blob,
-      url: URL.createObjectURL(blob),
-      width: targetW,
-      height: targetH,
-      originalSize: file.size,
-      convertedSize: blob.size,
-      durationMs,
-      outputName: replaceExtension(file.name, options.targetFormat),
-    }
+    return { blob }
   } finally {
     URL.revokeObjectURL(objectUrl)
   }
