@@ -19,12 +19,6 @@ import {
 } from 'lucide-react'
 import { Link } from '../lib/seo/router'
 import { CONVERSION_COUNT } from '../lib/converters/file-formats'
-import type { Act } from '../kit/act'
-import { Button } from '../kit/controls/Button'
-import { Roll } from '../kit/motion/Roll'
-import { Row } from '../kit/parts/Row'
-import { Stage } from '../kit/stage'
-import { Window } from '../kit/window'
 import './BwbHub.css'
 
 type ToolFilter = 'all' | 'pdf' | 'image' | 'video' | 'audio' | 'data' | 'hardware' | 'id' | 'privacy'
@@ -37,11 +31,13 @@ interface HubTool {
   category: Exclude<ToolFilter, 'all'>
   keywords: string
   icon: typeof Layers
+  featuredLabel?: string
 }
 
 const HUB_TOOLS: HubTool[] = [
   {
     id: 'all-converter',
+    featuredLabel: 'Convert files',
     title: 'File Converter',
     description: `${CONVERSION_COUNT.toLocaleString('en-US')} conversions across images, documents, media, and data.`,
     to: '/converter/',
@@ -114,6 +110,7 @@ const HUB_TOOLS: HubTool[] = [
   },
   {
     id: 'device-suite',
+    featuredLabel: 'Test devices',
     title: 'Device Testing Suite',
     description: '10 browser diagnostics for input, AV, display, gamepad & touch.',
     to: '/devices/',
@@ -168,6 +165,7 @@ const HUB_TOOLS: HubTool[] = [
   },
   {
     id: 'id-suite',
+    featuredLabel: 'Prep ID photos',
     title: 'ID & Exam Prep Suite',
     description: 'Passport photo, signature resizer, KB compressor & print sheets.',
     to: '/id-tools/',
@@ -204,6 +202,7 @@ const HUB_TOOLS: HubTool[] = [
   },
   {
     id: 'privacy-suite',
+    featuredLabel: 'Protect files',
     title: 'Privacy & Security Suite',
     description: 'EXIF remover, PDF redaction, face blur, AES-256 & PDF lock.',
     to: '/privacy-tools/',
@@ -252,79 +251,7 @@ const FILTERS: { id: ToolFilter; label: string }[] = [
   { id: 'privacy', label: 'Privacy' },
 ]
 
-type DemoState = { phase: 'ready' | 'working' | 'done' }
-
-async function demoScript(a: Act<DemoState>) {
-  await a.wait(850)
-  await a.move('convert')
-  await a.click('convert')
-  a.put({ phase: 'working' })
-  await a.wait(700)
-  a.put({ phase: 'done' })
-}
-
-function HubStagePreview() {
-  return (
-    <div className="hub-preview" aria-hidden="true">
-      <div className="hub-preview__file">
-        <ImageIcon size={28} strokeWidth={1.55} />
-        <span>PNG</span>
-      </div>
-      <Stage<DemoState>
-        width={510}
-        height={236}
-        compact={{ below: 470, width: 350, height: 204 }}
-        theme="light"
-        play="once"
-        accent="var(--color-brand-accent)"
-        tokens={{
-          '--ss-surface': '#fff',
-          '--ss-chrome': '#f7f7f0',
-          '--ss-text-strong': '#161616',
-          '--ss-text': '#525252',
-          '--ss-font': 'var(--font-sans)',
-        }}
-        cursor={{ at: { wide: { x: 493, y: 219 }, compact: { x: 337, y: 191 } }, ripple: true, idle: 1100 }}
-        initial={{ phase: 'ready' }}
-        poster={{ phase: 'done' }}
-        script={demoScript}
-      >
-        {({ phase }, _, layout) => {
-          const done = phase === 'done'
-          const small = layout === 'compact'
-          return (
-            <Window
-              className="hub-preview__window"
-              chrome="hairline"
-              url="builtwhilebroke.tech/converter"
-              style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: small ? 312 : 418 }}
-            >
-              <div className="hub-preview__body">
-                <span className="hub-preview__label">File converter</span>
-                <Row
-                  className="hub-preview__row"
-                  lead={<ImageIcon size={20} strokeWidth={1.65} />}
-                  title={<Roll variant="fade">{done ? 'studio.webp' : 'studio.png'}</Roll>}
-                  meta={<Roll variant="fade">{done ? '142 KB' : '840 KB'}</Roll>}
-                  pad={11}
-                />
-                <div className="hub-preview__actions">
-                  <span className="hub-preview__status"><Roll variant="fade">{done ? 'WebP file ready' : phase === 'working' ? 'Converting…' : 'Output · WebP'}</Roll></span>
-                  <Button
-                    data-target="convert"
-                    variant="primary"
-                  >
-                    Convert
-                  </Button>
-                </div>
-              </div>
-            </Window>
-          )
-        }}
-      </Stage>
-    </div>
-  )
-}
+const FEATURED_TOOLS = HUB_TOOLS.filter((tool) => tool.featuredLabel)
 
 export function BwbHub() {
   const [filter, setFilter] = useState<ToolFilter>('all')
@@ -361,21 +288,29 @@ export function BwbHub() {
         <div className="hub-hero__inner mx-auto max-w-6xl px-5 sm:px-8">
           <div className="hub-hero__copy">
             <h1 id="hub-heading" className="hub-hero__title">
-              Convert files.<br />Keep them yours.
+              Your browser.<br />Your toolkit.
             </h1>
             <p className="hub-hero__intro">
-              {CONVERSION_COUNT.toLocaleString('en-US')} ways to convert files directly in your browser.
+              Convert files, test devices, prep ID photos, and protect sensitive documents.
             </p>
-            <Link to="/converter/" className="hub-hero__cta">
-              Open file converter <ArrowUpRight size={19} aria-hidden="true" />
-            </Link>
-            <p className="hub-hero__privacy"><LockKeyhole size={14} aria-hidden="true" /> No uploads</p>
+            <a href="#tool-directory" className="hub-hero__cta">Explore all tools</a>
           </div>
-          <HubStagePreview />
+          <nav className="hub-featured" aria-label="Featured tools">
+            <ul>
+              {FEATURED_TOOLS.map(({ id, to, icon: Icon, featuredLabel }) => (
+                <li key={id}>
+                  <Link to={to}>
+                    <Icon size={24} strokeWidth={1.6} aria-hidden="true" />
+                    <span>{featuredLabel}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </section>
 
-      <section className="hub-directory mx-auto max-w-6xl px-5 sm:px-8" aria-labelledby="tools-heading">
+      <section id="tool-directory" tabIndex={-1} className="hub-directory mx-auto max-w-6xl px-5 sm:px-8" aria-labelledby="tools-heading">
         <div className="hub-directory__header">
           <h2 id="tools-heading">Find a tool</h2>
           <label className="hub-directory__search">
