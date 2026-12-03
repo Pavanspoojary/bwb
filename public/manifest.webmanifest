@@ -1,7 +1,7 @@
 {
   "name": "BuiltWhileBroke",
   "short_name": "BWB",
-  "description": "Free, private file converter: images, video, audio, documents, spreadsheets, data, email, archives, subtitles and 3D models converted in your browser.",
+  "description": "Convert files, test your devices, prepare ID and exam photos, and protect sensitive documents with free browser tools.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

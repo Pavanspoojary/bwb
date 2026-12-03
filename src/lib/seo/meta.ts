@@ -91,7 +91,7 @@ export function headFor(page: Page): Head {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
       name: SITE_NAME,
-      alternateName: 'BWB file converter',
+      alternateName: 'BWB browser tools',
       url: SITE_URL,
       description: SITE_TAGLINE,
       inLanguage: 'en',

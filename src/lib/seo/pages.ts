@@ -19,7 +19,7 @@ import {
   type FileCategory,
 } from '../converters/file-formats.ts'
 import { CATEGORY_COPY, FORMAT_NOTES, SHORT_SUMMARY, pairQuality } from './copy.ts'
-import { absoluteUrl, SITE_NAME } from './site.ts'
+import { absoluteUrl, SITE_NAME, SITE_TAGLINE } from './site.ts'
 
 export interface PageLink {
   label: string
@@ -490,13 +490,10 @@ function homePage(): Page {
   return {
     kind: 'home',
     path: HOME_PATH,
-    title: 'BuiltWhileBroke | File Converter',
-    description: 'Convert images, PDFs, video, audio, and other files directly in your browser. Files stay on your device.',
-    h1: 'Free file converter',
-    intro: [
-      `${CONVERSION_COUNT.toLocaleString('en-US')} live conversions across ${FILE_CATEGORIES.length} file families — PDFs, images, video, audio, documents, spreadsheets, data and more — all running on your own device.`,
-      'Choose a file, pick a format, and download the result. Files stay on your device.',
-    ],
+    title: `${SITE_NAME} | Free Browser Tools`,
+    description: SITE_TAGLINE,
+    h1: 'Your browser. Your toolkit.',
+    intro: [SITE_TAGLINE],
     indexable: true,
     priority: 1,
     updated: UPDATED,
@@ -512,31 +509,12 @@ function homePage(): Page {
       { label: 'Privacy', href: PRIVACY_PATH },
     ],
     faqs: [
-      { q: 'Is the file converter really free?', a: `Yes. All ${CONVERSION_COUNT.toLocaleString('en-US')} conversions are free and unlimited, with no account and no watermark.` },
-      { q: 'Are my files uploaded?', a: 'No. The converters run in your browser using WebAssembly and WebCodecs, so files are read and written on your device. There is no server-side conversion.' },
-      { q: 'Which formats are supported?', a: `The live engine covers ${LIVE_FORMATS.length} formats across images, video, audio, documents, spreadsheets, data, email, archives, subtitles and 3D meshes. The format index recognises many more.` },
-      { q: 'What is the maximum file size?', a: '10 MB for text-style data and subtitles, 100 MB for images, documents, spreadsheets and email, and 300 MB for video, audio and archives.' },
-      { q: 'Does it work on iPhone and Android?', a: 'Yes — it runs in Safari, Chrome and other current mobile browsers. Video and audio outputs depend on the codecs your browser exposes.' },
-      { q: 'Can I convert files offline?', a: 'After the page and its engine have loaded once, no network request is needed for the conversion itself. Files never touch a network at all.' },
+      { q: 'What can I do with BuiltWhileBroke?', a: 'Convert files, test keyboards and other devices, prepare ID photos and signatures, and redact or encrypt documents.' },
+      { q: 'Do I need to install anything?', a: 'The tools open in your browser. Device tests may ask for permission to use your camera or microphone.' },
     ],
-    facts: [
-      { label: 'Live conversions', value: CONVERSION_COUNT.toLocaleString('en-US') },
-      { label: 'Formats converted', value: String(LIVE_FORMATS.length) },
-      { label: 'File families', value: String(FILE_CATEGORIES.length) },
-      { label: 'Upload required', value: 'No' },
-      { label: 'Price', value: 'Free' },
-    ],
-    steps: [
-      'Drop a file, choose one from your device, or paste text into the data tools.',
-      'Pick the output format — only formats your browser can actually write are offered.',
-      'Download the result. The file never left your device.',
-    ],
-    benefits: [
-      'Private by construction: there is no upload endpoint',
-      'Free with no account or watermark',
-      'Batch conversions with a per-file output format',
-      'Works on desktop, Android, iPhone and iPad',
-    ],
+    facts: [],
+    steps: [],
+    benefits: [],
   }
 }
 
