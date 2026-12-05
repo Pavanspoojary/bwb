@@ -120,12 +120,6 @@ export function App() {
               <kbd className="hidden rounded border border-neutral-700/80 px-1 font-mono text-[9.5px] text-neutral-500 sm:inline">M</kbd>
             </button>
 
-            <Link to="/converter/" className="hidden rounded py-1.5 transition-colors hover:text-neutral-100 md:inline">Converter</Link>
-            <Link to="/devices/" className="hidden rounded py-1.5 transition-colors hover:text-neutral-100 md:inline">Devices</Link>
-            <Link to="/id-tools/" className="hidden rounded py-1.5 transition-colors hover:text-neutral-100 lg:inline">ID Prep</Link>
-            <Link to="/privacy-tools/" className="hidden rounded py-1.5 transition-colors hover:text-neutral-100 lg:inline">Privacy</Link>
-            <Link to="/about/" className="hidden rounded py-1.5 transition-colors hover:text-neutral-100 sm:inline">About</Link>
-
             <button
               type="button"
               onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
