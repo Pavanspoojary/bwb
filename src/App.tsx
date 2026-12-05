@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ChevronDown, CircleDot, LockKeyhole, Moon, Sun } from 'lucide-react'
+import { ChevronDown, LockKeyhole, Menu, Moon, Sun } from 'lucide-react'
 import { BwbHub } from './components/BwbHub'
 import { DeviceSuite } from './components/DeviceSuite'
 import { IdSuite } from './components/IdSuite'
@@ -113,7 +113,7 @@ export function App() {
               onClick={() => setMenuOpen((open) => !open)}
               className="inline-flex items-center gap-1.5 rounded-full border border-neutral-800/80 bg-converter-surface/60 px-3 py-1 text-xs font-medium text-neutral-300 transition-[border-color,color,background-color,transform] duration-150 ease-out hover:border-neutral-700 hover:text-neutral-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
             >
-              <CircleDot className="size-3.5 text-neutral-400" aria-hidden="true" />
+              <Menu className="size-3.5 text-neutral-400" aria-hidden="true" />
               <span>Menu</span>
               <kbd className="hidden rounded border border-neutral-700/80 px-1 font-mono text-[9.5px] text-neutral-500 sm:inline">M</kbd>
             </button>
