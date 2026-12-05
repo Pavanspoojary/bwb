@@ -520,18 +520,58 @@ export function BwbHub() {
           onPointerDown={handleDialPointerDown}
           onPointerMove={handleDialPointerMove}
           onClick={handleDialClick}
-          className="relative aspect-square w-[min(276px,calc(100vw-2rem))] touch-none select-none rounded-full border border-neutral-800/90 bg-converter-surface/75 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.55)] sm:w-[340px]"
+          style={{
+            backgroundImage: 'radial-gradient(circle at 50% 0%, rgba(255,255,255,0.055), transparent 62%)',
+          }}
+          className="relative aspect-square w-[min(276px,calc(100vw-2rem))] touch-none select-none rounded-full border border-neutral-800 bg-converter-surface shadow-[0_30px_80px_-16px_rgba(0,0,0,0.78),0_0_0_1px_rgba(255,255,255,0.04),inset_0_1px_1px_rgba(255,255,255,0.09),inset_0_-12px_28px_rgba(0,0,0,0.35)] sm:w-[340px]"
         >
           <svg
             viewBox={`0 0 ${DIAL_SIZE} ${DIAL_SIZE}`}
             className="pointer-events-none absolute inset-0 h-full w-full"
             aria-hidden="true"
           >
+            <circle
+              cx={DIAL_CENTER}
+              cy={DIAL_CENTER}
+              r={DIAL_OUTER_R - 14}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1}
+              className="text-neutral-800/55"
+            />
+            <circle
+              cx={DIAL_CENTER}
+              cy={DIAL_CENTER}
+              r={DIAL_INNER_R + 4}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1}
+              className="text-neutral-800/75"
+            />
+
+            {DIAL_SECTORS.map((_, i) => {
+              const angle = i * DIAL_STEP - DIAL_STEP / 2
+              const p1 = dialPolar(DIAL_CENTER, DIAL_CENTER, DIAL_INNER_R + 4, angle)
+              const p2 = dialPolar(DIAL_CENTER, DIAL_CENTER, DIAL_OUTER_R - 14, angle)
+              return (
+                <line
+                  key={`div-${i}`}
+                  x1={p1.x}
+                  y1={p1.y}
+                  x2={p2.x}
+                  y2={p2.y}
+                  stroke="currentColor"
+                  strokeWidth={1}
+                  className="text-neutral-800/40"
+                />
+              )
+            })}
+
             {Array.from({ length: 32 }).map((_, i) => {
               const angle = i * (360 / 32)
               const isMajor = i % 4 === 0
-              const p1 = dialPolar(DIAL_CENTER, DIAL_CENTER, DIAL_OUTER_R - (isMajor ? 9 : 5), angle)
-              const p2 = dialPolar(DIAL_CENTER, DIAL_CENTER, DIAL_OUTER_R - 1, angle)
+              const p1 = dialPolar(DIAL_CENTER, DIAL_CENTER, DIAL_OUTER_R - (isMajor ? 10 : 6), angle)
+              const p2 = dialPolar(DIAL_CENTER, DIAL_CENTER, DIAL_OUTER_R - 2, angle)
               return (
                 <line
                   key={i}
@@ -541,7 +581,7 @@ export function BwbHub() {
                   y2={p2.y}
                   stroke="currentColor"
                   strokeWidth={1}
-                  className={isMajor ? 'text-neutral-700' : 'text-neutral-800/70'}
+                  className={isMajor ? 'text-neutral-600' : 'text-neutral-800/75'}
                 />
               )
             })}
@@ -552,10 +592,11 @@ export function BwbHub() {
                 <path
                   key={sector.id}
                   d={dialWedge(idx)}
+                  strokeWidth={1}
                   className={
                     isActive
-                      ? 'fill-neutral-100/[0.075] transition-colors duration-150'
-                      : 'fill-transparent transition-colors duration-150'
+                      ? 'fill-neutral-100/[0.09] stroke-neutral-100/[0.08] transition-colors duration-150'
+                      : 'fill-transparent stroke-transparent transition-colors duration-150'
                   }
                 />
               )
@@ -597,7 +638,7 @@ export function BwbHub() {
             to={active.to}
             aria-label={`Open ${active.label}`}
             style={{ width: hubPct, height: hubPct }}
-            className="group absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-neutral-800 bg-converter-ground/95 shadow-inner transition-colors hover:border-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+            className="group absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-neutral-800 bg-converter-ground shadow-[0_10px_28px_rgba(0,0,0,0.55),0_0_0_1px_rgba(255,255,255,0.04),inset_0_1px_1px_rgba(255,255,255,0.07)] transition-colors hover:border-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
           >
             <div
               style={{ transform: `rotate(${dotAngle}deg)` }}
@@ -605,7 +646,7 @@ export function BwbHub() {
             >
               <span
                 style={{ top: `${((DIAL_INNER_R - DIAL_DOT_R - 2.5) / (DIAL_INNER_R * 2)) * 100}%` }}
-                className="absolute left-1/2 size-[5px] -translate-x-1/2 rounded-full bg-brand-accent"
+                className="absolute left-1/2 size-[5px] -translate-x-1/2 rounded-full bg-brand-accent shadow-[0_0_8px_rgba(244,243,239,0.55)]"
               />
             </div>
             <div className="flex h-full w-full flex-col items-center justify-center px-2 text-center">

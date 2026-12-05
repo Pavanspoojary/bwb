@@ -149,23 +149,45 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate }: MarkingM
         onClick={(e) => e.stopPropagation()}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
-        className="bwb-enter relative aspect-square w-[min(268px,calc(100vw-2.5rem))] touch-none select-none rounded-full border border-neutral-800/90 bg-converter-surface/95 shadow-[0_24px_64px_-12px_rgba(0,0,0,0.65)]"
+        style={{
+          backgroundImage: 'radial-gradient(circle at 50% 0%, rgba(255,255,255,0.055), transparent 62%)',
+        }}
+        className="bwb-enter relative aspect-square w-[min(268px,calc(100vw-2.5rem))] touch-none select-none rounded-full border border-neutral-800 bg-converter-surface shadow-[0_30px_80px_-16px_rgba(0,0,0,0.8),0_0_0_1px_rgba(255,255,255,0.04),inset_0_1px_1px_rgba(255,255,255,0.09),inset_0_-12px_28px_rgba(0,0,0,0.35)]"
       >
         <svg
           viewBox={`0 0 ${SIZE} ${SIZE}`}
           className="pointer-events-none absolute inset-0 h-full w-full"
           aria-hidden="true"
         >
+          <circle
+            cx={CENTER}
+            cy={CENTER}
+            r={OUTER_R - 10}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1}
+            className="text-neutral-800/55"
+          />
+          <circle
+            cx={CENTER}
+            cy={CENTER}
+            r={INNER_R + 3}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1}
+            className="text-neutral-800/75"
+          />
           {ITEMS.map((item, idx) => {
             const isActive = idx === activeIndex
             return (
               <path
                 key={item.id}
                 d={wedgePath(idx)}
+                strokeWidth={1}
                 className={
                   isActive
-                    ? 'fill-neutral-100/[0.08] transition-colors duration-150'
-                    : 'fill-transparent transition-colors duration-150'
+                    ? 'fill-neutral-100/[0.09] stroke-neutral-100/[0.08] transition-colors duration-150'
+                    : 'fill-transparent stroke-transparent transition-colors duration-150'
                 }
               />
             )
@@ -206,7 +228,7 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate }: MarkingM
 
         <div
           style={{ width: hubPct, height: hubPct }}
-          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-neutral-800 bg-converter-ground/95 shadow-inner"
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-neutral-800 bg-converter-ground shadow-[0_10px_28px_rgba(0,0,0,0.55),0_0_0_1px_rgba(255,255,255,0.04),inset_0_1px_1px_rgba(255,255,255,0.07)]"
         >
           <div
             style={{ transform: `rotate(${dotAngle}deg)` }}
@@ -214,7 +236,7 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate }: MarkingM
           >
             <span
               style={{ top: `${((INNER_R - DOT_R - 2.5) / (INNER_R * 2)) * 100}%` }}
-              className="absolute left-1/2 size-[5px] -translate-x-1/2 rounded-full bg-brand-accent"
+              className="absolute left-1/2 size-[5px] -translate-x-1/2 rounded-full bg-brand-accent shadow-[0_0_8px_rgba(244,243,239,0.55)]"
             />
           </div>
           <div className="flex h-full w-full items-center justify-center px-2 text-center">
