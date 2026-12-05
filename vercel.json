@@ -1,66 +1,70 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "trailingSlash": true,
-  "rewrites": [
+  "routes": [
     {
-      "source": "/",
+      "src": "^/$",
       "has": [{ "type": "header", "key": "accept", "value": ".*text/markdown.*" }],
-      "destination": "/index.md"
+      "dest": "/index.md",
+      "headers": {
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Vary": "Accept",
+        "Cache-Control": "public, max-age=3600"
+      }
     },
     {
-      "source": "/:path*/",
+      "src": "^/(.+)/$",
       "has": [{ "type": "header", "key": "accept", "value": ".*text/markdown.*" }],
-      "destination": "/:path*/index.md"
+      "dest": "/$1/index.md",
+      "headers": {
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Vary": "Accept",
+        "Cache-Control": "public, max-age=3600"
+      }
     },
     {
-      "source": "/:path*",
+      "src": "^/([^.]+)$",
       "has": [{ "type": "header", "key": "accept", "value": ".*text/markdown.*" }],
-      "destination": "/:path*/index.md"
-    }
-  ],
-  "headers": [
-    {
-      "source": "/",
-      "headers": [
-        {
-          "key": "Link",
-          "value": "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </llms-full.txt>; rel=\"service-doc\"; type=\"text/markdown\", </sitemap.xml>; rel=\"api-catalog\"; type=\"application/xml\""
-        }
-      ]
+      "dest": "/$1/index.md",
+      "headers": {
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Vary": "Accept",
+        "Cache-Control": "public, max-age=3600"
+      }
     },
     {
-      "source": "/(.*\\.md)",
-      "headers": [
-        { "key": "Content-Type", "value": "text/markdown; charset=utf-8" },
-        { "key": "Vary", "value": "Accept" },
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
-      ]
+      "src": "^/$",
+      "headers": {
+        "Link": "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </llms-full.txt>; rel=\"service-doc\"; type=\"text/markdown\", </sitemap.xml>; rel=\"api-catalog\"; type=\"application/xml\"",
+        "Vary": "Accept"
+      },
+      "continue": true
     },
     {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "Vary", "value": "Accept" }
-      ]
+      "src": "^/(robots\\.txt|llms\\.txt|llms-full\\.txt)$",
+      "headers": {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "public, max-age=3600"
+      },
+      "continue": true
     },
     {
-      "source": "/(robots\\.txt|llms\\.txt|llms-full\\.txt)",
-      "headers": [
-        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
-      ]
+      "src": "^/sitemap\\.xml$",
+      "headers": {
+        "Content-Type": "application/xml; charset=utf-8",
+        "Cache-Control": "public, max-age=3600"
+      },
+      "continue": true
     },
     {
-      "source": "/sitemap.xml",
-      "headers": [
-        { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
-      ]
+      "src": "^/([^/.]+(?:/[^/.]+)*)$",
+      "status": 308,
+      "headers": { "Location": "/$1/" }
     },
+    { "handle": "filesystem" },
     {
-      "source": "/404.html",
-      "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
-      ]
+      "src": "/404.html",
+      "headers": { "X-Robots-Tag": "noindex, nofollow" },
+      "continue": true
     }
   ]
 }
