@@ -522,7 +522,7 @@ export function BwbHub() {
               background:
                 'radial-gradient(circle, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.45) 42%, rgba(0,0,0,0.14) 64%, transparent 78%)',
             }}
-            className="pointer-events-none absolute inset-0 translate-y-5 scale-[1.12] rounded-full blur-2xl"
+            className="bwb-dial-shadow pointer-events-none absolute inset-0 translate-y-5 scale-[1.12] rounded-full blur-2xl"
           />
           <div
             ref={dialRef}

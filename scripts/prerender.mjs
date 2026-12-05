@@ -29,7 +29,7 @@ const escapeHtml = (value) =>
 
 const CRITICAL_CSS = `
     :root { color-scheme: dark; }
-    body { margin: 0; background: #1c1c1b; color: #f4f3ef; font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body { margin: 0; background: var(--color-converter-ground, #1c1c1b); color: var(--color-neutral-100, #f4f3ef); font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
     .s-shell { max-width: 52rem; margin: 0 auto; padding: 0 1.25rem 3rem; }
     .s-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; border-bottom: 1px solid #2c2c2a; }
     .s-brand { display: inline-flex; align-items: center; gap: .5rem; color: #f4f3ef; font-weight: 500; font-size: .875rem; text-decoration: none; }
