@@ -65,6 +65,13 @@ export function App() {
     return saved === 'dark' ? 'dark' : 'light'
   })
 
+  const toggleTheme = () => {
+    const root = document.documentElement
+    root.classList.add('bwb-theme-switching')
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
+    window.setTimeout(() => root.classList.remove('bwb-theme-switching'), 420)
+  }
+
   useEffect(() => {
     setMenuOpen(false)
   }, [path])
@@ -115,24 +122,26 @@ export function App() {
               aria-haspopup="dialog"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((open) => !open)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-neutral-800/80 bg-converter-surface/60 px-3 py-1 text-xs font-medium text-neutral-300 transition-[border-color,color,background-color,transform] duration-150 ease-out hover:border-neutral-700 hover:text-neutral-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+              className="inline-flex touch-manipulation select-none items-center gap-1.5 rounded-full border border-neutral-800/80 bg-converter-surface/60 px-3 py-1 text-xs font-medium text-neutral-300 transition-[border-color,color,background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-neutral-700 hover:bg-converter-surface hover:text-neutral-100 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
             >
-              <Menu className="size-3.5 text-neutral-400" aria-hidden="true" />
+              <Menu className="size-3.5 text-neutral-400 transition-transform duration-200" aria-hidden="true" />
               <span>Menu</span>
               <kbd className="hidden rounded border border-neutral-700/80 px-1 font-mono text-[9.5px] text-neutral-500 sm:inline">M</kbd>
             </button>
 
             <button
               type="button"
-              onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+              onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="grid size-8 place-items-center rounded-full text-neutral-400 transition-colors duration-150 hover:bg-neutral-900 hover:text-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+              className="grid size-8 touch-manipulation select-none place-items-center rounded-full text-neutral-400 transition-[background-color,color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-neutral-900/70 hover:text-neutral-100 active:scale-[0.92] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
             >
-              {theme === 'dark' ? (
-                <Sun className="size-3.5" aria-hidden="true" />
-              ) : (
-                <Moon className="size-3.5" aria-hidden="true" />
-              )}
+              <span className={`grid place-items-center transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${theme === 'dark' ? 'rotate-0' : '-rotate-90'}`}>
+                {theme === 'dark' ? (
+                  <Sun className="size-3.5" aria-hidden="true" />
+                ) : (
+                  <Moon className="size-3.5" aria-hidden="true" />
+                )}
+              </span>
             </button>
           </nav>
         </div>
