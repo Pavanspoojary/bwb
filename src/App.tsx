@@ -103,7 +103,7 @@ export function App() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link to="/" className="flex items-center gap-2.5 rounded text-[13.5px] font-medium tracking-[-0.02em] text-neutral-100">
             <BwbMark />
-            <span className="sr-only min-[360px]:not-sr-only">builtwhilebroke.</span>
+            <span className="sr-only min-[360px]:not-sr-only">builtwhilebroke</span>
           </Link>
           <nav aria-label="Site" className="flex items-center gap-4 text-[13px] text-neutral-400 sm:gap-6">
             <button
