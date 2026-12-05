@@ -1,4 +1,49 @@
-/* Minimalist hub transitions — respects reduced motion */
+.bwb-hero-shell {
+  position: relative;
+  overflow: hidden;
+}
+
+.bwb-hero-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 75% 55% at 50% -10%,
+    rgba(255, 255, 255, 0.06),
+    transparent 70%
+  );
+}
+
+:root[data-theme="light"] .bwb-hero-shell::before {
+  background: radial-gradient(
+    ellipse 75% 55% at 50% -10%,
+    rgba(9, 9, 11, 0.04),
+    transparent 70%
+  );
+}
+
+.bwb-stage-frame {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #09090b;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+}
+
+:root[data-theme="light"] .bwb-stage-frame {
+  border-color: #d4d4d8;
+}
+
+.bwb-stage-win {
+  position: absolute;
+  left: 20px;
+  top: 20px;
+  width: 680px;
+  height: 368px;
+  background: #111114;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bwb-card,
   .bwb-pill {

@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { Link } from '../lib/seo/router'
 import { CONVERSION_COUNT } from '../lib/converters/file-formats'
+import { Badge, Bar, Collapse, Roll, Stage, Window, type Act } from '../kit'
 import './BwbHub.css'
 
 type ToolFilter = 'all' | 'pdf' | 'image' | 'video' | 'audio' | 'data' | 'hardware' | 'id' | 'privacy'
@@ -253,6 +254,157 @@ const FILTERS: { id: ToolFilter; label: string }[] = [
 
 const FEATURED_TOOLS = HUB_TOOLS.filter((tool) => tool.featuredLabel)
 
+const SUITE_COUNTS = ['6,224+ pairs', '10 diagnostics', '8 prep tools', '10 security tools']
+
+type DemoState = {
+  target: 'png' | 'webp'
+  converting: boolean
+  done: boolean
+  kb: number
+}
+
+const DEMO_INITIAL: DemoState = { target: 'png', converting: false, done: false, kb: 840 }
+const DEMO_POSTER: DemoState = { target: 'webp', converting: false, done: true, kb: 142 }
+
+async function demoScript(a: Act<DemoState>) {
+  await a.wait(650)
+  await a.move('pick-webp')
+  await a.click('pick-webp')
+  a.put({ target: 'webp' })
+  await a.wait(300)
+  await a.move('run-convert')
+  await a.click('run-convert')
+  a.put({ converting: true })
+  await a.wait(600)
+  a.put({ converting: false, done: true, kb: 142 })
+  await a.wait(2200)
+  a.put({ done: false, target: 'png', kb: 840 })
+  await a.wait(450)
+}
+
+function HubStage() {
+  return (
+    <div className="bwb-stage-frame overflow-hidden">
+      <Stage<DemoState>
+        width={720}
+        height={370}
+        compact={{ below: 520, width: 358, height: 340 }}
+        theme="dark"
+        initial={DEMO_INITIAL}
+        poster={DEMO_POSTER}
+        script={demoScript}
+      >
+        {(s, _rect, layout) => (
+          <Window
+            url="builtwhilebroke.tech/converter"
+            className="bwb-stage-win"
+            sidebarWidth={150}
+            sidebar={
+              layout === 'compact' ? undefined : (
+                <div className="flex h-full flex-col gap-1.5 p-3 text-xs text-neutral-400">
+                  <div className="px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+                    Suites
+                  </div>
+                  <div className="rounded-md bg-neutral-800/80 px-2.5 py-1.5 font-medium text-neutral-100">
+                    01 · Converter
+                  </div>
+                  <div className="px-2.5 py-1.5">02 · Devices</div>
+                  <div className="px-2.5 py-1.5">03 · ID & Exam</div>
+                  <div className="px-2.5 py-1.5">04 · Privacy</div>
+                  <div className="mt-auto border-t border-neutral-800/80 pt-2.5 font-mono text-[10px] text-neutral-500">
+                    Client-side WASM
+                  </div>
+                </div>
+              )
+            }
+          >
+            <div className="flex flex-col gap-4 p-5 text-neutral-100">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold tracking-tight text-neutral-100">
+                  Conversion Queue
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <span
+                    className={`rounded-md border px-2.5 py-1 text-[11px] font-medium ${
+                      s.target === 'png'
+                        ? 'border-neutral-600 bg-neutral-800 text-neutral-100'
+                        : 'border-neutral-800 bg-neutral-900 text-neutral-400'
+                    }`}
+                  >
+                    PNG
+                  </span>
+                  <span
+                    data-target="pick-webp"
+                    className={`rounded-md border px-2.5 py-1 text-[11px] font-medium ${
+                      s.target === 'webp'
+                        ? 'border-neutral-300 bg-neutral-100 text-neutral-950'
+                        : 'border-neutral-800 bg-neutral-900 text-neutral-400'
+                    }`}
+                  >
+                    WebP 85%
+                  </span>
+                  <span
+                    data-target="run-convert"
+                    className="rounded-md bg-neutral-100 px-2.5 py-1 text-[11px] font-semibold text-neutral-950"
+                  >
+                    {s.converting ? 'Working' : s.done ? 'Saved' : 'Convert'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="divide-y divide-neutral-800/80 overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950/90">
+                <div className="grid grid-cols-[minmax(0,1fr)_82px_78px] items-center gap-3 px-3.5 py-3 text-xs">
+                  <div className="min-w-0">
+                    <div className="truncate font-medium text-neutral-100">
+                      {s.done ? 'launch-hero.webp' : 'launch-hero.png'}
+                    </div>
+                    <div className="font-mono text-[10px] text-neutral-500">
+                      {s.done ? '1920x1080 · -83%' : '1920x1080 · RGBA'}
+                    </div>
+                  </div>
+                  <div className="text-right font-mono text-neutral-300">
+                    <Roll>{String(s.kb)}</Roll> KB
+                  </div>
+                  <div className="flex justify-end">
+                    <Badge tone={s.done ? 'success' : 'neutral'}>
+                      {s.converting ? 'Encoding' : s.done ? 'Ready' : 'Queued'}
+                    </Badge>
+                  </div>
+                </div>
+
+                <Collapse open={s.done} reveal="drop">
+                  <div className="grid grid-cols-[minmax(0,1fr)_82px_78px] items-center gap-3 bg-neutral-900/50 px-3.5 py-2.5 text-[11px] text-neutral-300">
+                    <span>0 bytes uploaded · Canvas WebP</span>
+                    <span className="text-right font-mono text-neutral-200">14 ms</span>
+                    <span className="flex justify-end">
+                      <Badge tone="neutral">Local</Badge>
+                    </span>
+                  </div>
+                </Collapse>
+
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="grid grid-cols-[minmax(0,1fr)_82px_78px] items-center gap-3 px-3.5 py-3">
+                    <div className="flex flex-col gap-1.5">
+                      <Bar w={[130, 108, 146][i]} h={8} r={4} tone={2} />
+                      <Bar w={80} h={6} r={3} tone={1} />
+                    </div>
+                    <div className="flex justify-end">
+                      <Bar w={40} h={7} r={3.5} tone={1} />
+                    </div>
+                    <div className="flex justify-end">
+                      <Bar w={48} h={16} r={8} tone={1} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Window>
+        )}
+      </Stage>
+    </div>
+  )
+}
+
 export function BwbHub() {
   const [filter, setFilter] = useState<ToolFilter>('all')
   const [query, setQuery] = useState('')
@@ -284,15 +436,17 @@ export function BwbHub() {
 
   return (
     <>
-      <section className="border-b border-neutral-800/70" aria-labelledby="hub-heading">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-6">
-            <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-400">
-              Local-first browser suite
-            </p>
+      <section className="bwb-hero-shell border-b border-neutral-800/70" aria-labelledby="hub-heading">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-5">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-neutral-800 bg-converter-surface px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-300">
+              <span>4 Suites</span>
+              <span className="text-neutral-600">·</span>
+              <span>Local-first</span>
+            </div>
             <h1
               id="hub-heading"
-              className="text-[clamp(2.5rem,5.5vw,4.25rem)] font-semibold leading-[1.03] tracking-[-0.045em] text-neutral-100"
+              className="text-[clamp(2.5rem,5.2vw,4rem)] font-semibold leading-[1.02] tracking-[-0.045em] text-neutral-100"
             >
               Your browser.
               <br />
@@ -302,65 +456,72 @@ export function BwbHub() {
               Convert files, test hardware, prep ID photos, and protect sensitive documents. Zero uploads, zero signups.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a
-                href="#tool-directory"
-                className="inline-flex items-center gap-2 rounded-lg bg-brand-accent px-4 py-2.5 text-xs font-semibold text-brand-ink transition-[background-color,transform] duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
-              >
-                <span>Explore tools</span>
-                <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </a>
               <Link
                 to="/converter/"
+                className="inline-flex items-center gap-2 rounded-lg bg-brand-accent px-4 py-2.5 text-xs font-semibold text-brand-ink transition-[background-color,transform] duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+              >
+                <span>Open File Converter</span>
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </Link>
+              <a
+                href="#tool-directory"
                 className="inline-flex items-center gap-2 rounded-lg border border-neutral-800 bg-converter-surface px-4 py-2.5 text-xs font-medium text-neutral-200 transition-[border-color,background-color,transform] duration-150 ease-out hover:border-neutral-700 hover:bg-neutral-900 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
               >
-                Open File Converter
-              </Link>
+                Browse all tools
+              </a>
             </div>
           </div>
 
-          <nav className="lg:col-span-6" aria-label="Featured suites">
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {FEATURED_TOOLS.map(({ id, to, icon: Icon, featuredLabel, description }, idx) => (
-                <li key={id}>
-                  <Link
-                    to={to}
-                    className="bwb-card group flex h-full flex-col justify-between gap-5 rounded-xl border border-neutral-800/90 bg-converter-surface p-5 transition-[border-color,background-color] duration-150 ease-out hover:border-neutral-700 hover:bg-neutral-900/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="grid size-9 place-items-center rounded-lg border border-neutral-800 bg-neutral-900/80 text-neutral-200 transition-colors duration-150 group-hover:border-neutral-700 group-hover:text-neutral-100">
-                        <Icon className="size-4" strokeWidth={1.6} aria-hidden="true" />
-                      </span>
-                      <span className="font-mono text-[11px] text-neutral-500">0{idx + 1}</span>
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-semibold tracking-tight text-neutral-100">{featuredLabel}</span>
-                        <ArrowUpRight
-                          className="size-3.5 text-neutral-500 transition-[color,transform] duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-neutral-200"
-                          aria-hidden="true"
-                        />
-                      </div>
-                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-neutral-400">{description}</p>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <div className="lg:col-span-7">
+            <HubStage />
+          </div>
         </div>
+
+        <nav className="mx-auto max-w-6xl px-5 pb-12 sm:px-8" aria-label="Featured suites">
+          <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-neutral-800/80 bg-neutral-800/70 sm:grid-cols-2 lg:grid-cols-4">
+            {FEATURED_TOOLS.map(({ id, to, icon: Icon, featuredLabel, description }, idx) => (
+              <li key={id} className="bg-converter-ground">
+                <Link
+                  to={to}
+                  className="bwb-card group flex h-full flex-col justify-between gap-6 p-5 transition-colors duration-150 ease-out hover:bg-converter-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-signal"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] text-neutral-500">0{idx + 1}</span>
+                    <span className="rounded border border-neutral-800 bg-converter-surface px-2 py-0.5 font-mono text-[10px] text-neutral-400">
+                      {SUITE_COUNTS[idx]}
+                    </span>
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight text-neutral-100">
+                        <Icon className="size-4 text-neutral-400 transition-colors group-hover:text-neutral-100" strokeWidth={1.6} aria-hidden="true" />
+                        {featuredLabel}
+                      </span>
+                      <ArrowUpRight
+                        className="size-3.5 text-neutral-500 transition-[color,transform] duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-neutral-100"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <p className="mt-2 text-xs leading-relaxed text-neutral-400">{description}</p>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </section>
 
-      <section id="tool-directory" tabIndex={-1} className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16" aria-labelledby="tools-heading">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <section id="tool-directory" tabIndex={-1} className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-18" aria-labelledby="tools-heading">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 id="tools-heading" className="text-xl font-semibold tracking-tight text-neutral-100 sm:text-2xl">
-              All tools
-            </h2>
-            <p className="mt-1 text-xs text-neutral-400">
-              {visibleTools.length} {visibleTools.length === 1 ? 'tool' : 'tools'} available locally in your browser.
+            <p className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-neutral-500">
+              Directory
             </p>
+            <h2 id="tools-heading" className="text-2xl font-semibold tracking-tight text-neutral-100 sm:text-3xl">
+              Find a tool
+            </h2>
           </div>
-          <label className="flex w-full items-center gap-2.5 rounded-lg border border-neutral-800 bg-converter-surface px-3.5 py-2 text-neutral-400 transition-colors focus-within:border-neutral-600 sm:w-72">
+          <label className="flex w-full items-center gap-2.5 rounded-lg border border-neutral-800 bg-converter-surface px-3.5 py-2.5 text-neutral-400 transition-colors focus-within:border-neutral-600 sm:w-76">
             <Search className="size-4 shrink-0 text-neutral-500" aria-hidden="true" />
             <span className="sr-only">Search tools</span>
             <input
@@ -368,7 +529,7 @@ export function BwbHub() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Find a tool..."
+              placeholder="Search tools or formats..."
               aria-keyshortcuts="Meta+K Control+K"
               className="w-full min-w-0 bg-transparent text-xs text-neutral-100 placeholder:text-neutral-500 focus-visible:outline-none"
             />
@@ -378,7 +539,7 @@ export function BwbHub() {
           </label>
         </div>
 
-        <div className="mt-5 flex flex-wrap gap-1.5" role="group" aria-label="Filter tools by category">
+        <div className="mt-6 flex flex-wrap gap-1.5" role="group" aria-label="Filter tools by category">
           {FILTERS.map((item) => {
             const active = filter === item.id
             return (
@@ -400,21 +561,21 @@ export function BwbHub() {
         </div>
 
         {visibleTools.length > 0 ? (
-          <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-6 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-neutral-800/80 bg-neutral-800/70 sm:grid-cols-2 lg:grid-cols-3">
             {visibleTools.map(({ id, icon: Icon, to, title, description }) => (
-              <li key={id}>
+              <li key={id} className="bg-converter-ground">
                 <Link
                   to={to}
-                  className="bwb-card group flex h-full items-start gap-3.5 rounded-xl border border-neutral-800/80 bg-converter-surface p-4 transition-[border-color,background-color] duration-150 ease-out hover:border-neutral-700 hover:bg-neutral-900/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+                  className="bwb-card group flex h-full items-start gap-3.5 p-5 transition-colors duration-150 ease-out hover:bg-converter-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-signal"
                 >
-                  <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border border-neutral-800 bg-neutral-900/80 text-neutral-300 transition-colors duration-150 group-hover:border-neutral-700 group-hover:text-neutral-100">
+                  <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border border-neutral-800 bg-converter-surface text-neutral-400 transition-colors duration-150 group-hover:border-neutral-700 group-hover:text-neutral-100">
                     <Icon className="size-4" strokeWidth={1.6} aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="truncate text-sm font-semibold tracking-tight text-neutral-100">{title}</h3>
                       <ArrowUpRight
-                        className="size-3.5 shrink-0 text-neutral-500 transition-[color,transform] duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-neutral-200"
+                        className="size-3.5 shrink-0 text-neutral-500 transition-[color,transform] duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-neutral-100"
                         aria-hidden="true"
                       />
                     </div>
@@ -425,7 +586,7 @@ export function BwbHub() {
             ))}
           </ul>
         ) : (
-          <div className="mt-6 rounded-xl border border-neutral-800 bg-converter-surface p-8 text-center">
+          <div className="mt-6 rounded-2xl border border-neutral-800 bg-converter-surface p-10 text-center">
             <p role="status" className="text-sm text-neutral-400">No matching tools.</p>
             <button
               type="button"
@@ -440,6 +601,20 @@ export function BwbHub() {
             </button>
           </div>
         )}
+
+        <div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-neutral-800/70 bg-neutral-800/70 sm:grid-cols-3">
+          {[
+            { num: '01', title: 'Zero server roundtrips', body: 'Files, photos, and sensor streams stay inside browser memory.' },
+            { num: '02', title: 'Browser-native engines', body: 'Powered by ImageMagick WASM, PDF.js, WebCodecs, and Web Crypto.' },
+            { num: '03', title: 'No account, no bloat', body: 'Open any tool directly with zero paywalls or watermarks.' },
+          ].map((pillar) => (
+            <div key={pillar.num} className="bg-converter-ground p-5">
+              <div className="font-mono text-[11px] text-neutral-500">{pillar.num}</div>
+              <h3 className="mt-2 text-sm font-semibold text-neutral-100">{pillar.title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-neutral-400">{pillar.body}</p>
+            </div>
+          ))}
+        </div>
       </section>
     </>
   )
