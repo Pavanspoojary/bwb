@@ -17,7 +17,10 @@ export interface Head {
   jsonLd: Record<string, unknown>[]
 }
 
-const OG_IMAGE = '/og.svg'
+const OG_IMAGE = '/og.png'
+const OG_WIDTH = '1200'
+const OG_HEIGHT = '630'
+const OG_ALT = 'BuiltWhileBroke local-first browser tools: File Converter, Device Tests, ID & Exam Prep, and Privacy & Security'
 
 function breadcrumb(page: Page) {
   if (page.crumbs.length === 0) return null
@@ -65,21 +68,33 @@ function itemList(page: Page) {
   }
 }
 
+function appCategoryFor(page: Page): { category: string; subCategory: string } {
+  if (page.kind === 'devices') return { category: 'UtilitiesApplication', subCategory: 'Hardware diagnostics' }
+  if (page.kind === 'idTools') return { category: 'UtilitiesApplication', subCategory: 'Photo and document preparation' }
+  if (page.kind === 'privacyTools') return { category: 'SecurityApplication', subCategory: 'Privacy, redaction and encryption' }
+  return { category: 'UtilitiesApplication', subCategory: 'File converter' }
+}
+
 function appSchema(page: Page) {
-  return {
+  const { category, subCategory } = appCategoryFor(page)
+  const schema: Record<string, unknown> = {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
+    '@type': 'WebApplication',
     name: page.h1.replace(/^./, (c) => c.toUpperCase()),
     url: absoluteUrl(page.path),
-    applicationCategory: 'UtilitiesApplication',
-    applicationSubCategory: 'File converter',
+    applicationCategory: category,
+    applicationSubCategory: subCategory,
     operatingSystem: 'Any',
-    browserRequirements: 'Requires JavaScript. Runs in Chrome, Edge, Firefox and Safari.',
+    browserRequirements: 'Requires JavaScript, WebAssembly, and modern browser APIs.',
     description: page.description,
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
   }
+  if (page.benefits.length > 0) {
+    schema.featureList = page.benefits
+  }
+  return schema
 }
 
 export function headFor(page: Page): Head {
@@ -87,6 +102,18 @@ export function headFor(page: Page): Head {
   const jsonLd: Record<string, unknown>[] = []
 
   if (page.kind === 'home') {
+    const org = {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: {
+        '@type': 'ImageObject',
+        url: absoluteUrl('/og.png'),
+        width: 1200,
+        height: 630,
+      },
+      description: SITE_TAGLINE,
+    }
     jsonLd.push({
       '@context': 'https://schema.org',
       '@type': 'WebSite',
@@ -95,7 +122,47 @@ export function headFor(page: Page): Head {
       url: SITE_URL,
       description: SITE_TAGLINE,
       inLanguage: 'en',
-      publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL, logo: absoluteUrl('/bwb-mark.svg') },
+      publisher: org,
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${SITE_URL}/converter/?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    })
+    jsonLd.push({
+      '@context': 'https://schema.org',
+      ...org,
+    })
+    jsonLd.push({
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: SITE_NAME,
+      url: SITE_URL,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Any',
+      browserRequirements: 'Requires JavaScript and WebAssembly. Runs entirely in your browser.',
+      description: SITE_TAGLINE,
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      featureList: [
+        'All-Type File Converter (6,224+ format pairs)',
+        'Device Testing Suite (10 browser hardware diagnostics)',
+        'ID & Exam Prep Suite (8 photo, signature, and KB tools)',
+        'Privacy & Security Suite (10 metadata, redaction, blur, and AES-256 tools)',
+      ],
+      publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+    })
+    jsonLd.push({
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'BuiltWhileBroke Tool Suites',
+      numberOfItems: 4,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'File Converter', url: absoluteUrl('/converter/') },
+        { '@type': 'ListItem', position: 2, name: 'Device Testing Suite', url: absoluteUrl('/devices/') },
+        { '@type': 'ListItem', position: 3, name: 'ID & Exam Prep Suite', url: absoluteUrl('/id-tools/') },
+        { '@type': 'ListItem', position: 4, name: 'Privacy & Security Suite', url: absoluteUrl('/privacy-tools/') },
+      ],
     })
   }
 
@@ -114,7 +181,7 @@ export function headFor(page: Page): Head {
     description: page.description,
     canonical,
     robots: page.indexable ? 'index,follow,max-image-preview:large,max-snippet:-1' : 'noindex,follow',
-    type: page.kind === 'pair' ? 'article' : 'website',
+    type: 'website',
     jsonLd,
   }
 }
@@ -140,10 +207,15 @@ export function headHtml(head: Head, options: { preloadImage?: boolean; minimal?
       `<meta property="og:description" content="${escapeAttribute(head.description)}" />`,
       `<meta property="og:url" content="${escapeAttribute(head.canonical)}" />`,
       `<meta property="og:image" content="${escapeAttribute(absoluteUrl(OG_IMAGE))}" />`,
+      `<meta property="og:image:width" content="${OG_WIDTH}" />`,
+      `<meta property="og:image:height" content="${OG_HEIGHT}" />`,
+      `<meta property="og:image:type" content="image/png" />`,
+      `<meta property="og:image:alt" content="${escapeAttribute(OG_ALT)}" />`,
       `<meta name="twitter:card" content="summary_large_image" />`,
       `<meta name="twitter:title" content="${escapeAttribute(head.title)}" />`,
       `<meta name="twitter:description" content="${escapeAttribute(head.description)}" />`,
       `<meta name="twitter:image" content="${escapeAttribute(absoluteUrl(OG_IMAGE))}" />`,
+      `<meta name="twitter:image:alt" content="${escapeAttribute(OG_ALT)}" />`,
     )
     if (options.preloadImage) tags.push(`<link rel="preload" as="image" href="${OG_IMAGE}" />`)
     for (const schema of head.jsonLd) {
@@ -174,8 +246,6 @@ function setLink(rel: string, href: string) {
   element.href = href
 }
 
-let schemaScripts: HTMLScriptElement[] = []
-
 /** Update the document head after a client-side navigation. */
 export function applyHead(head: Head) {
   document.title = head.title
@@ -188,18 +258,24 @@ export function applyHead(head: Head) {
   setMeta('meta[property="og:description"]', { property: 'og:description', content: head.description })
   setMeta('meta[property="og:url"]', { property: 'og:url', content: head.canonical })
   setMeta('meta[property="og:image"]', { property: 'og:image', content: absoluteUrl(OG_IMAGE) })
+  setMeta('meta[property="og:image:width"]', { property: 'og:image:width', content: OG_WIDTH })
+  setMeta('meta[property="og:image:height"]', { property: 'og:image:height', content: OG_HEIGHT })
+  setMeta('meta[property="og:image:type"]', { property: 'og:image:type', content: 'image/png' })
+  setMeta('meta[property="og:image:alt"]', { property: 'og:image:alt', content: OG_ALT })
   setMeta('meta[name="twitter:card"]', { name: 'twitter:card', content: 'summary_large_image' })
   setMeta('meta[name="twitter:title"]', { name: 'twitter:title', content: head.title })
   setMeta('meta[name="twitter:description"]', { name: 'twitter:description', content: head.description })
   setMeta('meta[name="twitter:image"]', { name: 'twitter:image', content: absoluteUrl(OG_IMAGE) })
+  setMeta('meta[name="twitter:image:alt"]', { name: 'twitter:image:alt', content: OG_ALT })
   setLink('canonical', head.canonical)
 
-  for (const script of schemaScripts) script.remove()
-  schemaScripts = head.jsonLd.map((schema) => {
+  for (const existing of document.head.querySelectorAll('script[type="application/ld+json"]')) {
+    existing.remove()
+  }
+  for (const schema of head.jsonLd) {
     const script = document.createElement('script')
     script.type = 'application/ld+json'
     script.textContent = JSON.stringify(schema)
     document.head.appendChild(script)
-    return script
-  })
+  }
 }
