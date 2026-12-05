@@ -95,24 +95,24 @@ export function App() {
   return (
     <div className={`min-h-screen bg-converter-ground text-neutral-100 ${theme === 'dark' ? 'scheme-dark' : 'scheme-light'}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-brand-accent focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-ink">Skip to content</a>
-      <header className="sticky top-0 z-30 border-b border-neutral-800/70 bg-converter-ground/85 backdrop-blur-md">
-        <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link to="/" className="flex items-center gap-2 rounded text-sm font-semibold">
-            <span className="text-brand-signal"><BwbMark /></span>
-            <span className="sr-only min-[360px]:not-sr-only">BuiltWhileBroke</span>
+      <header className="sticky top-0 z-30 bg-converter-ground/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+          <Link to="/" className="flex items-center gap-2.5 rounded text-sm font-semibold tracking-tight text-neutral-100">
+            <BwbMark />
+            <span className="sr-only min-[360px]:not-sr-only">builtwhilebroke.</span>
           </Link>
-          <nav aria-label="Site" className="flex items-center gap-3 text-sm font-medium text-neutral-300 sm:gap-5">
+          <nav aria-label="Site" className="flex items-center gap-4 text-[13px] text-neutral-400 sm:gap-6">
             <div ref={menuRef} className="relative">
               <button
                 type="button"
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 onClick={() => setMenuOpen((open) => !open)}
-                className="inline-flex items-center gap-1.5 rounded-md border border-neutral-800 bg-converter-surface px-3 py-1.5 text-xs font-medium text-neutral-200 transition-[color,background-color,border-color,transform] duration-150 ease-out hover:border-neutral-700 hover:text-neutral-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+                className="inline-flex items-center gap-1 rounded py-1.5 text-neutral-400 transition-colors duration-150 hover:text-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
               >
                 <span>Products</span>
                 <ChevronDown
-                  className={`size-3.5 text-brand-signal transition-transform duration-150 ${menuOpen ? 'rotate-180' : ''}`}
+                  className={`size-3.5 transition-transform duration-150 ${menuOpen ? 'rotate-180' : ''}`}
                   aria-hidden="true"
                 />
               </button>
@@ -212,27 +212,44 @@ export function App() {
               )}
             </div>
 
+            <Link to="/converter/" className="hidden rounded py-1.5 transition-colors hover:text-neutral-100 md:inline">Converter</Link>
+            <Link to="/devices/" className="hidden rounded py-1.5 transition-colors hover:text-neutral-100 md:inline">Devices</Link>
+            <Link to="/id-tools/" className="hidden rounded py-1.5 transition-colors hover:text-neutral-100 lg:inline">ID Prep</Link>
+            <Link to="/privacy-tools/" className="hidden rounded py-1.5 transition-colors hover:text-neutral-100 lg:inline">Privacy</Link>
+            <Link to="/about/" className="hidden rounded py-1.5 transition-colors hover:text-neutral-100 sm:inline">About</Link>
+
             <button
               type="button"
               onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="inline-flex items-center gap-1.5 rounded-md border border-neutral-800 bg-converter-surface px-2.5 py-1.5 text-xs font-medium text-neutral-300 transition-[color,background-color,border-color,transform] duration-150 ease-out hover:border-neutral-700 hover:text-neutral-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+              className="grid size-8 place-items-center rounded-full text-neutral-400 transition-colors duration-150 hover:bg-neutral-900 hover:text-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
             >
               {theme === 'dark' ? (
-                <>
-                  <Sun className="size-3.5 text-brand-signal" aria-hidden="true" />
-                  <span className="hidden sm:inline">Light</span>
-                </>
+                <Sun className="size-3.5" aria-hidden="true" />
               ) : (
-                <>
-                  <Moon className="size-3.5 text-brand-signal" aria-hidden="true" />
-                  <span className="hidden sm:inline">Dark</span>
-                </>
+                <Moon className="size-3.5" aria-hidden="true" />
               )}
             </button>
-            <Link to="/converter/" className="hidden rounded py-2 hover:text-white md:inline">Converter</Link>
-            <Link to="/devices/" className="hidden rounded py-2 hover:text-white md:inline">Devices</Link>
-            <Link to="/about/" className="rounded py-2 hover:text-white">About</Link>
+
+            <div className="relative">
+              <Link
+                to="/converter/"
+                className="inline-flex items-center rounded-full bg-brand-accent px-4 py-1.5 text-xs font-medium text-brand-ink transition-[background-color,transform] duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+              >
+                Start converting
+              </Link>
+              {isHub && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-2 top-full mt-2 hidden items-center gap-1.5 text-neutral-400 lg:flex"
+                >
+                  <span className="font-hand text-base whitespace-nowrap -rotate-3">Just give it a try</span>
+                  <svg width="26" height="20" viewBox="0 0 26 20" fill="none" className="-mt-2 text-neutral-400">
+                    <path d="M2 16C10 15 18 11 22 3M22 3L17 4M22 3L23 8" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </div>
+              )}
+            </div>
           </nav>
         </div>
       </header>

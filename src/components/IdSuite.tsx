@@ -157,7 +157,7 @@ export function IdSuite({ page }: { page?: Page }) {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4" role="tablist" aria-label="ID and exam prep tools">
+      <div className="flex flex-wrap justify-center gap-1.5" role="tablist" aria-label="ID and exam prep tools">
         {TOOLS.map((tool) => {
           const Icon = tool.icon
           const selected = tool.id === activeTool
@@ -168,14 +168,14 @@ export function IdSuite({ page }: { page?: Page }) {
               role="tab"
               aria-selected={selected}
               onClick={() => selectTool(tool.id)}
-              className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-medium transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal ${
                 selected
-                  ? 'border-brand-accent/60 bg-brand-accent/15 text-brand-signal'
-                  : 'border-neutral-800 bg-converter-surface text-neutral-300 hover:border-neutral-700 hover:text-neutral-100'
+                  ? 'bg-brand-accent text-brand-ink'
+                  : 'border border-neutral-800/90 bg-neutral-900/40 text-neutral-400 hover:border-neutral-700 hover:text-neutral-100'
               }`}
             >
-              <Icon className={`size-3.5 shrink-0 ${selected ? 'text-brand-signal' : 'text-neutral-400'}`} aria-hidden="true" />
-              <span className="truncate">{tool.short}</span>
+              <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+              <span>{tool.short}</span>
             </button>
           )
         })}
