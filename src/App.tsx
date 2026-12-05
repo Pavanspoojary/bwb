@@ -99,7 +99,7 @@ export function App() {
   return (
     <div className={`relative z-10 min-h-screen text-neutral-100 ${theme === 'dark' ? 'scheme-dark' : 'scheme-light'}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-brand-accent focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-ink">Skip to content</a>
-      <header className="sticky top-0 z-30 bg-converter-ground/85 backdrop-blur-md">
+      <header className="sticky top-0 z-30">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link to="/" className="flex items-center gap-2.5 rounded text-[13.5px] font-medium tracking-[-0.02em] text-neutral-100">
             <BwbMark />

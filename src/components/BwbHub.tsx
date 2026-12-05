@@ -515,13 +515,22 @@ export function BwbHub() {
       className="mx-auto flex min-h-[calc(100dvh-4.5rem)] max-w-5xl flex-col items-center justify-center gap-6 px-4 py-4 sm:gap-8 sm:px-8 sm:py-6"
     >
       <div className="grid w-full items-center justify-items-center gap-6 sm:gap-10 lg:grid-cols-[auto_380px] lg:justify-center lg:gap-14">
-        <div
-          ref={dialRef}
-          onPointerDown={handleDialPointerDown}
-          onPointerMove={handleDialPointerMove}
-          onClick={handleDialClick}
-          className="relative z-10 aspect-square w-[min(276px,calc(100vw-2rem))] touch-none select-none rounded-full bg-converter-surface shadow-[0_24px_60px_rgba(0,0,0,0.72)] sm:w-[340px]"
-        >
+        <div className="relative flex items-center justify-center">
+          <div
+            aria-hidden="true"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.45) 42%, rgba(0,0,0,0.14) 64%, transparent 78%)',
+            }}
+            className="pointer-events-none absolute inset-0 translate-y-5 scale-[1.12] rounded-full blur-2xl"
+          />
+          <div
+            ref={dialRef}
+            onPointerDown={handleDialPointerDown}
+            onPointerMove={handleDialPointerMove}
+            onClick={handleDialClick}
+            className="relative z-10 aspect-square w-[min(276px,calc(100vw-2rem))] touch-none select-none rounded-full bg-converter-surface sm:w-[340px]"
+          >
           <svg
             viewBox={`0 0 ${DIAL_SIZE} ${DIAL_SIZE}`}
             className="pointer-events-none absolute inset-0 h-full w-full"
@@ -616,6 +625,7 @@ export function BwbHub() {
               </span>
             </div>
           </Link>
+          </div>
         </div>
 
         <div key={active.id} className="bwb-enter w-full max-w-md lg:max-w-none">
