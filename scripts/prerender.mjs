@@ -178,28 +178,11 @@ export function renderDocument(page, template, { compact = false } = {}) {
     <link rel="mask-icon" href="/bwb-mark.svg" color="#1c1c1b" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#1c1c1b" />
-    <!-- Google Tag Manager -->
-    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-    })(window,document,'script','dataLayer','GTM-PSPWNN53');</script>
-    <!-- End Google Tag Manager -->
-    <script type="text/javascript">
-      (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-      })(window, document, "clarity", "script", "zn75adf990");
-    </script>
     ${headHtml(head, { minimal: compact })}
     <style>${CRITICAL_CSS}</style>
     ${assetTags(template)}
   </head>
   <body>
-    <!-- Google Tag Manager (noscript) -->
-    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PSPWNN53" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-    <!-- End Google Tag Manager (noscript) -->
     <div id="root">${renderBody(page, { compact })}</div>
   </body>
 </html>
