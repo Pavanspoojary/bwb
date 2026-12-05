@@ -61,6 +61,7 @@ interface MarkingMenuProps {
 
 export function MarkingMenu({ open, currentPath, onClose, onNavigate }: MarkingMenuProps) {
   const dialRef = useRef<HTMLDivElement>(null)
+  const wasActiveOnDownRef = useRef(true)
   const initialIndex = Math.max(
     0,
     ITEMS.findIndex((item) => (item.to === '/' ? currentPath === '/' : currentPath.startsWith(item.to.replace(/#.*/, '')))),
@@ -99,18 +100,36 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate }: MarkingM
 
   if (!open) return null
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'touch') return
+  const sectorFromPoint = (clientX: number, clientY: number): number | null => {
     const rect = dialRef.current?.getBoundingClientRect()
-    if (!rect) return
-    const dx = e.clientX - (rect.left + rect.width / 2)
-    const dy = e.clientY - (rect.top + rect.height / 2)
+    if (!rect) return null
+    const dx = clientX - (rect.left + rect.width / 2)
+    const dy = clientY - (rect.top + rect.height / 2)
     const dist = Math.hypot(dx, dy)
-    if (dist < (rect.width * (INNER_R / SIZE)) * 0.55) return
+    if (dist < (rect.width * (INNER_R / SIZE)) * 0.85) return null
     let angle = (Math.atan2(dy, dx) * 180) / Math.PI + 90
     if (angle < 0) angle += 360
-    const idx = Math.round(angle / STEP) % ITEMS.length
-    setActiveIndex(idx)
+    return Math.round(angle / STEP) % ITEMS.length
+  }
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const idx = sectorFromPoint(e.clientX, e.clientY)
+    if (idx === null) {
+      wasActiveOnDownRef.current = true
+      return
+    }
+    wasActiveOnDownRef.current = idx === activeIndex
+    if (idx !== activeIndex) {
+      setActiveIndex(idx)
+    }
+  }
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch' && e.buttons === 0) return
+    const idx = sectorFromPoint(e.clientX, e.clientY)
+    if (idx !== null && idx !== activeIndex) {
+      setActiveIndex(idx)
+    }
   }
 
   const activeItem = ITEMS[activeIndex]
@@ -128,8 +147,9 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate }: MarkingM
       <div
         ref={dialRef}
         onClick={(e) => e.stopPropagation()}
+        onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
-        className="bwb-enter relative aspect-square w-[min(268px,calc(100vw-2.5rem))] select-none rounded-full border border-neutral-800/90 bg-converter-surface/95 shadow-[0_24px_64px_-12px_rgba(0,0,0,0.65)]"
+        className="bwb-enter relative aspect-square w-[min(268px,calc(100vw-2.5rem))] touch-none select-none rounded-full border border-neutral-800/90 bg-converter-surface/95 shadow-[0_24px_64px_-12px_rgba(0,0,0,0.65)]"
       >
         <svg
           viewBox={`0 0 ${SIZE} ${SIZE}`}
@@ -163,7 +183,7 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate }: MarkingM
               aria-label={item.label}
               onMouseEnter={() => setActiveIndex(idx)}
               onClick={(e) => {
-                if (!isActive) {
+                if (!wasActiveOnDownRef.current || !isActive) {
                   e.preventDefault()
                   setActiveIndex(idx)
                   return

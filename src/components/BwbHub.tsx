@@ -422,6 +422,7 @@ export function BwbHub() {
   const [query, setQuery] = useState('')
   const dialRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
+  const wasActiveOnDownRef = useRef(true)
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -461,32 +462,42 @@ export function BwbHub() {
     ).slice(0, 6)
   }, [query])
 
-  const handleDialPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'touch') return
+  const sectorFromPoint = (clientX: number, clientY: number): number | null => {
     const rect = dialRef.current?.getBoundingClientRect()
-    if (!rect) return
-    const dx = e.clientX - (rect.left + rect.width / 2)
-    const dy = e.clientY - (rect.top + rect.height / 2)
+    if (!rect) return null
+    const dx = clientX - (rect.left + rect.width / 2)
+    const dy = clientY - (rect.top + rect.height / 2)
     const dist = Math.hypot(dx, dy)
-    if (dist < (rect.width * (DIAL_INNER_R / DIAL_SIZE)) * 0.55) return
+    if (dist < (rect.width * (DIAL_INNER_R / DIAL_SIZE)) * 0.85) return null
     let angle = (Math.atan2(dy, dx) * 180) / Math.PI + 90
     if (angle < 0) angle += 360
-    const idx = Math.round(angle / DIAL_STEP) % DIAL_SECTORS.length
-    setActiveIndex(idx)
+    return Math.round(angle / DIAL_STEP) % DIAL_SECTORS.length
+  }
+
+  const handleDialPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const idx = sectorFromPoint(e.clientX, e.clientY)
+    if (idx === null) {
+      wasActiveOnDownRef.current = true
+      return
+    }
+    wasActiveOnDownRef.current = idx === activeIndex
+    if (idx !== activeIndex) {
+      setActiveIndex(idx)
+    }
+  }
+
+  const handleDialPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch' && e.buttons === 0) return
+    const idx = sectorFromPoint(e.clientX, e.clientY)
+    if (idx !== null && idx !== activeIndex) {
+      setActiveIndex(idx)
+    }
   }
 
   const handleDialClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = dialRef.current?.getBoundingClientRect()
-    if (!rect) return
-    const dx = e.clientX - (rect.left + rect.width / 2)
-    const dy = e.clientY - (rect.top + rect.height / 2)
-    const dist = Math.hypot(dx, dy)
-    const innerPx = rect.width * (DIAL_INNER_R / DIAL_SIZE)
-    if (dist < innerPx) return
-    let angle = (Math.atan2(dy, dx) * 180) / Math.PI + 90
-    if (angle < 0) angle += 360
-    const idx = Math.round(angle / DIAL_STEP) % DIAL_SECTORS.length
-    if (idx !== activeIndex) {
+    const idx = sectorFromPoint(e.clientX, e.clientY)
+    if (idx === null) return
+    if (!wasActiveOnDownRef.current || idx !== activeIndex) {
       e.preventDefault()
       setActiveIndex(idx)
     }
@@ -506,9 +517,10 @@ export function BwbHub() {
       <div className="grid w-full items-center justify-items-center gap-6 sm:gap-10 lg:grid-cols-[auto_380px] lg:justify-center lg:gap-14">
         <div
           ref={dialRef}
+          onPointerDown={handleDialPointerDown}
           onPointerMove={handleDialPointerMove}
           onClick={handleDialClick}
-          className="relative aspect-square w-[min(276px,calc(100vw-2rem))] select-none rounded-full border border-neutral-800/90 bg-converter-surface/75 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.55)] sm:w-[340px]"
+          className="relative aspect-square w-[min(276px,calc(100vw-2rem))] touch-none select-none rounded-full border border-neutral-800/90 bg-converter-surface/75 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.55)] sm:w-[340px]"
         >
           <svg
             viewBox={`0 0 ${DIAL_SIZE} ${DIAL_SIZE}`}
@@ -562,7 +574,7 @@ export function BwbHub() {
                 onMouseEnter={() => setActiveIndex(idx)}
                 onFocus={() => setActiveIndex(idx)}
                 onClick={(e) => {
-                  if (!isActive) {
+                  if (!wasActiveOnDownRef.current || !isActive) {
                     e.preventDefault()
                     setActiveIndex(idx)
                   }
