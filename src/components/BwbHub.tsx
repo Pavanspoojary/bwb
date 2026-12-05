@@ -417,6 +417,19 @@ function dialWedge(index: number): string {
   ].join(' ')
 }
 
+const prefetched = new Set<string>()
+function prefetchSuite(to: string) {
+  if (prefetched.has(to)) return
+  prefetched.add(to)
+  if (to.startsWith('/devices')) void import('./DeviceSuite')
+  else if (to.startsWith('/id-tools')) void import('./IdSuite')
+  else if (to.startsWith('/privacy-tools')) void import('./PrivacySuite')
+  else if (to.startsWith('/converter') || to.startsWith('/convert') || to.startsWith('/format')) {
+    void import('./FileConverter')
+    void import('./SeoPageView')
+  }
+}
+
 export function BwbHub() {
   const [activeIndex, setActiveIndex] = useState(0)
   const [query, setQuery] = useState('')
@@ -506,6 +519,10 @@ export function BwbHub() {
   const active = DIAL_SECTORS[activeIndex]
   const dotAngle = activeIndex * DIAL_STEP
   const hubPct = `${((DIAL_INNER_R * 2) / DIAL_SIZE) * 100}%`
+
+  useEffect(() => {
+    prefetchSuite(active.to)
+  }, [active.to])
 
   return (
     <section

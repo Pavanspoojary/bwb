@@ -4,7 +4,6 @@ import { BwbHub } from './components/BwbHub'
 import { applyHead, headFor } from './lib/seo/meta'
 import { usePathname, Link, navigate } from './lib/seo/router'
 import { pageFor } from './lib/seo/pages'
-import { registerWebMcpTools } from './lib/webmcp'
 import { CONVERSION_COUNT } from './lib/converters/file-formats'
 import imageMagickNotice from '../node_modules/@imagemagick/magick-wasm/NOTICE?url'
 import imageMagickLicense from '../node_modules/@imagemagick/magick-wasm/LICENSE?url'
@@ -76,7 +75,21 @@ export function App() {
     setMenuOpen(false)
   }, [path])
 
-  useEffect(() => registerWebMcpTools({ onNavigate: navigate }), [])
+  useEffect(() => {
+    const hasModelContext =
+      (typeof navigator !== 'undefined' && 'modelContext' in navigator) ||
+      (typeof document !== 'undefined' && 'modelContext' in document)
+    if (!hasModelContext) return
+    let cancelled = false
+    let cleanup: (() => void) | undefined
+    void import('./lib/webmcp').then(({ registerWebMcpTools }) => {
+      if (!cancelled) cleanup = registerWebMcpTools({ onNavigate: navigate })
+    })
+    return () => {
+      cancelled = true
+      cleanup?.()
+    }
+  }, [])
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
