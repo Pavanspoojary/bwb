@@ -12,6 +12,7 @@ import { SeoPageView } from './components/SeoPageView'
 import { applyHead, headFor } from './lib/seo/meta'
 import { usePathname, Link, navigate } from './lib/seo/router'
 import { pageFor } from './lib/seo/pages'
+import { registerWebMcpTools } from './lib/webmcp'
 import { CONVERSION_COUNT } from './lib/converters/file-formats'
 import imageMagickNotice from '../node_modules/@imagemagick/magick-wasm/NOTICE?url'
 import imageMagickLicense from '../node_modules/@imagemagick/magick-wasm/LICENSE?url'
@@ -66,6 +67,8 @@ export function App() {
   useEffect(() => {
     setMenuOpen(false)
   }, [path])
+
+  useEffect(() => registerWebMcpTools({ onNavigate: navigate }), [])
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
