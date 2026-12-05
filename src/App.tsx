@@ -18,12 +18,10 @@ import imageMagickLicense from '../node_modules/@imagemagick/magick-wasm/LICENSE
 
 function BwbMark() {
   return (
-    <svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <circle cx="16" cy="16" r="14.5" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1.5" />
-      <path
-        fill="currentColor"
-        d="M10.5 10.5a1.5 1.5 0 0 1 1.5-1.5h5a3.5 3.5 0 0 1 2.4 6.05A3.75 3.75 0 0 1 17.25 23H12a1.5 1.5 0 0 1-1.5-1.5v-11Zm2.8 1.3v2.9h3.4a1.45 1.45 0 1 0 0-2.9h-3.4Zm0 5.4v3.2h3.75a1.6 1.6 0 1 0 0-3.2H13.3Z"
-      />
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3" y="3" width="4.2" height="18" rx="2.1" fill="currentColor" />
+      <rect x="9" y="3" width="10.2" height="8" rx="4" fill="currentColor" />
+      <rect x="9" y="13" width="12" height="8" rx="4" fill="currentColor" />
     </svg>
   )
 }
