@@ -206,8 +206,43 @@ export function renderDocument(page, template, { compact = false } = {}) {
 `
 }
 
+export function renderMarkdown(page) {
+  const lines = [
+    `# ${page.h1}`,
+    '',
+    `> ${page.description}`,
+    '',
+    `- Canonical: ${SITE_URL}${page.path}`,
+    `- Indexable: ${page.indexable ? 'yes' : 'no'}`,
+    '',
+  ]
+  if (page.intro.length > 0) {
+    lines.push(...page.intro, '')
+  }
+  if (page.steps.length > 0) {
+    lines.push('## Steps', ...page.steps.map((s, i) => `${i + 1}. ${s}`), '')
+  }
+  if (page.benefits.length > 0) {
+    lines.push('## Key Features', ...page.benefits.map((b) => `- ${b}`), '')
+  }
+  if (page.facts.length > 0) {
+    lines.push('## Details', ...page.facts.map((f) => `- **${f.label}**: ${f.value}`), '')
+  }
+  if (page.faqs.length > 0) {
+    lines.push('## FAQ', ...page.faqs.flatMap((f) => [`### ${f.q}`, f.a, '']))
+  }
+  if (page.links.length > 0) {
+    lines.push('## Related Links', ...page.links.slice(0, 40).map((l) => `- [${l.label}](${SITE_URL}${l.href})`), '')
+  }
+  return lines.join('\n')
+}
+
 export function outputPathFor(path) {
   return path === '/' ? join(DIST, 'index.html') : join(DIST, path, 'index.html')
+}
+
+export function outputMarkdownPathFor(path) {
+  return path === '/' ? join(DIST, 'index.md') : join(DIST, path, 'index.md')
 }
 
 export function sitemapXml(pages = allPages()) {
@@ -350,8 +385,10 @@ export async function prerender() {
 
   for (const page of pages) {
     const target = outputPathFor(page.path)
+    const mdTarget = outputMarkdownPathFor(page.path)
     await mkdir(dirname(target), { recursive: true })
     await writeFile(target, renderDocument(page, template, { compact: page.kind === 'pair' && !page.indexable }), 'utf8')
+    await writeFile(mdTarget, renderMarkdown(page), 'utf8')
     written++
   }
 

@@ -25,7 +25,7 @@ import {
   pairPath,
 } from '../src/lib/seo/pages.ts'
 import { headFor, headHtml } from '../src/lib/seo/meta.ts'
-import { llmsFullTxt, llmsTxt, outputPathFor, robotsTxt, sitemapXml } from '../scripts/prerender.mjs'
+import { llmsFullTxt, llmsTxt, outputMarkdownPathFor, outputPathFor, renderMarkdown, robotsTxt, sitemapXml } from '../scripts/prerender.mjs'
 import { FILE_CATEGORIES, formatLabel } from '../src/lib/converters/file-formats.ts'
 
 const PAGES = allPages()
@@ -162,6 +162,11 @@ test('llms.txt and llms-full.txt summarise all four suites for AI crawlers', () 
   assert.match(full, /\/devices\//)
   assert.match(full, /\/id-tools\//)
   assert.match(full, /\/privacy-tools\//)
+
+  const homeMd = renderMarkdown(BY_PATH.get('/'))
+  assert.match(homeMd, /^# /)
+  assert.match(homeMd, /Canonical: https?:\/\//)
+  assert.ok(outputMarkdownPathFor('/').endsWith('index.md'))
 })
 
 test('head tags carry the right structured data per page kind', () => {
