@@ -24,8 +24,8 @@ import {
   pageFor,
   pairPath,
 } from '../src/lib/seo/pages.ts'
-import { headFor } from '../src/lib/seo/meta.ts'
-import { llmsTxt, outputPathFor, robotsTxt, sitemapXml } from '../scripts/prerender.mjs'
+import { headFor, headHtml } from '../src/lib/seo/meta.ts'
+import { llmsFullTxt, llmsTxt, outputPathFor, robotsTxt, sitemapXml } from '../scripts/prerender.mjs'
 import { FILE_CATEGORIES, formatLabel } from '../src/lib/converters/file-formats.ts'
 
 const PAGES = allPages()
@@ -137,29 +137,59 @@ test('the sitemap contains exactly the indexable pages', () => {
   const robots = robotsTxt()
   assert.match(robots, /Sitemap: https?:\/\/[^\s]+\/sitemap\.xml/)
   assert.match(robots, /User-agent: \*/)
+  assert.match(robots, /User-agent: OAI-SearchBot/)
+  assert.match(robots, /User-agent: PerplexityBot/)
+  assert.match(robots, /User-agent: Claude-SearchBot/)
+  assert.match(robots, /llms\.txt/)
 })
 
-test('llms.txt summarises the site for AI crawlers', () => {
+test('llms.txt and llms-full.txt summarise all four suites for AI crawlers', () => {
   const text = llmsTxt(PAGES)
   assert.match(text, /^# BuiltWhileBroke/)
-  assert.match(text, /## Converters/)
-  assert.match(text, /## Popular conversions/)
+  assert.match(text, /## Core Suites/)
+  assert.match(text, /## Device Testing Suite/)
+  assert.match(text, /## ID & Exam Prep Suite/)
+  assert.match(text, /## Privacy & Security Suite/)
+  assert.match(text, /## Popular File Conversions/)
   assert.match(text, /zero uploads/i)
-  assert.match(text, /100% private/i)
+  assert.match(text, /llms-full\.txt/)
   assert.ok(text.split('\n').length > 40)
+
+  const full = llmsFullTxt(PAGES)
+  assert.match(full, /^# BuiltWhileBroke — Complete Reference/)
+  assert.match(full, /AES-256-GCM/)
+  assert.match(full, /\/devices\//)
+  assert.match(full, /\/id-tools\//)
+  assert.match(full, /\/privacy-tools\//)
 })
 
 test('head tags carry the right structured data per page kind', () => {
   const home = headFor(BY_PATH.get('/'))
-  assert.ok(home.jsonLd.some((schema) => schema['@type'] === 'WebSite'))
+  const webSite = home.jsonLd.find((schema) => schema['@type'] === 'WebSite')
+  assert.ok(webSite)
+  assert.equal(webSite.potentialAction['@type'], 'SearchAction')
+  assert.ok(home.jsonLd.some((schema) => schema['@type'] === 'Organization'))
+  assert.ok(home.jsonLd.some((schema) => schema['@type'] === 'WebApplication'))
+  assert.ok(home.jsonLd.some((schema) => schema['@type'] === 'ItemList'))
   assert.ok(home.jsonLd.some((schema) => schema['@type'] === 'FAQPage'))
 
+  const homeHtml = headHtml(home)
+  assert.match(homeHtml, /og\.png/)
+  assert.match(homeHtml, /og:image:width" content="1200"/)
+  assert.match(homeHtml, /og:image:height" content="630"/)
+
   const pair = headFor(pageFor('/convert/png-to-jpg/'))
-  assert.ok(pair.jsonLd.some((schema) => schema['@type'] === 'SoftwareApplication'))
+  assert.equal(pair.type, 'website')
+  assert.ok(pair.jsonLd.some((schema) => schema['@type'] === 'WebApplication'))
   assert.ok(pair.jsonLd.some((schema) => schema['@type'] === 'BreadcrumbList'))
   assert.ok(pair.jsonLd.some((schema) => schema['@type'] === 'FAQPage'))
   const faq = pair.jsonLd.find((schema) => schema['@type'] === 'FAQPage')
   assert.ok(faq.mainEntity.length >= 4)
+
+  const devices = headFor(pageFor('/devices/'))
+  assert.equal(devices.jsonLd.find((s) => s['@type'] === 'WebApplication')?.applicationSubCategory, 'Hardware diagnostics')
+  const privacy = headFor(pageFor('/privacy-tools/'))
+  assert.equal(privacy.jsonLd.find((s) => s['@type'] === 'WebApplication')?.applicationCategory, 'SecurityApplication')
 
   const category = headFor(pageFor('/converter/images/'))
   assert.ok(category.jsonLd.some((schema) => schema['@type'] === 'ItemList'))
