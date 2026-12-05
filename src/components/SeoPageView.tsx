@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown } from 'lucide-react'
+import { ArrowRight, ChevronDown, Info } from 'lucide-react'
 import { FileConverter, type PreferredFormat } from './FileConverter'
 import { Link } from '../lib/seo/router.tsx'
 import { formatLabel } from '../lib/converters/file-formats.ts'
@@ -85,12 +85,9 @@ export function SeoPageView({ page }: { page: Page }) {
       <Breadcrumbs page={page} />
       <header>
         <h1 className="text-[clamp(2rem,5vw,3.15rem)] font-medium leading-[1.05] tracking-[-0.035em]">{page.h1}</h1>
-        {page.intro.map((paragraph) => (
-          <p key={paragraph} className="mt-3 max-w-prose text-base leading-relaxed text-neutral-400">{paragraph}</p>
-        ))}
       </header>
 
-      <div className="mt-7">
+      <div className="mt-6">
         <h2 className="sr-only">{convertHeading}</h2>
         <FileConverter preferred={preferred} />
         <p className="mt-3 text-center text-xs text-neutral-500">
@@ -98,57 +95,73 @@ export function SeoPageView({ page }: { page: Page }) {
         </p>
       </div>
 
-      {page.steps.length > 0 && (
-        <section aria-labelledby="how-heading" className="mt-10 border-t border-neutral-800 pt-7">
-          <h2 id="how-heading" className="text-xl font-semibold tracking-tight">
-            How to {page.pair ? `convert ${formatLabel(page.pair.source)} to ${formatLabel(page.pair.target)}` : page.kind === 'format' && page.format ? `convert ${formatLabel(page.format)}` : 'convert a file'}
-          </h2>
-          <ol className="mt-4 space-y-2.5">
-            {page.steps.map((step, index) => (
-              <li key={step} className="flex gap-3 text-sm leading-relaxed text-neutral-300">
-                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border border-neutral-700 text-[11px] font-semibold text-brand-signal">{index + 1}</span>
-                <span>{step}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
+      <details className="group mt-8 border-t border-neutral-800/70 pt-4">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-1 text-xs font-medium uppercase tracking-[0.14em] text-neutral-400 transition-colors hover:text-neutral-100">
+          <span className="inline-flex items-center gap-2">
+            <Info className="size-3.5" aria-hidden="true" />
+            <span>Info</span>
+          </span>
+          <ChevronDown className="size-4 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
+        </summary>
 
-      {page.benefits.length > 0 && (
-        <section aria-labelledby="why-heading" className="mt-9 border-t border-neutral-800 pt-7">
-          <h2 id="why-heading" className="text-xl font-semibold tracking-tight">Why use this converter</h2>
-          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-            {page.benefits.map((benefit) => (
-              <li key={benefit} className="flex gap-2.5 text-sm leading-relaxed text-neutral-300">
-                <ArrowRight className="mt-0.5 size-4 shrink-0 text-brand-signal" aria-hidden="true" />
-                <span>{benefit}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+        <div className="pt-4">
+          {page.intro.map((paragraph) => (
+            <p key={paragraph} className="mt-3 max-w-prose text-sm leading-relaxed text-neutral-400 first:mt-0">{paragraph}</p>
+          ))}
 
-      {page.facts.length > 0 && (
-        <section aria-labelledby="facts-heading" className="mt-9 border-t border-neutral-800 pt-7">
-          <h2 id="facts-heading" className="text-xl font-semibold tracking-tight">At a glance</h2>
-          <dl className="mt-4 max-w-prose divide-y divide-neutral-800/70 text-sm">
-            {page.facts.map((fact) => (
-              <div key={fact.label} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-4 py-2">
-                <dt className="text-neutral-400">{fact.label}</dt>
-                <dd className="text-right font-medium text-neutral-200">{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
+          {page.steps.length > 0 && (
+            <section aria-labelledby="how-heading" className="mt-8 border-t border-neutral-800 pt-6">
+              <h2 id="how-heading" className="text-base font-medium tracking-tight">
+                How to {page.pair ? `convert ${formatLabel(page.pair.source)} to ${formatLabel(page.pair.target)}` : page.kind === 'format' && page.format ? `convert ${formatLabel(page.format)}` : 'convert a file'}
+              </h2>
+              <ol className="mt-3 space-y-2">
+                {page.steps.map((step, index) => (
+                  <li key={step} className="flex gap-3 text-sm leading-relaxed text-neutral-300">
+                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border border-neutral-700 text-[11px] font-medium text-brand-signal">{index + 1}</span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
 
-      <FaqList page={page} />
-      <LinkGrid page={page} limit={page.kind === 'index' ? 120 : 60} />
+          {page.benefits.length > 0 && (
+            <section aria-labelledby="why-heading" className="mt-8 border-t border-neutral-800 pt-6">
+              <h2 id="why-heading" className="text-base font-medium tracking-tight">Why use this converter</h2>
+              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                {page.benefits.map((benefit) => (
+                  <li key={benefit} className="flex gap-2.5 text-sm leading-relaxed text-neutral-300">
+                    <ArrowRight className="mt-0.5 size-4 shrink-0 text-brand-signal" aria-hidden="true" />
+                    <span>{benefit}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-      <p className="mt-10 max-w-prose text-xs leading-relaxed text-neutral-500">
-        {SITE_NAME} converts on your device. Read the <Link to="/privacy/" className="underline hover:text-neutral-300">privacy policy</Link> or
-        browse <Link to="/converter/" className="underline hover:text-neutral-300">all converters</Link>.
-      </p>
+          {page.facts.length > 0 && (
+            <section aria-labelledby="facts-heading" className="mt-8 border-t border-neutral-800 pt-6">
+              <h2 id="facts-heading" className="text-base font-medium tracking-tight">At a glance</h2>
+              <dl className="mt-3 max-w-prose divide-y divide-neutral-800/70 text-sm">
+                {page.facts.map((fact) => (
+                  <div key={fact.label} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-4 py-2">
+                    <dt className="text-neutral-400">{fact.label}</dt>
+                    <dd className="text-right font-medium text-neutral-200">{fact.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+
+          <FaqList page={page} />
+          <LinkGrid page={page} limit={page.kind === 'index' ? 120 : 60} />
+
+          <p className="mt-8 max-w-prose text-xs leading-relaxed text-neutral-500">
+            {SITE_NAME} converts on your device. Read the <Link to="/privacy/" className="underline hover:text-neutral-300">privacy policy</Link> or
+            browse <Link to="/converter/" className="underline hover:text-neutral-300">all converters</Link>.
+          </p>
+        </div>
+      </details>
     </article>
   )
 }

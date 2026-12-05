@@ -162,19 +162,13 @@ export function PrivacySuite({ page }: { page?: Page }) {
         </nav>
       )}
 
-      <div className="mb-8 text-center">
-        <p className="mb-2 font-mono text-xs uppercase tracking-[0.14em] text-brand-signal">
-          Product 04 · Privacy & Security
-        </p>
+      <div className="mb-6 text-center">
         <h1
           id="privacy-tools-heading"
-          className="text-[clamp(2.25rem,5.5vw,3.5rem)] font-medium leading-[1.04] tracking-[-0.035em]"
+          className="text-[clamp(2rem,5vw,3.15rem)] font-medium leading-[1.05] tracking-[-0.035em]"
         >
           {page?.h1 ?? 'Privacy & security suite'}
         </h1>
-        <p className="mt-3 text-sm sm:text-base text-neutral-400">
-          {page?.intro[0] ?? '10 local-first tools for metadata removal, redaction, face blurring, watermarking, encryption, and checksums.'}
-        </p>
       </div>
 
       <div className="flex flex-wrap justify-center gap-1.5" role="tablist" aria-label="Privacy and security tools">
@@ -224,21 +218,34 @@ export function PrivacySuite({ page }: { page?: Page }) {
         <span>All encryption, redaction, and metadata scrubbing run 100% locally in your browser.</span>
       </p>
 
-      {page && page.faqs.length > 0 && (
-        <section aria-labelledby="privacy-faq-heading" className="mt-10 border-t border-neutral-800 pt-7">
-          <h2 id="privacy-faq-heading" className="text-lg font-semibold tracking-tight">Frequently asked questions</h2>
-          <div className="mt-4 divide-y divide-neutral-800 border-y border-neutral-800">
-            {page.faqs.map((faq) => (
-              <details key={faq.q} className="group py-3">
-                <summary className="flex cursor-pointer items-center justify-between gap-4 text-sm font-medium text-neutral-200">
-                  {faq.q}
-                  <ChevronDown className="size-4 shrink-0 text-neutral-500 transition-transform group-open:rotate-180" aria-hidden="true" />
-                </summary>
-                <p className="mt-2 max-w-prose text-sm leading-relaxed text-neutral-400">{faq.a}</p>
-              </details>
+      {page && (page.faqs.length > 0 || page.intro.length > 0) && (
+        <details className="group mt-8 border-t border-neutral-800/70 pt-4">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-1 text-xs font-medium uppercase tracking-[0.14em] text-neutral-400 transition-colors hover:text-neutral-100">
+            <span>Info</span>
+            <ChevronDown className="size-4 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="pt-4">
+            {page.intro.map((p) => (
+              <p key={p} className="mb-4 max-w-prose text-sm leading-relaxed text-neutral-400">{p}</p>
             ))}
+            {page.faqs.length > 0 && (
+              <section aria-labelledby="privacy-faq-heading" className="border-t border-neutral-800 pt-5">
+                <h2 id="privacy-faq-heading" className="text-base font-medium tracking-tight">Frequently asked questions</h2>
+                <div className="mt-3 divide-y divide-neutral-800 border-y border-neutral-800">
+                  {page.faqs.map((faq) => (
+                    <details key={faq.q} className="group/faq py-3">
+                      <summary className="flex cursor-pointer items-center justify-between gap-4 text-sm font-medium text-neutral-200">
+                        {faq.q}
+                        <ChevronDown className="size-4 shrink-0 text-neutral-500 transition-transform group-open/faq:rotate-180" aria-hidden="true" />
+                      </summary>
+                      <p className="mt-2 max-w-prose text-sm leading-relaxed text-neutral-400">{faq.a}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
-        </section>
+        </details>
       )}
     </section>
   )
