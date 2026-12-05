@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  ArrowLeftRight,
   ArrowUpRight,
+  Camera,
   Gamepad2,
   Keyboard,
   LockKeyhole,
@@ -15,6 +17,7 @@ import {
   Palette,
   ScanFace,
   Search,
+  Shield,
   ShieldCheck,
 } from 'lucide-react'
 import { Link } from '../lib/seo/router'
@@ -239,28 +242,185 @@ const HUB_TOOLS: HubTool[] = [
   },
 ]
 
-const FILTERS: { id: ToolFilter; label: string }[] = [
-  { id: 'all', label: 'All tools' },
-  { id: 'pdf', label: 'PDF' },
-  { id: 'image', label: 'Image' },
-  { id: 'video', label: 'Video' },
-  { id: 'audio', label: 'Audio' },
-  { id: 'data', label: 'Data' },
-  { id: 'hardware', label: 'Hardware' },
-  { id: 'id', label: 'ID & Exam' },
-  { id: 'privacy', label: 'Privacy' },
+interface DialSector {
+  id: string
+  index: string
+  label: string
+  suite: string
+  description: string
+  to: string
+  ctaLabel: string
+  icon: typeof ArrowLeftRight
+  tools: { label: string; hint: string; to: string }[]
+}
+
+const DIAL_SECTORS: DialSector[] = [
+  {
+    id: 'converter',
+    index: '01',
+    label: 'Converter',
+    suite: 'All-type engine',
+    description: `${CONVERSION_COUNT.toLocaleString('en-US')}+ local conversions across images, docs, media, and data.`,
+    to: '/converter/',
+    ctaLabel: 'Open Converter',
+    icon: ArrowLeftRight,
+    tools: [
+      { label: 'PNG to JPG', hint: 'Image', to: '/convert/png-to-jpg/' },
+      { label: 'WebP to PNG', hint: 'Image', to: '/convert/webp-to-png/' },
+      { label: 'CSV to JSON', hint: 'Data', to: '/convert/csv-to-json/' },
+      { label: 'Browse all formats', hint: 'Index', to: '/converter/' },
+    ],
+  },
+  {
+    id: 'pdf',
+    index: '02',
+    label: 'PDF',
+    suite: 'Documents',
+    description: 'Convert PDFs to images, Markdown, or text, and transform DOCX/HTML.',
+    to: '/format/pdf/',
+    ctaLabel: 'Open PDF Tools',
+    icon: FileText,
+    tools: [
+      { label: 'PDF to PNG', hint: 'Extract', to: '/convert/pdf-to-png/' },
+      { label: 'PDF to Text', hint: 'Parse', to: '/convert/pdf-to-txt/' },
+      { label: 'Document Converter', hint: 'DOCX / MD', to: '/converter/documents/' },
+      { label: 'PDF Compressor', hint: 'Target KB', to: '/id-tools/pdf-compressor/' },
+    ],
+  },
+  {
+    id: 'images',
+    index: '03',
+    label: 'Images',
+    suite: 'Raster & Vector',
+    description: 'Batch-free browser image conversion for WebP, AVIF, PNG, JPG & SVG.',
+    to: '/converter/images/',
+    ctaLabel: 'Open Image Converter',
+    icon: ImageIcon,
+    tools: [
+      { label: 'HEIC to JPG', hint: 'Mobile', to: '/convert/heic-to-jpg/' },
+      { label: 'AVIF to PNG', hint: 'Web', to: '/convert/avif-to-png/' },
+      { label: 'SVG to PNG', hint: 'Vector', to: '/convert/svg-to-png/' },
+      { label: 'Image Compressor', hint: '20–100KB', to: '/id-tools/image-compressor/' },
+    ],
+  },
+  {
+    id: 'media',
+    index: '04',
+    label: 'Media',
+    suite: 'Video & Audio',
+    description: 'Transcode MP4, MOV, WebM, GIF, MP3, WAV, FLAC & Opus in-browser.',
+    to: '/converter/video/',
+    ctaLabel: 'Open Media Tools',
+    icon: Film,
+    tools: [
+      { label: 'MP4 to MP3', hint: 'Extract', to: '/convert/mp4-to-mp3/' },
+      { label: 'MP4 to GIF', hint: 'Loop', to: '/convert/mp4-to-gif/' },
+      { label: 'Video Converter', hint: 'MP4 / WebM', to: '/converter/video/' },
+      { label: 'Audio Converter', hint: 'WAV / FLAC', to: '/converter/audio/' },
+    ],
+  },
+  {
+    id: 'devices',
+    index: '05',
+    label: 'Devices',
+    suite: 'Hardware Diagnostics',
+    description: '10 live browser tests for keyboard, mouse, mic, cam, screen & gamepad.',
+    to: '/devices/',
+    ctaLabel: 'Open Device Suite',
+    icon: Monitor,
+    tools: [
+      { label: 'Keyboard & NKRO', hint: 'Switches', to: '/devices/keyboard/' },
+      { label: 'Mouse & 8kHz Polling', hint: 'Chatter', to: '/devices/mouse-double-click/' },
+      { label: 'Dead Pixel & Hz', hint: 'Display', to: '/devices/dead-pixel/' },
+      { label: 'Gamepad Drift', hint: 'Joystick', to: '/devices/gamepad/' },
+    ],
+  },
+  {
+    id: 'id-tools',
+    index: '06',
+    label: 'ID & Exam',
+    suite: 'Portal Prep',
+    description: 'Crop 35x45 mm photos, whiten signatures, hit 20KB/50KB & print sheets.',
+    to: '/id-tools/',
+    ctaLabel: 'Open ID Prep',
+    icon: Camera,
+    tools: [
+      { label: 'Passport Photo Maker', hint: '35x45 mm', to: '/id-tools/passport-photo/' },
+      { label: 'Signature Resizer', hint: 'Clean bg', to: '/id-tools/signature-resizer/' },
+      { label: '20KB / 50KB Compressor', hint: 'Exact KB', to: '/id-tools/image-compressor/' },
+      { label: 'Visa & Upload Validator', hint: 'Check', to: '/id-tools/visa-checker/' },
+    ],
+  },
+  {
+    id: 'privacy',
+    index: '07',
+    label: 'Privacy',
+    suite: 'Security & Redaction',
+    description: 'Scrub EXIF, redact PDFs, blur faces, watermark & encrypt with AES-256.',
+    to: '/privacy-tools/',
+    ctaLabel: 'Open Privacy Suite',
+    icon: Shield,
+    tools: [
+      { label: 'EXIF & Metadata Strip', hint: 'Images / PDF', to: '/privacy-tools/image-metadata-remover/' },
+      { label: 'PDF Redaction', hint: 'Blackout', to: '/privacy-tools/pdf-redaction/' },
+      { label: 'Face Blur & Censor', hint: 'On-device', to: '/privacy-tools/face-blur/' },
+      { label: 'AES-256 File Encrypt', hint: 'Zero server', to: '/privacy-tools/file-encryption/' },
+    ],
+  },
+  {
+    id: 'workbench',
+    index: '08',
+    label: 'Workbench',
+    suite: 'Developer Utilities',
+    description: 'OKLCH color swatches, SHA-256 hashes, JWT decode, data & timestamps.',
+    to: '/converter/#tools',
+    ctaLabel: 'Open Workbench',
+    icon: Palette,
+    tools: [
+      { label: 'Color & OKLCH Tools', hint: 'Swatches', to: '/converter/#tools' },
+      { label: 'Data Converter', hint: 'JSON / YAML', to: '/converter/data/' },
+      { label: 'Checksum Verifier', hint: 'SHA-256', to: '/privacy-tools/checksum/' },
+      { label: 'Archive Converter', hint: 'ZIP / TAR', to: '/converter/archives/' },
+    ],
+  },
 ]
 
-const SUITE_GROUPS: { id: string; index: string; label: string; to: string; categories: ToolFilter[] }[] = [
-  { id: 'converter', index: '01', label: 'File & Format Converter', to: '/converter/', categories: ['pdf', 'image', 'video', 'audio', 'data'] },
-  { id: 'devices', index: '02', label: 'Device Testing', to: '/devices/', categories: ['hardware'] },
-  { id: 'id', index: '03', label: 'ID & Exam Prep', to: '/id-tools/', categories: ['id'] },
-  { id: 'privacy', index: '04', label: 'Privacy & Security', to: '/privacy-tools/', categories: ['privacy'] },
-]
+const DIAL_SIZE = 340
+const DIAL_CENTER = DIAL_SIZE / 2
+const DIAL_INNER_R = 58
+const DIAL_OUTER_R = 170
+const DIAL_ICON_R = 116
+const DIAL_DOT_R = 45
+const DIAL_STEP = 360 / DIAL_SECTORS.length
+
+function dialPolar(cx: number, cy: number, r: number, angleDeg: number) {
+  const rad = ((angleDeg - 90) * Math.PI) / 180
+  return {
+    x: cx + r * Math.cos(rad),
+    y: cy + r * Math.sin(rad),
+  }
+}
+
+function dialWedge(index: number): string {
+  const startAngle = index * DIAL_STEP - DIAL_STEP / 2
+  const endAngle = index * DIAL_STEP + DIAL_STEP / 2
+  const p1 = dialPolar(DIAL_CENTER, DIAL_CENTER, DIAL_OUTER_R, startAngle)
+  const p2 = dialPolar(DIAL_CENTER, DIAL_CENTER, DIAL_OUTER_R, endAngle)
+  const p3 = dialPolar(DIAL_CENTER, DIAL_CENTER, DIAL_INNER_R, endAngle)
+  const p4 = dialPolar(DIAL_CENTER, DIAL_CENTER, DIAL_INNER_R, startAngle)
+  return [
+    `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
+    `A ${DIAL_OUTER_R} ${DIAL_OUTER_R} 0 0 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
+    `L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)}`,
+    `A ${DIAL_INNER_R} ${DIAL_INNER_R} 0 0 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)}`,
+    'Z',
+  ].join(' ')
+}
 
 export function BwbHub() {
-  const [filter, setFilter] = useState<ToolFilter>('all')
+  const [activeIndex, setActiveIndex] = useState(0)
   const [query, setQuery] = useState('')
+  const dialRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -268,162 +428,249 @@ export function BwbHub() {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
         searchRef.current?.focus()
+        return
+      }
+      const target = event.target as HTMLElement | null
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
+        if (event.key === 'Escape') {
+          setQuery('')
+          searchRef.current?.blur()
+        }
+        return
+      }
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+        event.preventDefault()
+        setActiveIndex((prev) => (prev + 1) % DIAL_SECTORS.length)
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+        event.preventDefault()
+        setActiveIndex((prev) => (prev - 1 + DIAL_SECTORS.length) % DIAL_SECTORS.length)
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
-  const visibleTools = useMemo(() => {
+  const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return HUB_TOOLS.filter((tool) => {
-      if (filter !== 'all' && tool.category !== filter) return false
-      if (!q) return true
-      return (
+    if (!q) return []
+    return HUB_TOOLS.filter(
+      (tool) =>
         tool.title.toLowerCase().includes(q) ||
         tool.description.toLowerCase().includes(q) ||
-        tool.keywords.toLowerCase().includes(q)
-      )
-    })
-  }, [filter, query])
+        tool.keywords.toLowerCase().includes(q),
+    ).slice(0, 6)
+  }, [query])
 
-  const showGrouped = filter === 'all' && query.trim() === ''
+  const handleDialPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = dialRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const dx = e.clientX - (rect.left + rect.width / 2)
+    const dy = e.clientY - (rect.top + rect.height / 2)
+    const dist = Math.hypot(dx, dy)
+    if (dist < DIAL_INNER_R * 0.55) return
+    let angle = (Math.atan2(dy, dx) * 180) / Math.PI + 90
+    if (angle < 0) angle += 360
+    const idx = Math.round(angle / DIAL_STEP) % DIAL_SECTORS.length
+    setActiveIndex(idx)
+  }
 
-  const renderToolRow = ({ id, icon: Icon, to, title, description, category }: HubTool) => (
-    <li key={id}>
-      <Link
-        to={to}
-        className="group flex items-center justify-between gap-4 rounded-lg px-3 py-3.5 -mx-3 transition-colors duration-150 ease-out hover:bg-neutral-900/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
-      >
-        <div className="flex min-w-0 flex-1 items-center gap-3.5">
-          <Icon className="size-4 shrink-0 text-neutral-500 transition-colors duration-150 group-hover:text-neutral-100" strokeWidth={1.65} aria-hidden="true" />
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3">
-            <h3 className="shrink-0 text-sm font-medium tracking-[-0.015em] text-neutral-200 transition-colors group-hover:text-neutral-100">
-              {title}
-            </h3>
-            <p className="truncate text-xs text-neutral-500 transition-colors group-hover:text-neutral-400">
-              {description}
-            </p>
-          </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-3">
-          <span className="hidden text-[11px] uppercase tracking-wider text-neutral-600 sm:inline">
-            {category}
-          </span>
-          <ArrowUpRight
-            className="size-3.5 text-neutral-600 transition-[color,transform] duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-neutral-100"
-            aria-hidden="true"
-          />
-        </div>
-      </Link>
-    </li>
-  )
+  const active = DIAL_SECTORS[activeIndex]
+  const dotAngle = activeIndex * DIAL_STEP
 
   return (
-    <section id="tool-directory" tabIndex={-1} className="mx-auto max-w-4xl px-5 pb-16 pt-10 sm:px-8 sm:pb-24 sm:pt-14" aria-labelledby="hub-heading">
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 id="hub-heading" className="text-2xl font-medium tracking-[-0.03em] text-neutral-100 sm:text-3xl">
-            Local-first browser tools
-          </h1>
-          <p className="mt-1.5 text-sm text-neutral-400">
-            {visibleTools.length} utilities · {CONVERSION_COUNT.toLocaleString('en-US')}+ conversions · Zero uploads.
-          </p>
+    <section
+      id="tool-directory"
+      tabIndex={-1}
+      aria-label="Interactive toolkit dial"
+      className="mx-auto flex min-h-[calc(100vh-4.5rem)] max-w-5xl flex-col items-center justify-center gap-8 px-5 py-6 sm:px-8"
+    >
+      <div className="grid w-full items-center justify-items-center gap-10 lg:grid-cols-[auto_380px] lg:justify-center lg:gap-14">
+        <div
+          ref={dialRef}
+          onPointerMove={handleDialPointerMove}
+          style={{ width: DIAL_SIZE, height: DIAL_SIZE }}
+          className="relative max-w-full select-none rounded-full border border-neutral-800/90 bg-converter-surface/75 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.55)]"
+        >
+          <svg
+            width={DIAL_SIZE}
+            height={DIAL_SIZE}
+            viewBox={`0 0 ${DIAL_SIZE} ${DIAL_SIZE}`}
+            className="pointer-events-none absolute inset-0"
+            aria-hidden="true"
+          >
+            {Array.from({ length: 32 }).map((_, i) => {
+              const angle = i * (360 / 32)
+              const isMajor = i % 4 === 0
+              const p1 = dialPolar(DIAL_CENTER, DIAL_CENTER, DIAL_OUTER_R - (isMajor ? 9 : 5), angle)
+              const p2 = dialPolar(DIAL_CENTER, DIAL_CENTER, DIAL_OUTER_R - 1, angle)
+              return (
+                <line
+                  key={i}
+                  x1={p1.x}
+                  y1={p1.y}
+                  x2={p2.x}
+                  y2={p2.y}
+                  stroke="currentColor"
+                  strokeWidth={1}
+                  className={isMajor ? 'text-neutral-700' : 'text-neutral-800/70'}
+                />
+              )
+            })}
+
+            {DIAL_SECTORS.map((sector, idx) => {
+              const isActive = idx === activeIndex
+              return (
+                <path
+                  key={sector.id}
+                  d={dialWedge(idx)}
+                  className={
+                    isActive
+                      ? 'fill-neutral-100/[0.075] transition-colors duration-150'
+                      : 'fill-transparent transition-colors duration-150'
+                  }
+                />
+              )
+            })}
+          </svg>
+
+          {DIAL_SECTORS.map((sector, idx) => {
+            const Icon = sector.icon
+            const pos = dialPolar(DIAL_CENTER, DIAL_CENTER, DIAL_ICON_R, idx * DIAL_STEP)
+            const isActive = idx === activeIndex
+            return (
+              <Link
+                key={sector.id}
+                to={sector.to}
+                aria-label={`${sector.label} — ${sector.suite}`}
+                onMouseEnter={() => setActiveIndex(idx)}
+                onFocus={() => setActiveIndex(idx)}
+                style={{
+                  left: pos.x,
+                  top: pos.y,
+                  transform: 'translate(-50%, -50%)',
+                }}
+                className={`absolute flex size-12 flex-col items-center justify-center rounded-full transition-[color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal ${
+                  isActive ? 'scale-110 text-neutral-100' : 'text-neutral-500 hover:text-neutral-200'
+                }`}
+              >
+                <Icon className="size-[19px]" strokeWidth={1.65} aria-hidden="true" />
+              </Link>
+            )
+          })}
+
+          <Link
+            to={active.to}
+            aria-label={`Open ${active.label}`}
+            style={{ width: DIAL_INNER_R * 2, height: DIAL_INNER_R * 2 }}
+            className="group absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-neutral-800 bg-converter-ground/95 shadow-inner transition-colors hover:border-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+          >
+            <div
+              style={{ transform: `rotate(${dotAngle}deg)` }}
+              className="pointer-events-none absolute inset-0 transition-transform duration-150 ease-out"
+            >
+              <span
+                style={{ top: DIAL_INNER_R - DIAL_DOT_R - 2.5 }}
+                className="absolute left-1/2 size-[5px] -translate-x-1/2 rounded-full bg-brand-accent"
+              />
+            </div>
+            <div className="flex h-full w-full flex-col items-center justify-center px-3 text-center">
+              <span className="text-[10px] font-medium tracking-[0.16em] text-neutral-500">
+                {active.index}
+              </span>
+              <span className="mt-0.5 text-sm font-medium tracking-[-0.02em] text-neutral-100">
+                {active.label}
+              </span>
+            </div>
+          </Link>
         </div>
-        <label className="flex w-full items-center gap-2.5 rounded-full border border-neutral-800 bg-converter-surface/70 px-4 py-2 text-neutral-400 transition-colors focus-within:border-neutral-600 sm:w-72">
+
+        <div key={active.id} className="bwb-enter w-full max-w-md lg:max-w-none">
+          <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.16em] text-neutral-500">
+            <span>{active.suite}</span>
+            <span>{active.index} / 08</span>
+          </div>
+
+          <h1 className="mt-2 text-2xl font-medium tracking-[-0.03em] text-neutral-100">
+            {active.label}
+          </h1>
+          <p className="mt-1.5 text-sm leading-relaxed text-neutral-400">
+            {active.description}
+          </p>
+
+          <ul className="mt-5 divide-y divide-neutral-800/50 border-y border-neutral-800/60">
+            {active.tools.map((tool) => (
+              <li key={tool.to}>
+                <Link
+                  to={tool.to}
+                  className="group flex items-center justify-between gap-3 py-2.5 text-sm transition-colors hover:text-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+                >
+                  <span className="font-medium text-neutral-200 transition-colors group-hover:text-neutral-100">
+                    {tool.label}
+                  </span>
+                  <span className="flex items-center gap-2 text-xs text-neutral-500">
+                    <span>{tool.hint}</span>
+                    <ArrowUpRight
+                      className="size-3.5 text-neutral-600 transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-neutral-100"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-5 flex items-center justify-between gap-3">
+            <Link
+              to={active.to}
+              className="inline-flex items-center gap-1.5 rounded-full bg-brand-accent px-4 py-2 text-xs font-medium text-brand-ink transition-[background-color,transform] duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+            >
+              <span>{active.ctaLabel}</span>
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </Link>
+            <span className="text-xs text-neutral-500">Zero uploads · Local-first</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="relative w-full max-w-md">
+        <label className="flex w-full items-center gap-2.5 rounded-full border border-neutral-800/90 bg-converter-surface/65 px-4 py-2 text-neutral-400 transition-colors focus-within:border-neutral-600">
           <Search className="size-3.5 shrink-0 text-neutral-500" aria-hidden="true" />
-          <span className="sr-only">Search tools</span>
+          <span className="sr-only">Search all tools</span>
           <input
             ref={searchRef}
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Find a tool..."
+            placeholder="Search all 22 utilities..."
             aria-keyshortcuts="Meta+K Control+K"
             className="w-full min-w-0 bg-transparent text-xs text-neutral-100 placeholder:text-neutral-500 focus-visible:outline-none"
           />
-          <kbd className="hidden shrink-0 text-[10px] text-neutral-500 sm:inline-block">
-            ⌘K
-          </kbd>
+          <kbd className="hidden shrink-0 text-[10px] text-neutral-500 sm:inline-block">⌘K</kbd>
         </label>
-      </div>
 
-      <div className="mt-7 flex flex-wrap gap-1.5" role="group" aria-label="Filter tools by category">
-        {FILTERS.map((item) => {
-          const active = filter === item.id
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setFilter(item.id)}
-              className={`bwb-pill rounded-full px-3.5 py-1.5 text-xs font-medium transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal ${
-                active
-                  ? 'bg-brand-accent text-brand-ink'
-                  : 'border border-neutral-800/90 text-neutral-400 hover:border-neutral-700 hover:text-neutral-100'
-              }`}
-            >
-              {item.label}
-            </button>
-          )
-        })}
-      </div>
-
-      {visibleTools.length > 0 ? (
-        showGrouped ? (
-          <div className="bwb-enter mt-10 space-y-10">
-            {SUITE_GROUPS.map((group) => {
-              const items = visibleTools.filter((t) => group.categories.includes(t.category))
-              if (items.length === 0) return null
-              return (
-                <div key={group.id}>
-                  <div className="mb-2 flex items-center justify-between border-b border-neutral-800/70 pb-2.5">
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-[11px] font-medium text-neutral-500">{group.index}</span>
-                      <h2 className="text-xs font-medium uppercase tracking-[0.14em] text-neutral-300">
-                        {group.label}
-                      </h2>
-                    </div>
+        {query.trim() !== '' && (
+          <div className="bwb-enter absolute bottom-full left-0 right-0 z-20 mb-2 overflow-hidden rounded-2xl border border-neutral-800 bg-converter-surface p-1.5 shadow-2xl">
+            {searchResults.length > 0 ? (
+              <ul className="divide-y divide-neutral-800/40">
+                {searchResults.map((tool) => (
+                  <li key={tool.id}>
                     <Link
-                      to={group.to}
-                      className="inline-flex items-center gap-1 text-xs text-neutral-500 transition-colors hover:text-neutral-100"
+                      to={tool.to}
+                      onClick={() => setQuery('')}
+                      className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-xs transition-colors hover:bg-neutral-900/70"
                     >
-                      <span>Open suite</span>
-                      <ArrowUpRight className="size-3" aria-hidden="true" />
+                      <span className="font-medium text-neutral-100">{tool.title}</span>
+                      <span className="truncate text-neutral-500">{tool.category}</span>
                     </Link>
-                  </div>
-                  <ul className="divide-y divide-neutral-800/45">
-                    {items.map(renderToolRow)}
-                  </ul>
-                </div>
-              )
-            })}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="px-3 py-2.5 text-xs text-neutral-400">No matching tools.</p>
+            )}
           </div>
-        ) : (
-          <ul key={filter} className="bwb-enter mt-8 divide-y divide-neutral-800/45 border-t border-neutral-800/70">
-            {visibleTools.map(renderToolRow)}
-          </ul>
-        )
-      ) : (
-        <div className="mt-8 border-t border-neutral-800/60 py-10 text-center">
-          <p role="status" className="text-sm text-neutral-400">No matching tools.</p>
-          <button
-            type="button"
-            onClick={() => {
-              setQuery('')
-              setFilter('all')
-              searchRef.current?.focus()
-            }}
-            className="mt-3 rounded-full border border-neutral-800 px-4 py-1.5 text-xs font-medium text-neutral-200 hover:border-neutral-700"
-          >
-            Reset filters
-          </button>
-        </div>
-      )}
-
-      <p className="mt-12 text-xs text-neutral-500">
-        Press <kbd className="text-neutral-400">⌘K</kbd> to search or <kbd className="text-neutral-400">M</kbd> for radial menu. Everything runs locally.
-      </p>
+        )}
+      </div>
     </section>
   )
 }
