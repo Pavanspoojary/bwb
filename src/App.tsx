@@ -1,20 +1,32 @@
 import { useEffect, useState } from 'react'
-import { ChevronDown, LockKeyhole } from 'lucide-react'
+import { ChevronDown, CircleDot, LockKeyhole, Moon, Sun } from 'lucide-react'
 import { BwbHub } from './components/BwbHub'
-import { SidebarNav } from './components/SidebarNav'
 import { DeviceSuite } from './components/DeviceSuite'
 import { IdSuite } from './components/IdSuite'
+import { MarkingMenu } from './components/MarkingMenu'
 import { PrivacySuite } from './components/PrivacySuite'
 import { FileConverter } from './components/FileConverter'
 import { FormatCatalog } from './components/FormatCatalog'
 import { Workbench } from './components/Workbench'
 import { SeoPageView } from './components/SeoPageView'
 import { applyHead, headFor } from './lib/seo/meta'
-import { usePathname, Link } from './lib/seo/router'
+import { usePathname, Link, navigate } from './lib/seo/router'
 import { pageFor } from './lib/seo/pages'
 import { CONVERSION_COUNT } from './lib/converters/file-formats'
 import imageMagickNotice from '../node_modules/@imagemagick/magick-wasm/NOTICE?url'
 import imageMagickLicense from '../node_modules/@imagemagick/magick-wasm/LICENSE?url'
+
+function BwbMark() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <circle cx="16" cy="16" r="14.5" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1.5" />
+      <path
+        fill="currentColor"
+        d="M10.5 10.5a1.5 1.5 0 0 1 1.5-1.5h5a3.5 3.5 0 0 1 2.4 6.05A3.75 3.75 0 0 1 17.25 23H12a1.5 1.5 0 0 1-1.5-1.5v-11Zm2.8 1.3v2.9h3.4a1.45 1.45 0 1 0 0-2.9h-3.4Zm0 5.4v3.2h3.75a1.6 1.6 0 1 0 0-3.2H13.3Z"
+      />
+    </svg>
+  )
+}
 
 function ConverterHome() {
   return (
@@ -47,11 +59,31 @@ function ConverterHome() {
 export function App() {
   const path = usePathname()
   const page = pageFor(path)
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     const saved = typeof window !== 'undefined' ? window.localStorage.getItem('bwb-theme') : null
     return saved === 'dark' ? 'dark' : 'light'
   })
+
+  useEffect(() => {
+    setMenuOpen(false)
+  }, [path])
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      const target = event.target as HTMLElement | null
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) {
+        return
+      }
+      if (event.key === 'm' || event.key === 'M') {
+        event.preventDefault()
+        setMenuOpen((open) => !open)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
@@ -67,19 +99,64 @@ export function App() {
   const isHub = page.kind === 'home'
 
   return (
-    <div className={`min-h-screen bg-converter-ground text-neutral-100 lg:flex ${theme === 'dark' ? 'scheme-dark' : 'scheme-light'}`}>
+    <div className={`min-h-screen bg-converter-ground text-neutral-100 ${theme === 'dark' ? 'scheme-dark' : 'scheme-light'}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-brand-accent focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-ink">Skip to content</a>
+      <header className="sticky top-0 z-30 bg-converter-ground/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+          <Link to="/" className="flex items-center gap-2.5 rounded text-[13.5px] font-medium tracking-[-0.02em] text-neutral-100">
+            <BwbMark />
+            <span className="sr-only min-[360px]:not-sr-only">builtwhilebroke.</span>
+          </Link>
+          <nav aria-label="Site" className="flex items-center gap-4 text-[13px] text-neutral-400 sm:gap-6">
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((open) => !open)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-neutral-800/80 bg-converter-surface/60 px-3 py-1 text-xs font-medium text-neutral-300 transition-[border-color,color,background-color,transform] duration-150 ease-out hover:border-neutral-700 hover:text-neutral-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+            >
+              <CircleDot className="size-3.5 text-neutral-400" aria-hidden="true" />
+              <span>Menu</span>
+              <kbd className="hidden rounded border border-neutral-700/80 px-1 font-mono text-[9.5px] text-neutral-500 sm:inline">M</kbd>
+            </button>
 
-      <SidebarNav
+            <Link to="/converter/" className="hidden rounded py-1.5 transition-colors hover:text-neutral-100 md:inline">Converter</Link>
+            <Link to="/devices/" className="hidden rounded py-1.5 transition-colors hover:text-neutral-100 md:inline">Devices</Link>
+            <Link to="/id-tools/" className="hidden rounded py-1.5 transition-colors hover:text-neutral-100 lg:inline">ID Prep</Link>
+            <Link to="/privacy-tools/" className="hidden rounded py-1.5 transition-colors hover:text-neutral-100 lg:inline">Privacy</Link>
+            <Link to="/about/" className="hidden rounded py-1.5 transition-colors hover:text-neutral-100 sm:inline">About</Link>
+
+            <button
+              type="button"
+              onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="grid size-8 place-items-center rounded-full text-neutral-400 transition-colors duration-150 hover:bg-neutral-900 hover:text-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+            >
+              {theme === 'dark' ? (
+                <Sun className="size-3.5" aria-hidden="true" />
+              ) : (
+                <Moon className="size-3.5" aria-hidden="true" />
+              )}
+            </button>
+
+            <Link
+              to="/converter/"
+              className="inline-flex items-center rounded-full bg-brand-accent px-4 py-1.5 text-xs font-medium tracking-[-0.01em] text-brand-ink transition-[background-color,transform] duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+            >
+              Start converting
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <MarkingMenu
+        open={menuOpen}
         currentPath={path}
-        theme={theme}
-        onToggleTheme={setTheme}
-        collapsed={sidebarCollapsed}
-        onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+        onClose={() => setMenuOpen(false)}
+        onNavigate={navigate}
       />
 
-      <div className="min-w-0 flex-1">
-        <main id="main" className={isHub ? undefined : 'mx-auto max-w-[52rem] px-5 sm:px-8'}>
+      <main id="main" className={isHub ? undefined : 'mx-auto max-w-[52rem] px-5 sm:px-8'}>
         {isHub ? (
           <BwbHub />
         ) : page.kind === 'index' ? (
@@ -121,8 +198,7 @@ export function App() {
             </ul>
           </details>
         </div>
-        </footer>
-      </div>
+      </footer>
     </div>
   )
 }
