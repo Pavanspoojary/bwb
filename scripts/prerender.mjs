@@ -29,60 +29,44 @@ const escapeHtml = (value) =>
 
 const CRITICAL_CSS = `
     :root { color-scheme: dark; }
+    :root[data-theme="light"] { color-scheme: light; --color-converter-ground: #f6f5f1; --color-converter-surface: #ffffff; --color-neutral-100: #1c1c1b; --color-neutral-400: #666660; --color-neutral-800: #e5e4dd; }
     body { margin: 0; background: var(--color-converter-ground, #1c1c1b); color: var(--color-neutral-100, #f4f3ef); font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
-    .s-shell { max-width: 52rem; margin: 0 auto; padding: 0 1.25rem 3rem; }
-    .s-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; border-bottom: 1px solid #2c2c2a; }
-    .s-brand { display: inline-flex; align-items: center; gap: .5rem; color: #f4f3ef; font-weight: 500; font-size: .875rem; text-decoration: none; }
-    .s-nav { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .8125rem; }
-    .s-nav a { color: #a3a39c; text-decoration: none; }
-    .s-nav a:hover { color: #ffffff; }
-    .s-shell main { padding-top: 2.5rem; }
-    .s-shell h1 { font-size: clamp(2rem, 5.5vw, 3.25rem); line-height: 1.05; letter-spacing: -.035em; font-weight: 500; margin: 0 0 1rem; }
-    .s-shell h2 { font-size: 1.125rem; letter-spacing: -.015em; font-weight: 500; margin: 2.25rem 0 .75rem; }
-    .s-shell p, .s-shell li, .s-shell dd, .s-shell dt { font-size: .9375rem; line-height: 1.65; color: #b9b9b1; }
-    .s-crumbs { font-size: .75rem; color: #82827a; margin-bottom: 1.5rem; }
-    .s-crumbs a { color: #82827a; text-decoration: none; }
-    .s-lead { max-width: 42rem; }
-    .s-slot { margin: 1.75rem 0; border: 1px dashed #3a3a36; border-radius: 1rem; padding: 1.25rem; color: #a3a39c; font-size: .875rem; background: #252523; }
-    .s-shell ol, .s-shell ul { padding-left: 1.15rem; }
-    .s-shell li { margin: .35rem 0; }
-    .s-shell dl { display: grid; gap: .25rem; }
-    .s-fact { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #2c2c2a; padding: .4rem 0; }
-    .s-fact dd { margin: 0; color: #f4f3ef; font-weight: 500; text-align: right; }
-    .s-shell details { border-bottom: 1px solid #2c2c2a; padding: .6rem 0; }
-    .s-shell summary { cursor: pointer; color: #f4f3ef; font-size: .875rem; font-weight: 500; }
+    .s-head { max-width: 72rem; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 4rem; padding: 0 1.25rem; }
+    @media (min-width: 640px) { .s-head { padding: 0 2rem; } }
+    .s-brand { display: inline-flex; align-items: center; gap: .625rem; color: var(--color-neutral-100, #f4f3ef); font-weight: 500; font-size: 13.5px; letter-spacing: -.02em; text-decoration: none; }
+    .s-menu { display: inline-flex; align-items: center; gap: .375rem; border: 1px solid var(--color-neutral-800, #2c2c2a); background: var(--color-converter-surface, #252523); color: #a3a39c; border-radius: 9999px; padding: .25rem .75rem; font-size: .75rem; font-weight: 500; text-decoration: none; }
+    .s-shell { max-width: 52rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+    .s-home { max-width: 64rem; margin: 0 auto; min-height: calc(100dvh - 4.5rem); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; padding: 1.5rem 1.25rem; }
+    .s-dial-grid { display: grid; gap: 2.5rem; align-items: center; justify-items: center; width: 100%; }
+    @media (min-width: 1024px) { .s-dial-grid { grid-template-columns: auto 380px; justify-content: center; gap: 3.5rem; } }
+    .s-dial { position: relative; width: min(276px, calc(100vw - 2rem)); aspect-ratio: 1; border-radius: 9999px; background: var(--color-converter-surface, #252523); box-shadow: 0 24px 60px rgba(0,0,0,.35); display: grid; place-items: center; }
+    @media (min-width: 640px) { .s-dial { width: 340px; } }
+    .s-hub { width: 34%; aspect-ratio: 1; border-radius: 9999px; background: var(--color-converter-ground, #1c1c1b); border: 1px solid var(--color-neutral-800, #2c2c2a); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: .875rem; font-weight: 500; color: var(--color-neutral-100, #f4f3ef); }
+    .s-panel { width: 100%; max-width: 24rem; }
+    .s-eyebrow { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #7c7c75; }
+    .s-shell h1, .s-panel h1 { font-size: clamp(1.5rem, 4vw, 2.5rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 500; margin: .5rem 0 .75rem; }
+    .s-shell p, .s-shell li, .s-shell dd, .s-shell dt, .s-panel p { font-size: .875rem; line-height: 1.6; color: var(--color-neutral-400, #a3a39c); }
+    .s-crumbs { font-size: .75rem; color: #7c7c75; margin-bottom: 1.25rem; }
+    .s-crumbs a { color: #7c7c75; text-decoration: none; }
+    .s-slot { margin: 1.5rem 0; border: 1px solid var(--color-neutral-800, #2c2c2a); border-radius: 1rem; padding: 2rem 1.25rem; text-align: center; color: #7c7c75; font-size: .875rem; background: var(--color-converter-surface, #252523); }
+    .s-list { list-style: none; padding: 0; margin: 1.25rem 0 0; border-top: 1px solid var(--color-neutral-800, #2c2c2a); }
+    .s-list a { display: flex; justify-content: space-between; padding: .65rem 0; border-bottom: 1px solid var(--color-neutral-800, #2c2c2a); color: var(--color-neutral-100, #f4f3ef); text-decoration: none; font-size: .875rem; font-weight: 500; }
+    .s-info { margin-top: 2rem; border-top: 1px solid var(--color-neutral-800, #2c2c2a); padding-top: 1rem; width: 100%; max-width: 52rem; }
+    .s-info > summary { cursor: pointer; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: #7c7c75; list-style: none; }
     .s-links { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .25rem 1rem; }
-    .s-links a { color: #d4d4cd; text-decoration: none; font-size: .875rem; }
-    .s-links a:hover { color: #ffffff; }
-    .s-foot { border-top: 1px solid #2c2c2a; margin-top: 3rem; padding-top: 1rem; font-size: .75rem; color: #82827a; display: flex; flex-wrap: wrap; gap: .75rem 1rem; }
-    .s-foot a { color: #82827a; }
+    .s-links a { color: var(--color-neutral-400, #a3a39c); text-decoration: none; font-size: .875rem; }
+    .s-fact { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--color-neutral-800, #2c2c2a); padding: .4rem 0; }
 `
 
 function staticHeader() {
   return `<header class="s-head">
       <a class="s-brand" href="/"><img src="/bwb-mark.svg" width="20" height="20" alt="" /> builtwhilebroke</a>
-      <nav class="s-nav" aria-label="Site">
-        <a href="/converter/">Converter</a>
-        <a href="/devices/">Devices</a>
-        <a href="/id-tools/">ID Prep</a>
-        <a href="/privacy-tools/">Privacy</a>
-        <a href="/about/">About</a>
-      </nav>
+      <a class="s-menu" href="/converter/">Menu</a>
     </header>`
 }
 
 function staticFooter() {
-  return `<footer class="s-foot">
-      <a href="/">Home</a>
-      <a href="/converter/">File Converter</a>
-      <a href="/devices/">Device Tests</a>
-      <a href="/id-tools/">ID &amp; Exam Prep</a>
-      <a href="/privacy-tools/">Privacy &amp; Security</a>
-      <a href="/about/">About</a>
-      <a href="/privacy/">Privacy Policy</a>
-      <a href="/llms.txt">llms.txt</a>
-      <span>Zero uploads. Runs locally on your device.</span>
-    </footer>`
+  return ''
 }
 
 function crumbHtml(page) {
@@ -119,37 +103,27 @@ function linksHtml(page, limit) {
 
 /** Readable markup inserted into #root before React mounts. */
 export function renderBody(page, { compact = false } = {}) {
+  if (page.kind === 'home') {
+    return `${staticHeader()}<main class="s-home"><div class="s-dial-grid"><div class="s-dial"><div class="s-hub"><span>01</span><span>Converter</span></div></div><div class="s-panel"><div class="s-eyebrow"><span>All-type engine</span><span>01 / 08</span></div><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.description)}</p><ul class="s-list"><li><a href="/converter/"><span>File Converter</span><span>6,224+</span></a></li><li><a href="/devices/"><span>Device Testing</span><span>10 tools</span></a></li><li><a href="/id-tools/"><span>ID &amp; Exam Prep</span><span>8 tools</span></a></li><li><a href="/privacy-tools/"><span>Privacy &amp; Security</span><span>10 tools</span></a></li></ul></div></div><details class="s-info"><summary>Info</summary>${faqHtml(page.faqs)}${linksHtml(page, 60)}</details></main>`
+  }
+
   const heading = page.pair
     ? `convert ${formatLabel(page.pair.source)} to ${formatLabel(page.pair.target)}`
     : page.format
       ? `convert ${formatLabel(page.format)}`
       : 'convert a file'
-  const slotText =
-    page.kind === 'home'
-      ? 'Four local-first browser suites: All-Type File Converter (6,224+ conversions), Device Testing Suite (10 hardware diagnostics), ID & Exam Prep (8 photo and KB tools), and Privacy & Security (10 metadata, redaction, blur, and AES-256 tools).'
-      : page.kind === 'devices'
-        ? 'The hardware diagnostic tool loads here and runs locally in your browser. Zero uploads or drivers required.'
-        : page.kind === 'idTools'
-          ? 'The ID and exam preparation tool loads here and processes photos, signatures, and PDFs locally on your device.'
-          : page.kind === 'privacyTools'
-            ? 'The privacy and security tool loads here and runs encryption, redaction, and metadata stripping locally in your browser.'
-            : 'The converter loads here and runs entirely in your browser. Nothing is uploaded.'
-  const sections = [
-    `<h1>${escapeHtml(page.h1)}</h1>`,
-    page.intro.map((paragraph) => `<p class="s-lead">${escapeHtml(paragraph)}</p>`).join(''),
-    `<div class="s-slot">${escapeHtml(slotText)} <noscript>Enable JavaScript to use interactive browser tools.</noscript></div>`,
+  const infoParts = [
+    page.intro.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join(''),
   ]
-
   if (!compact) {
-    if (page.steps.length) sections.push(`<section><h2>How to ${escapeHtml(heading)}</h2>${listHtml(page.steps, true)}</section>`)
-    if (page.benefits.length) sections.push(`<section><h2>Why use this converter</h2>${listHtml(page.benefits)}</section>`)
-    if (page.facts.length) sections.push(`<section><h2>At a glance</h2>${factsHtml(page.facts)}</section>`)
-    sections.push(faqHtml(page.faqs))
+    if (page.steps.length) infoParts.push(`<section><h2>How to ${escapeHtml(heading)}</h2>${listHtml(page.steps, true)}</section>`)
+    if (page.benefits.length) infoParts.push(`<section><h2>Why use this converter</h2>${listHtml(page.benefits)}</section>`)
+    if (page.facts.length) infoParts.push(`<section><h2>At a glance</h2>${factsHtml(page.facts)}</section>`)
+    infoParts.push(faqHtml(page.faqs))
   }
+  infoParts.push(linksHtml(page, compact ? 20 : 60))
 
-  sections.push(linksHtml(page, compact ? 20 : 60))
-
-  return `<div class="s-shell">${staticHeader()}<main>${crumbHtml(page)}${sections.join('')}</main>${staticFooter()}</div>`
+  return `${staticHeader()}<main class="s-shell">${crumbHtml(page)}<h1>${escapeHtml(page.h1)}</h1><div class="s-slot">Loading tool… <noscript>Enable JavaScript to use interactive browser tools.</noscript></div><details class="s-info"><summary>Info</summary>${infoParts.join('')}</details></main>${staticFooter()}`
 }
 
 function assetTags(template) {
@@ -178,6 +152,7 @@ export function renderDocument(page, template, { compact = false } = {}) {
     <link rel="mask-icon" href="/bwb-mark.svg" color="#1c1c1b" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#1c1c1b" />
+    <script>try{if(localStorage.getItem('bwb-theme')==='light'){document.documentElement.setAttribute('data-theme','light');document.documentElement.classList.remove('dark')}}catch{}</script>
     ${headHtml(head, { minimal: compact })}
     <style>${CRITICAL_CSS}</style>
     ${assetTags(template)}
