@@ -130,13 +130,6 @@ export function App() {
                 <Moon className="size-3.5" aria-hidden="true" />
               )}
             </button>
-
-            <Link
-              to="/converter/"
-              className="inline-flex items-center rounded-full bg-brand-accent px-4 py-1.5 text-xs font-medium tracking-[-0.01em] text-brand-ink transition-[background-color,transform] duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
-            >
-              Start converting
-            </Link>
           </nav>
         </div>
       </header>
