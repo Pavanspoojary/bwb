@@ -373,18 +373,18 @@ export function BwbHub() {
     <>
       <section className="bwb-hero-shell" aria-labelledby="hub-heading">
         <div className="mx-auto max-w-3xl px-5 pb-12 pt-14 text-center sm:px-8 sm:pb-16 sm:pt-20">
-          <p className="mb-4 inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.22em] text-neutral-400">
+          <p className="mb-4 inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.2em] text-neutral-400">
             <span className="bwb-dot-breathe size-1.5 rounded-full bg-neutral-300" aria-hidden="true" />
             <span>Local-first · 4 suites · Zero uploads</span>
           </p>
 
           <h1
             id="hub-heading"
-            className="text-[clamp(2.5rem,5.8vw,4.25rem)] font-medium leading-[1.02] tracking-[-0.04em] text-neutral-100"
+            className="text-[clamp(2.5rem,5.8vw,4.25rem)] font-medium leading-[1.04] tracking-[-0.035em] text-neutral-100"
           >
             A toolkit that
             <br />
-            stays on <span className="font-editorial font-normal italic text-neutral-200">your device.</span>
+            stays on your device.
           </h1>
 
           <p className="mx-auto mt-4 max-w-xl text-[15px] leading-[1.6] tracking-[-0.01em] text-neutral-400">
@@ -424,7 +424,7 @@ export function BwbHub() {
                   <span className="text-neutral-600">·</span>
                   <span>{activeMode.status}</span>
                 </div>
-                <p className="mt-1 font-editorial text-[17px] italic leading-snug text-neutral-300">
+                <p className="mt-1 text-sm leading-snug text-neutral-300">
                   {activeMode.prompt}
                 </p>
               </div>
@@ -448,7 +448,7 @@ export function BwbHub() {
                   <ArrowUpRight className="size-3 text-neutral-500 transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-neutral-200" aria-hidden="true" />
                 </Link>
               ))}
-              <span className="ml-auto hidden font-editorial text-[13px] italic text-neutral-500 sm:inline">
+              <span className="ml-auto hidden text-xs text-neutral-500 sm:inline">
                 {activeMode.noteLead} {activeMode.noteMuted}
               </span>
             </div>
@@ -462,7 +462,7 @@ export function BwbHub() {
             <h2 id="tools-heading" className="text-xl font-medium tracking-[-0.025em] text-neutral-100 sm:text-2xl">
               All tools
             </h2>
-            <p className="mt-1 font-editorial text-[15px] italic text-neutral-400">
+            <p className="mt-1 text-sm text-neutral-400">
               {visibleTools.length} utilities across 4 local-first suites.
             </p>
           </div>
@@ -549,8 +549,8 @@ export function BwbHub() {
           </div>
         )}
 
-        <p className="mt-12 font-editorial text-xs text-neutral-500">
-          • Press <kbd className="font-mono text-neutral-400">⌘K</kbd> anywhere on this page to search. Everything runs locally.
+        <p className="mt-12 text-xs text-neutral-500">
+          • Press <kbd className="text-neutral-400">⌘K</kbd> anywhere on this page to search. Everything runs locally.
         </p>
       </section>
     </>
