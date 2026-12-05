@@ -1,14 +1,6 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { ChevronDown, LockKeyhole, Menu, Moon, Sun } from 'lucide-react'
 import { BwbHub } from './components/BwbHub'
-import { DeviceSuite } from './components/DeviceSuite'
-import { IdSuite } from './components/IdSuite'
-import { MarkingMenu } from './components/MarkingMenu'
-import { PrivacySuite } from './components/PrivacySuite'
-import { FileConverter } from './components/FileConverter'
-import { FormatCatalog } from './components/FormatCatalog'
-import { Workbench } from './components/Workbench'
-import { SeoPageView } from './components/SeoPageView'
 import { applyHead, headFor } from './lib/seo/meta'
 import { usePathname, Link, navigate } from './lib/seo/router'
 import { pageFor } from './lib/seo/pages'
@@ -16,6 +8,15 @@ import { registerWebMcpTools } from './lib/webmcp'
 import { CONVERSION_COUNT } from './lib/converters/file-formats'
 import imageMagickNotice from '../node_modules/@imagemagick/magick-wasm/NOTICE?url'
 import imageMagickLicense from '../node_modules/@imagemagick/magick-wasm/LICENSE?url'
+
+const DeviceSuite = lazy(() => import('./components/DeviceSuite').then((m) => ({ default: m.DeviceSuite })))
+const IdSuite = lazy(() => import('./components/IdSuite').then((m) => ({ default: m.IdSuite })))
+const MarkingMenu = lazy(() => import('./components/MarkingMenu').then((m) => ({ default: m.MarkingMenu })))
+const PrivacySuite = lazy(() => import('./components/PrivacySuite').then((m) => ({ default: m.PrivacySuite })))
+const FileConverter = lazy(() => import('./components/FileConverter').then((m) => ({ default: m.FileConverter })))
+const FormatCatalog = lazy(() => import('./components/FormatCatalog').then((m) => ({ default: m.FormatCatalog })))
+const Workbench = lazy(() => import('./components/Workbench').then((m) => ({ default: m.Workbench })))
+const SeoPageView = lazy(() => import('./components/SeoPageView').then((m) => ({ default: m.SeoPageView })))
 
 function BwbMark() {
   return (
@@ -137,27 +138,33 @@ export function App() {
         </div>
       </header>
 
-      <MarkingMenu
-        open={menuOpen}
-        currentPath={path}
-        onClose={() => setMenuOpen(false)}
-        onNavigate={navigate}
-      />
+      {menuOpen && (
+        <Suspense fallback={null}>
+          <MarkingMenu
+            open={menuOpen}
+            currentPath={path}
+            onClose={() => setMenuOpen(false)}
+            onNavigate={navigate}
+          />
+        </Suspense>
+      )}
 
       <main id="main" className={isHub ? undefined : 'mx-auto max-w-[52rem] px-5 sm:px-8'}>
-        {isHub ? (
-          <BwbHub />
-        ) : page.kind === 'index' ? (
-          <ConverterHome />
-        ) : page.kind === 'devices' ? (
-          <DeviceSuite page={page} />
-        ) : page.kind === 'idTools' ? (
-          <IdSuite page={page} />
-        ) : page.kind === 'privacyTools' ? (
-          <PrivacySuite page={page} />
-        ) : (
-          <SeoPageView page={page} />
-        )}
+        <Suspense fallback={isHub ? null : <div className="py-16 text-center text-xs text-neutral-500">Loading...</div>}>
+          {isHub ? (
+            <BwbHub />
+          ) : page.kind === 'index' ? (
+            <ConverterHome />
+          ) : page.kind === 'devices' ? (
+            <DeviceSuite page={page} />
+          ) : page.kind === 'idTools' ? (
+            <IdSuite page={page} />
+          ) : page.kind === 'privacyTools' ? (
+            <PrivacySuite page={page} />
+          ) : (
+            <SeoPageView page={page} />
+          )}
+        </Suspense>
       </main>
 
       <footer className={`mx-auto px-5 pb-8 pt-6 text-xs text-neutral-400 sm:px-8 ${isHub ? 'max-w-6xl' : 'max-w-[52rem]'}`}>
