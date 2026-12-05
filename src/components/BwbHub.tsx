@@ -373,21 +373,21 @@ export function BwbHub() {
     <>
       <section className="bwb-hero-shell" aria-labelledby="hub-heading">
         <div className="mx-auto max-w-3xl px-5 pb-12 pt-14 text-center sm:px-8 sm:pb-16 sm:pt-20">
-          <p className="mb-4 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-400">
+          <p className="mb-4 inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.22em] text-neutral-400">
             <span className="bwb-dot-breathe size-1.5 rounded-full bg-neutral-300" aria-hidden="true" />
             <span>Local-first · 4 suites · Zero uploads</span>
           </p>
 
           <h1
             id="hub-heading"
-            className="text-[clamp(2.5rem,6vw,4.35rem)] font-semibold leading-[1.03] tracking-[-0.045em] text-neutral-100"
+            className="text-[clamp(2.5rem,5.8vw,4.25rem)] font-medium leading-[1.02] tracking-[-0.04em] text-neutral-100"
           >
             A toolkit that
             <br />
-            stays on your device.
+            stays on <span className="font-editorial font-normal italic text-neutral-200">your device.</span>
           </h1>
 
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-neutral-400 sm:text-base">
+          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-[1.6] tracking-[-0.01em] text-neutral-400">
             Convert files, test hardware, prep ID photos, and protect sensitive documents directly in your browser.
           </p>
 
@@ -424,7 +424,7 @@ export function BwbHub() {
                   <span className="text-neutral-600">·</span>
                   <span>{activeMode.status}</span>
                 </div>
-                <p className="mt-1 font-editorial text-base italic text-neutral-300">
+                <p className="mt-1 font-editorial text-[17px] italic leading-snug text-neutral-300">
                   {activeMode.prompt}
                 </p>
               </div>
@@ -448,7 +448,7 @@ export function BwbHub() {
                   <ArrowUpRight className="size-3 text-neutral-500 transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-neutral-200" aria-hidden="true" />
                 </Link>
               ))}
-              <span className="ml-auto hidden font-editorial text-xs text-neutral-500 sm:inline">
+              <span className="ml-auto hidden font-editorial text-[13px] italic text-neutral-500 sm:inline">
                 {activeMode.noteLead} {activeMode.noteMuted}
               </span>
             </div>
@@ -459,10 +459,10 @@ export function BwbHub() {
       <section id="tool-directory" tabIndex={-1} className="mx-auto max-w-6xl border-t border-neutral-800/60 px-5 py-14 sm:px-8 sm:py-18" aria-labelledby="tools-heading">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 id="tools-heading" className="text-xl font-medium tracking-tight text-neutral-100 sm:text-2xl">
+            <h2 id="tools-heading" className="text-xl font-medium tracking-[-0.025em] text-neutral-100 sm:text-2xl">
               All tools
             </h2>
-            <p className="mt-1 font-editorial text-sm text-neutral-400">
+            <p className="mt-1 font-editorial text-[15px] italic text-neutral-400">
               {visibleTools.length} utilities across 4 local-first suites.
             </p>
           </div>
@@ -518,7 +518,7 @@ export function BwbHub() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="truncate text-sm font-medium tracking-tight text-neutral-200 transition-colors group-hover:text-neutral-100">
+                      <h3 className="truncate text-[13.5px] font-medium tracking-[-0.015em] text-neutral-200 transition-colors group-hover:text-neutral-100">
                         {title}
                       </h3>
                       <ArrowUpRight

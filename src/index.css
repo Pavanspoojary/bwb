@@ -37,17 +37,18 @@
 
 @layer base {
   :root {
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-serif: 'Newsreader', Georgia, Cambria, serif;
-    --font-hand: 'Caveat', cursive;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-serif: 'Instrument Serif', Georgia, Cambria, serif;
+    --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
   html {
     font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "ss01";
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   code, pre, textarea.font-mono, input.font-mono {
@@ -57,10 +58,7 @@
 
 .font-editorial {
   font-family: var(--font-serif);
-}
-
-.font-hand {
-  font-family: var(--font-hand);
+  letter-spacing: -0.01em;
 }
 
 @keyframes bwb-enter {

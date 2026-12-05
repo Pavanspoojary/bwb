@@ -32,7 +32,7 @@ function ConverterHome() {
     <>
       <section className="pb-9 pt-8 sm:pb-12 sm:pt-12" aria-labelledby="main-heading">
         <div className="mb-7 text-center sm:mb-9">
-          <h1 id="main-heading" className="text-[clamp(2.75rem,7vw,5.5rem)] font-bold leading-[0.94] tracking-[-0.06em] [word-spacing:0.035em]">Free file converter</h1>
+          <h1 id="main-heading" className="text-[clamp(2.5rem,6.5vw,4.75rem)] font-medium leading-[0.98] tracking-[-0.045em]">Free file converter</h1>
           <p className="mt-4 text-base text-neutral-400">
             {CONVERSION_COUNT.toLocaleString('en-US')} conversions for images, video, audio, documents, and more.
           </p>
@@ -119,7 +119,7 @@ export function App() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-brand-accent focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-ink">Skip to content</a>
       <header className="sticky top-0 z-30 bg-converter-ground/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link to="/" className="flex items-center gap-2.5 rounded text-sm font-semibold tracking-tight text-neutral-100">
+          <Link to="/" className="flex items-center gap-2.5 rounded text-[13.5px] font-medium tracking-[-0.02em] text-neutral-100">
             <BwbMark />
             <span className="sr-only min-[360px]:not-sr-only">builtwhilebroke.</span>
           </Link>
@@ -261,25 +261,12 @@ export function App() {
               )}
             </button>
 
-            <div className="relative">
-              <Link
-                to="/converter/"
-                className="inline-flex items-center rounded-full bg-brand-accent px-4 py-1.5 text-xs font-medium text-brand-ink transition-[background-color,transform] duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
-              >
-                Start converting
-              </Link>
-              {isHub && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute right-2 top-full mt-2 hidden items-center gap-1.5 text-neutral-400 lg:flex"
-                >
-                  <span className="font-hand text-base whitespace-nowrap -rotate-3">Just give it a try</span>
-                  <svg width="26" height="20" viewBox="0 0 26 20" fill="none" className="bwb-draw-arrow -mt-2 text-neutral-400">
-                    <path d="M2 16C10 15 18 11 22 3M22 3L17 4M22 3L23 8" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </div>
-              )}
-            </div>
+            <Link
+              to="/converter/"
+              className="inline-flex items-center rounded-full bg-brand-accent px-4 py-1.5 text-xs font-medium tracking-[-0.01em] text-brand-ink transition-[background-color,transform] duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+            >
+              Start converting
+            </Link>
           </nav>
         </div>
       </header>

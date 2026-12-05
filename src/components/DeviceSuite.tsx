@@ -172,7 +172,7 @@ export function DeviceSuite({ page }: { page?: Page }) {
         </p>
         <h1
           id="devices-heading"
-          className="text-[clamp(2.25rem,6vw,3.75rem)] font-semibold leading-[1.06] tracking-[-0.045em]"
+          className="text-[clamp(2.25rem,5.5vw,3.5rem)] font-medium leading-[1.04] tracking-[-0.035em]"
         >
           {page?.h1 ?? 'Device testing suite'}
         </h1>

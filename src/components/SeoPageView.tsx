@@ -84,7 +84,7 @@ export function SeoPageView({ page }: { page: Page }) {
     <article className="pb-4">
       <Breadcrumbs page={page} />
       <header>
-        <h1 className="text-[clamp(2rem,5.5vw,3.25rem)] font-semibold leading-[1.05] tracking-[-0.045em]">{page.h1}</h1>
+        <h1 className="text-[clamp(2rem,5vw,3.15rem)] font-medium leading-[1.05] tracking-[-0.035em]">{page.h1}</h1>
         {page.intro.map((paragraph) => (
           <p key={paragraph} className="mt-3 max-w-prose text-base leading-relaxed text-neutral-400">{paragraph}</p>
         ))}
