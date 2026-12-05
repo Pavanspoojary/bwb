@@ -520,7 +520,7 @@ export function BwbHub() {
           onPointerDown={handleDialPointerDown}
           onPointerMove={handleDialPointerMove}
           onClick={handleDialClick}
-          className="relative aspect-square w-[min(276px,calc(100vw-2rem))] touch-none select-none rounded-full border border-neutral-800/80 bg-converter-surface shadow-[0_36px_80px_-14px_rgba(0,0,0,0.85),0_14px_32px_-8px_rgba(0,0,0,0.6),0_2px_6px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.05)] sm:w-[340px]"
+          className="relative aspect-square w-[min(276px,calc(100vw-2rem))] touch-none select-none rounded-full bg-converter-surface shadow-[0_32px_76px_-12px_rgba(0,0,0,0.9),0_14px_32px_-8px_rgba(0,0,0,0.7),0_4px_10px_rgba(0,0,0,0.5)] sm:w-[340px]"
         >
           <svg
             viewBox={`0 0 ${DIAL_SIZE} ${DIAL_SIZE}`}
