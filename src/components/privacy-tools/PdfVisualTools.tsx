@@ -426,7 +426,7 @@ function ImageRegionEditor({
     ctx.drawImage(img, 0, 0)
     for (const b of boxes) applyBoxEffect(ctx, img, b, mode, strength)
     if (draft) {
-      ctx.strokeStyle = '#d7f51b'
+      ctx.strokeStyle = '#fafafa'
       ctx.lineWidth = Math.max(2, img.naturalWidth / 300)
       ctx.strokeRect(draft.x, draft.y, draft.w, draft.h)
     }

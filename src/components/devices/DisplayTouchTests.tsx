@@ -345,7 +345,7 @@ interface TouchPoint {
   color: string
 }
 
-const TOUCH_PALETTE = ['#fcd34d', '#38bdf8', '#f472b6', '#34d399', '#fb923c', '#a78bfa']
+const TOUCH_PALETTE = ['#e4e4e7', '#38bdf8', '#f472b6', '#34d399', '#818cf8', '#a1a1aa']
 
 export function TouchscreenTester() {
   const [activePoints, setActivePoints] = useState<TouchPoint[]>([])

@@ -53,7 +53,7 @@ const CRITICAL_CSS = `
     .s-shell summary { cursor: pointer; color: #e8e8e3; font-size: .875rem; font-weight: 500; }
     .s-links { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .25rem 1rem; }
     .s-links a { color: #d4d4cd; text-decoration: none; font-size: .875rem; }
-    .s-links a:hover { color: #d7f51b; }
+    .s-links a:hover { color: #ffffff; }
     .s-foot { border-top: 1px solid #262624; margin-top: 3rem; padding-top: 1rem; font-size: .75rem; color: #82827a; display: flex; flex-wrap: wrap; gap: .75rem 1rem; }
     .s-foot a { color: #82827a; }
 `

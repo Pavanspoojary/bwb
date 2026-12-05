@@ -284,24 +284,64 @@ export function BwbHub() {
 
   return (
     <>
-      <section className="hub-hero" aria-labelledby="hub-heading">
-        <div className="hub-hero__inner mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="hub-hero__copy">
-            <h1 id="hub-heading" className="hub-hero__title">
-              Your browser.<br />Your toolkit.
-            </h1>
-            <p className="hub-hero__intro">
-              Convert files, test devices, prep ID photos, and protect sensitive documents.
+      <section className="border-b border-neutral-800/70" aria-labelledby="hub-heading">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-6">
+            <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-400">
+              Local-first browser suite
             </p>
-            <a href="#tool-directory" className="hub-hero__cta">Explore all tools</a>
+            <h1
+              id="hub-heading"
+              className="text-[clamp(2.5rem,5.5vw,4.25rem)] font-semibold leading-[1.03] tracking-[-0.045em] text-neutral-100"
+            >
+              Your browser.
+              <br />
+              Your toolkit.
+            </h1>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-neutral-400 sm:text-base">
+              Convert files, test hardware, prep ID photos, and protect sensitive documents. Zero uploads, zero signups.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <a
+                href="#tool-directory"
+                className="inline-flex items-center gap-2 rounded-lg bg-brand-accent px-4 py-2.5 text-xs font-semibold text-brand-ink transition-[background-color,transform] duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+              >
+                <span>Explore tools</span>
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </a>
+              <Link
+                to="/converter/"
+                className="inline-flex items-center gap-2 rounded-lg border border-neutral-800 bg-converter-surface px-4 py-2.5 text-xs font-medium text-neutral-200 transition-[border-color,background-color,transform] duration-150 ease-out hover:border-neutral-700 hover:bg-neutral-900 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+              >
+                Open File Converter
+              </Link>
+            </div>
           </div>
-          <nav className="hub-featured" aria-label="Featured tools">
-            <ul>
-              {FEATURED_TOOLS.map(({ id, to, icon: Icon, featuredLabel }) => (
+
+          <nav className="lg:col-span-6" aria-label="Featured suites">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {FEATURED_TOOLS.map(({ id, to, icon: Icon, featuredLabel, description }, idx) => (
                 <li key={id}>
-                  <Link to={to}>
-                    <Icon size={24} strokeWidth={1.6} aria-hidden="true" />
-                    <span>{featuredLabel}</span>
+                  <Link
+                    to={to}
+                    className="bwb-card group flex h-full flex-col justify-between gap-5 rounded-xl border border-neutral-800/90 bg-converter-surface p-5 transition-[border-color,background-color] duration-150 ease-out hover:border-neutral-700 hover:bg-neutral-900/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="grid size-9 place-items-center rounded-lg border border-neutral-800 bg-neutral-900/80 text-neutral-200 transition-colors duration-150 group-hover:border-neutral-700 group-hover:text-neutral-100">
+                        <Icon className="size-4" strokeWidth={1.6} aria-hidden="true" />
+                      </span>
+                      <span className="font-mono text-[11px] text-neutral-500">0{idx + 1}</span>
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold tracking-tight text-neutral-100">{featuredLabel}</span>
+                        <ArrowUpRight
+                          className="size-3.5 text-neutral-500 transition-[color,transform] duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-neutral-200"
+                          aria-hidden="true"
+                        />
+                      </div>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-neutral-400">{description}</p>
+                    </div>
                   </Link>
                 </li>
               ))}
@@ -310,56 +350,92 @@ export function BwbHub() {
         </div>
       </section>
 
-      <section id="tool-directory" tabIndex={-1} className="hub-directory mx-auto max-w-6xl px-5 sm:px-8" aria-labelledby="tools-heading">
-        <div className="hub-directory__header">
-          <h2 id="tools-heading">Find a tool</h2>
-          <label className="hub-directory__search">
-            <Search size={19} aria-hidden="true" />
+      <section id="tool-directory" tabIndex={-1} className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16" aria-labelledby="tools-heading">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 id="tools-heading" className="text-xl font-semibold tracking-tight text-neutral-100 sm:text-2xl">
+              All tools
+            </h2>
+            <p className="mt-1 text-xs text-neutral-400">
+              {visibleTools.length} {visibleTools.length === 1 ? 'tool' : 'tools'} available locally in your browser.
+            </p>
+          </div>
+          <label className="flex w-full items-center gap-2.5 rounded-lg border border-neutral-800 bg-converter-surface px-3.5 py-2 text-neutral-400 transition-colors focus-within:border-neutral-600 sm:w-72">
+            <Search className="size-4 shrink-0 text-neutral-500" aria-hidden="true" />
             <span className="sr-only">Search tools</span>
             <input
               ref={searchRef}
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by format or tool"
+              placeholder="Find a tool..."
               aria-keyshortcuts="Meta+K Control+K"
+              className="w-full min-w-0 bg-transparent text-xs text-neutral-100 placeholder:text-neutral-500 focus-visible:outline-none"
             />
-            <kbd>⌘ / Ctrl K</kbd>
+            <kbd className="hidden shrink-0 rounded border border-neutral-800 bg-neutral-900 px-1.5 py-0.5 font-mono text-[10px] text-neutral-400 sm:inline-block">
+              ⌘K
+            </kbd>
           </label>
         </div>
 
-        <div className="hub-directory__filters" role="group" aria-label="Filter tools by category">
-          {FILTERS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={filter === item.id}
-              onClick={() => setFilter(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
+        <div className="mt-5 flex flex-wrap gap-1.5" role="group" aria-label="Filter tools by category">
+          {FILTERS.map((item) => {
+            const active = filter === item.id
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setFilter(item.id)}
+                className={`bwb-pill rounded-full px-3.5 py-1.5 text-xs font-medium transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal ${
+                  active
+                    ? 'bg-brand-accent font-semibold text-brand-ink'
+                    : 'border border-neutral-800 bg-converter-surface text-neutral-400 hover:border-neutral-700 hover:text-neutral-100'
+                }`}
+              >
+                {item.label}
+              </button>
+            )
+          })}
         </div>
 
         {visibleTools.length > 0 ? (
-          <ul className="hub-directory__list">
+          <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {visibleTools.map(({ id, icon: Icon, to, title, description }) => (
               <li key={id}>
-                <Link to={to} className="hub-directory__tool">
-                  <span className="hub-directory__icon"><Icon size={21} strokeWidth={1.65} aria-hidden="true" /></span>
-                  <div>
-                    <h3>{title}</h3>
-                    <span className="hub-directory__description">{description}</span>
+                <Link
+                  to={to}
+                  className="bwb-card group flex h-full items-start gap-3.5 rounded-xl border border-neutral-800/80 bg-converter-surface p-4 transition-[border-color,background-color] duration-150 ease-out hover:border-neutral-700 hover:bg-neutral-900/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+                >
+                  <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border border-neutral-800 bg-neutral-900/80 text-neutral-300 transition-colors duration-150 group-hover:border-neutral-700 group-hover:text-neutral-100">
+                    <Icon className="size-4" strokeWidth={1.6} aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="truncate text-sm font-semibold tracking-tight text-neutral-100">{title}</h3>
+                      <ArrowUpRight
+                        className="size-3.5 shrink-0 text-neutral-500 transition-[color,transform] duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-neutral-200"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-neutral-400">{description}</p>
                   </div>
-                  <ArrowUpRight size={19} aria-hidden="true" />
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
-          <div className="hub-directory__empty">
-            <p role="status">No matching tools.</p>
-            <button type="button" onClick={() => { setQuery(''); setFilter('all'); searchRef.current?.focus() }}>
+          <div className="mt-6 rounded-xl border border-neutral-800 bg-converter-surface p-8 text-center">
+            <p role="status" className="text-sm text-neutral-400">No matching tools.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('')
+                setFilter('all')
+                searchRef.current?.focus()
+              }}
+              className="mt-3 rounded-md border border-neutral-800 px-3 py-1.5 text-xs font-medium text-neutral-200 hover:border-neutral-700"
+            >
               Reset filters
             </button>
           </div>

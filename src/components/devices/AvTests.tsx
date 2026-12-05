@@ -86,7 +86,7 @@ export function MicrophoneTester() {
           if (ctx) {
             ctx.fillStyle = '#0c0c0b'
             ctx.fillRect(0, 0, canvas.width, canvas.height)
-            ctx.strokeStyle = '#fcd34d'
+            ctx.strokeStyle = '#e4e4e7'
             ctx.lineWidth = 2
             ctx.beginPath()
             const slice = canvas.width / data.length

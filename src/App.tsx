@@ -95,8 +95,8 @@ export function App() {
   return (
     <div className={`min-h-screen bg-converter-ground text-neutral-100 ${theme === 'dark' ? 'scheme-dark' : 'scheme-light'}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-brand-accent focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-ink">Skip to content</a>
-      <header className="site-header border-b border-neutral-800">
-        <div className="mx-auto flex min-h-18 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+      <header className="sticky top-0 z-30 border-b border-neutral-800/70 bg-converter-ground/85 backdrop-blur-md">
+        <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link to="/" className="flex items-center gap-2 rounded text-sm font-semibold">
             <span className="text-brand-signal"><BwbMark /></span>
             <span className="sr-only min-[360px]:not-sr-only">BuiltWhileBroke</span>
@@ -204,7 +204,7 @@ export function App() {
                     to="/about/"
                     role="menuitem"
                     onClick={() => setMenuOpen(false)}
-                    className="block rounded-md px-3 py-2 text-xs text-neutral-300 hover:bg-neutral-900 hover:text-amber-200"
+                    className="block rounded-md px-3 py-2 text-xs text-neutral-300 hover:bg-neutral-900 hover:text-brand-signal"
                   >
                     About BuiltWhileBroke
                   </Link>
