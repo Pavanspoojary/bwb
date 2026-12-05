@@ -137,6 +137,7 @@ test('the sitemap contains exactly the indexable pages', () => {
   const robots = robotsTxt()
   assert.match(robots, /Sitemap: https?:\/\/[^\s]+\/sitemap\.xml/)
   assert.match(robots, /User-agent: \*/)
+  assert.match(robots, /Content-Signal: ai-train=yes, search=yes, ai-input=yes/)
   assert.match(robots, /User-agent: OAI-SearchBot/)
   assert.match(robots, /User-agent: PerplexityBot/)
   assert.match(robots, /User-agent: Claude-SearchBot/)

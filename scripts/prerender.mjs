@@ -225,6 +225,7 @@ export function robotsTxt() {
   return `# ${SITE_NAME} — free, local-first browser toolkit
 User-agent: *
 Allow: /
+Content-Signal: ai-train=yes, search=yes, ai-input=yes
 
 # AI Search & Citation Crawlers
 User-agent: OAI-SearchBot
