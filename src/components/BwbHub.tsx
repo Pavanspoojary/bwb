@@ -462,40 +462,57 @@ export function BwbHub() {
   }, [query])
 
   const handleDialPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return
     const rect = dialRef.current?.getBoundingClientRect()
     if (!rect) return
     const dx = e.clientX - (rect.left + rect.width / 2)
     const dy = e.clientY - (rect.top + rect.height / 2)
     const dist = Math.hypot(dx, dy)
-    if (dist < DIAL_INNER_R * 0.55) return
+    if (dist < (rect.width * (DIAL_INNER_R / DIAL_SIZE)) * 0.55) return
     let angle = (Math.atan2(dy, dx) * 180) / Math.PI + 90
     if (angle < 0) angle += 360
     const idx = Math.round(angle / DIAL_STEP) % DIAL_SECTORS.length
     setActiveIndex(idx)
   }
 
+  const handleDialClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = dialRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const dx = e.clientX - (rect.left + rect.width / 2)
+    const dy = e.clientY - (rect.top + rect.height / 2)
+    const dist = Math.hypot(dx, dy)
+    const innerPx = rect.width * (DIAL_INNER_R / DIAL_SIZE)
+    if (dist < innerPx) return
+    let angle = (Math.atan2(dy, dx) * 180) / Math.PI + 90
+    if (angle < 0) angle += 360
+    const idx = Math.round(angle / DIAL_STEP) % DIAL_SECTORS.length
+    if (idx !== activeIndex) {
+      e.preventDefault()
+      setActiveIndex(idx)
+    }
+  }
+
   const active = DIAL_SECTORS[activeIndex]
   const dotAngle = activeIndex * DIAL_STEP
+  const hubPct = `${((DIAL_INNER_R * 2) / DIAL_SIZE) * 100}%`
 
   return (
     <section
       id="tool-directory"
       tabIndex={-1}
       aria-label="Interactive toolkit dial"
-      className="mx-auto flex min-h-[calc(100vh-4.5rem)] max-w-5xl flex-col items-center justify-center gap-8 px-5 py-6 sm:px-8"
+      className="mx-auto flex min-h-[calc(100dvh-4.5rem)] max-w-5xl flex-col items-center justify-center gap-6 px-4 py-4 sm:gap-8 sm:px-8 sm:py-6"
     >
-      <div className="grid w-full items-center justify-items-center gap-10 lg:grid-cols-[auto_380px] lg:justify-center lg:gap-14">
+      <div className="grid w-full items-center justify-items-center gap-6 sm:gap-10 lg:grid-cols-[auto_380px] lg:justify-center lg:gap-14">
         <div
           ref={dialRef}
           onPointerMove={handleDialPointerMove}
-          style={{ width: DIAL_SIZE, height: DIAL_SIZE }}
-          className="relative max-w-full select-none rounded-full border border-neutral-800/90 bg-converter-surface/75 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.55)]"
+          onClick={handleDialClick}
+          className="relative aspect-square w-[min(276px,calc(100vw-2rem))] select-none rounded-full border border-neutral-800/90 bg-converter-surface/75 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.55)] sm:w-[340px]"
         >
           <svg
-            width={DIAL_SIZE}
-            height={DIAL_SIZE}
             viewBox={`0 0 ${DIAL_SIZE} ${DIAL_SIZE}`}
-            className="pointer-events-none absolute inset-0"
+            className="pointer-events-none absolute inset-0 h-full w-full"
             aria-hidden="true"
           >
             {Array.from({ length: 32 }).map((_, i) => {
@@ -544,16 +561,22 @@ export function BwbHub() {
                 aria-label={`${sector.label} — ${sector.suite}`}
                 onMouseEnter={() => setActiveIndex(idx)}
                 onFocus={() => setActiveIndex(idx)}
+                onClick={(e) => {
+                  if (!isActive) {
+                    e.preventDefault()
+                    setActiveIndex(idx)
+                  }
+                }}
                 style={{
-                  left: pos.x,
-                  top: pos.y,
+                  left: `${(pos.x / DIAL_SIZE) * 100}%`,
+                  top: `${(pos.y / DIAL_SIZE) * 100}%`,
                   transform: 'translate(-50%, -50%)',
                 }}
-                className={`absolute flex size-12 flex-col items-center justify-center rounded-full transition-[color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal ${
+                className={`absolute flex size-10 flex-col items-center justify-center rounded-full transition-[color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal sm:size-12 ${
                   isActive ? 'scale-110 text-neutral-100' : 'text-neutral-500 hover:text-neutral-200'
                 }`}
               >
-                <Icon className="size-[19px]" strokeWidth={1.65} aria-hidden="true" />
+                <Icon className="size-[17px] sm:size-[19px]" strokeWidth={1.65} aria-hidden="true" />
               </Link>
             )
           })}
@@ -561,7 +584,7 @@ export function BwbHub() {
           <Link
             to={active.to}
             aria-label={`Open ${active.label}`}
-            style={{ width: DIAL_INNER_R * 2, height: DIAL_INNER_R * 2 }}
+            style={{ width: hubPct, height: hubPct }}
             className="group absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-neutral-800 bg-converter-ground/95 shadow-inner transition-colors hover:border-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
           >
             <div
@@ -569,15 +592,15 @@ export function BwbHub() {
               className="pointer-events-none absolute inset-0 transition-transform duration-150 ease-out"
             >
               <span
-                style={{ top: DIAL_INNER_R - DIAL_DOT_R - 2.5 }}
+                style={{ top: `${((DIAL_INNER_R - DIAL_DOT_R - 2.5) / (DIAL_INNER_R * 2)) * 100}%` }}
                 className="absolute left-1/2 size-[5px] -translate-x-1/2 rounded-full bg-brand-accent"
               />
             </div>
-            <div className="flex h-full w-full flex-col items-center justify-center px-3 text-center">
-              <span className="text-[10px] font-medium tracking-[0.16em] text-neutral-500">
+            <div className="flex h-full w-full flex-col items-center justify-center px-2 text-center">
+              <span className="text-[9.5px] font-medium tracking-[0.16em] text-neutral-500 sm:text-[10px]">
                 {active.index}
               </span>
-              <span className="mt-0.5 text-sm font-medium tracking-[-0.02em] text-neutral-100">
+              <span className="mt-0.5 text-xs font-medium tracking-[-0.02em] text-neutral-100 sm:text-sm">
                 {active.label}
               </span>
             </div>

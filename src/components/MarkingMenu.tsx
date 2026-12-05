@@ -100,12 +100,13 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate }: MarkingM
   if (!open) return null
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return
     const rect = dialRef.current?.getBoundingClientRect()
     if (!rect) return
     const dx = e.clientX - (rect.left + rect.width / 2)
     const dy = e.clientY - (rect.top + rect.height / 2)
     const dist = Math.hypot(dx, dy)
-    if (dist < INNER_R * 0.55) return
+    if (dist < (rect.width * (INNER_R / SIZE)) * 0.55) return
     let angle = (Math.atan2(dy, dx) * 180) / Math.PI + 90
     if (angle < 0) angle += 360
     const idx = Math.round(angle / STEP) % ITEMS.length
@@ -114,6 +115,7 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate }: MarkingM
 
   const activeItem = ITEMS[activeIndex]
   const dotAngle = activeIndex * STEP
+  const hubPct = `${((INNER_R * 2) / SIZE) * 100}%`
 
   return (
     <div
@@ -127,14 +129,11 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate }: MarkingM
         ref={dialRef}
         onClick={(e) => e.stopPropagation()}
         onPointerMove={handlePointerMove}
-        style={{ width: SIZE, height: SIZE }}
-        className="bwb-enter relative select-none rounded-full border border-neutral-800/90 bg-converter-surface/95 shadow-[0_24px_64px_-12px_rgba(0,0,0,0.65)]"
+        className="bwb-enter relative aspect-square w-[min(268px,calc(100vw-2.5rem))] select-none rounded-full border border-neutral-800/90 bg-converter-surface/95 shadow-[0_24px_64px_-12px_rgba(0,0,0,0.65)]"
       >
         <svg
-          width={SIZE}
-          height={SIZE}
           viewBox={`0 0 ${SIZE} ${SIZE}`}
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-0 h-full w-full"
           aria-hidden="true"
         >
           {ITEMS.map((item, idx) => {
@@ -163,10 +162,17 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate }: MarkingM
               to={item.to}
               aria-label={item.label}
               onMouseEnter={() => setActiveIndex(idx)}
-              onClick={() => onClose()}
+              onClick={(e) => {
+                if (!isActive) {
+                  e.preventDefault()
+                  setActiveIndex(idx)
+                  return
+                }
+                onClose()
+              }}
               style={{
-                left: pos.x,
-                top: pos.y,
+                left: `${(pos.x / SIZE) * 100}%`,
+                top: `${(pos.y / SIZE) * 100}%`,
                 transform: 'translate(-50%, -50%)',
               }}
               className={`absolute grid size-10 place-items-center rounded-full transition-[color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal ${
@@ -179,7 +185,7 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate }: MarkingM
         })}
 
         <div
-          style={{ width: INNER_R * 2, height: INNER_R * 2 }}
+          style={{ width: hubPct, height: hubPct }}
           className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-neutral-800 bg-converter-ground/95 shadow-inner"
         >
           <div
@@ -187,7 +193,7 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate }: MarkingM
             className="absolute inset-0 transition-transform duration-150 ease-out"
           >
             <span
-              style={{ top: INNER_R - DOT_R - 2.5 }}
+              style={{ top: `${((INNER_R - DOT_R - 2.5) / (INNER_R * 2)) * 100}%` }}
               className="absolute left-1/2 size-[5px] -translate-x-1/2 rounded-full bg-brand-accent"
             />
           </div>
