@@ -372,93 +372,85 @@ export function BwbHub() {
   return (
     <>
       <section className="bwb-hero-shell" aria-labelledby="hub-heading">
-        <div className="mx-auto max-w-6xl px-5 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-24">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
-            <div className="order-2 space-y-5 lg:order-1 lg:col-span-3 lg:pt-16">
-              <p className="text-sm leading-relaxed text-neutral-300">
-                You drop a file, test a switch, or lock a PDF. Everything runs right inside your browser.
-              </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <Link
-                  to={activeMode.ctaTo}
-                  className="inline-flex items-center rounded-full bg-brand-accent px-5 py-2.5 text-xs font-medium text-brand-ink transition-[background-color,transform] duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+        <div className="mx-auto max-w-3xl px-5 pb-12 pt-14 text-center sm:px-8 sm:pb-16 sm:pt-20">
+          <p className="mb-4 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-400">
+            <span className="bwb-dot-breathe size-1.5 rounded-full bg-neutral-300" aria-hidden="true" />
+            <span>Local-first · 4 suites · Zero uploads</span>
+          </p>
+
+          <h1
+            id="hub-heading"
+            className="text-[clamp(2.5rem,6vw,4.35rem)] font-semibold leading-[1.03] tracking-[-0.045em] text-neutral-100"
+          >
+            A toolkit that
+            <br />
+            stays on your device.
+          </h1>
+
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-neutral-400 sm:text-base">
+            Convert files, test hardware, prep ID photos, and protect sensitive documents directly in your browser.
+          </p>
+
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-2" role="tablist" aria-label="Product suites">
+            {HERO_MODES.map((mode) => {
+              const selected = mode.id === heroMode
+              return (
+                <button
+                  key={mode.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setHeroMode(mode.id)}
+                  className={`bwb-pill rounded-full px-4 py-1.5 text-xs font-medium transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal ${
+                    selected
+                      ? 'bg-brand-accent text-brand-ink'
+                      : 'border border-neutral-800 bg-neutral-900/40 text-neutral-400 hover:border-neutral-700 hover:text-neutral-200'
+                  }`}
                 >
-                  {activeMode.ctaLabel}
-                </Link>
-                <span className="text-xs text-neutral-500">Free to use.</span>
-              </div>
-            </div>
+                  {mode.pill}
+                </button>
+              )
+            })}
+          </div>
 
-            <div className="order-1 lg:order-2 lg:col-span-6">
-              <h1
-                id="hub-heading"
-                className="text-[clamp(2.5rem,5.4vw,4rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-neutral-100"
-              >
-                A toolkit that
-                <br />
-                stays on your device.
-              </h1>
-
-              <div className="mt-7 flex flex-wrap items-center gap-2" role="tablist" aria-label="Product suites">
-                {HERO_MODES.map((mode) => {
-                  const selected = mode.id === heroMode
-                  return (
-                    <button
-                      key={mode.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      onClick={() => setHeroMode(mode.id)}
-                      className={`bwb-pill rounded-full px-4 py-1.5 text-xs font-medium transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal ${
-                        selected
-                          ? 'bg-brand-accent text-brand-ink'
-                          : 'border border-neutral-800 bg-neutral-900/50 text-neutral-400 hover:border-neutral-700 hover:text-neutral-200'
-                      }`}
-                    >
-                      {mode.pill}
-                    </button>
-                  )
-                })}
-              </div>
-
-              <div key={activeMode.id} className="bwb-enter mt-6 space-y-3">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-400">
-                  <span className="inline-flex items-center gap-1.5 text-neutral-200">
-                    <span className="bwb-dot-breathe size-1.5 rounded-full bg-neutral-200" aria-hidden="true" />
-                    BuiltWhileBroke
-                  </span>
+          <div
+            key={activeMode.id}
+            className="bwb-enter mx-auto mt-6 max-w-2xl rounded-2xl border border-neutral-800/80 bg-converter-surface/50 px-5 py-5 text-left sm:px-6"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2 text-xs text-neutral-400">
+                  <span className="font-medium text-neutral-200">{activeMode.heading}</span>
                   <span className="text-neutral-600">·</span>
                   <span>{activeMode.status}</span>
                 </div>
-
-                <p className="font-editorial text-base italic text-neutral-400">
+                <p className="mt-1 font-editorial text-base italic text-neutral-300">
                   {activeMode.prompt}
                 </p>
-
-                <div className="pt-2">
-                  <h2 className="text-lg font-medium tracking-tight text-neutral-100">{activeMode.heading}</h2>
-                  <div className="mt-2.5 flex flex-wrap gap-3">
-                    {activeMode.quickLinks.map((q) => (
-                      <Link
-                        key={q.to}
-                        to={q.to}
-                        className="group inline-flex items-center gap-1.5 border-b border-neutral-700/80 pb-0.5 text-sm text-neutral-300 transition-colors duration-150 hover:border-neutral-300 hover:text-neutral-100"
-                      >
-                        <span>{q.label}</span>
-                        <ArrowUpRight className="size-3.5 text-neutral-500 transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-neutral-200" aria-hidden="true" />
-                      </Link>
-                    ))}
-                  </div>
-                </div>
               </div>
+              <Link
+                to={activeMode.ctaTo}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand-accent px-4 py-2 text-xs font-medium text-brand-ink transition-[background-color,transform] duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+              >
+                <span>{activeMode.ctaLabel}</span>
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </Link>
             </div>
 
-            <div className="order-3 hidden lg:col-span-3 lg:flex lg:justify-end lg:pt-20">
-              <p key={activeMode.id} className="bwb-enter font-editorial text-sm text-neutral-300">
-                <span className="mr-1.5 text-neutral-500">•</span>
-                {activeMode.noteLead}{' '}
-                <span className="text-neutral-500">{activeMode.noteMuted}</span>
-              </p>
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-neutral-800/70 pt-3.5">
+              {activeMode.quickLinks.map((q) => (
+                <Link
+                  key={q.to}
+                  to={q.to}
+                  className="group inline-flex items-center gap-1 text-xs text-neutral-300 transition-colors duration-150 hover:text-neutral-100"
+                >
+                  <span>{q.label}</span>
+                  <ArrowUpRight className="size-3 text-neutral-500 transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-neutral-200" aria-hidden="true" />
+                </Link>
+              ))}
+              <span className="ml-auto hidden font-editorial text-xs text-neutral-500 sm:inline">
+                {activeMode.noteLead} {activeMode.noteMuted}
+              </span>
             </div>
           </div>
         </div>
