@@ -52,10 +52,24 @@ export function App() {
   const page = pageFor(path)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  const closeTimer = useRef<number | null>(null)
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     const saved = typeof window !== 'undefined' ? window.localStorage.getItem('bwb-theme') : null
     return saved === 'dark' ? 'dark' : 'light'
   })
+
+  const openMenu = () => {
+    if (closeTimer.current !== null) {
+      window.clearTimeout(closeTimer.current)
+      closeTimer.current = null
+    }
+    setMenuOpen(true)
+  }
+
+  const scheduleCloseMenu = () => {
+    if (closeTimer.current !== null) window.clearTimeout(closeTimer.current)
+    closeTimer.current = window.setTimeout(() => setMenuOpen(false), 140)
+  }
 
   useEffect(() => {
     setMenuOpen(false)
@@ -102,7 +116,12 @@ export function App() {
             <span className="sr-only min-[360px]:not-sr-only">builtwhilebroke.</span>
           </Link>
           <nav aria-label="Site" className="flex items-center gap-4 text-[13px] text-neutral-400 sm:gap-6">
-            <div ref={menuRef} className="relative">
+            <div
+              ref={menuRef}
+              className="relative"
+              onMouseEnter={openMenu}
+              onMouseLeave={scheduleCloseMenu}
+            >
               <button
                 type="button"
                 aria-haspopup="menu"
@@ -112,17 +131,21 @@ export function App() {
               >
                 <span>Products</span>
                 <ChevronDown
-                  className={`size-3.5 transition-transform duration-150 ${menuOpen ? 'rotate-180' : ''}`}
+                  className={`size-3.5 transition-transform duration-200 ease-out ${menuOpen ? 'rotate-180' : ''}`}
                   aria-hidden="true"
                 />
               </button>
 
-              {menuOpen && (
-                <div
-                  role="menu"
-                  aria-label="BuiltWhileBroke products"
-                  className="absolute right-0 top-full z-30 mt-2 w-64 overflow-hidden rounded-xl border border-neutral-800 bg-converter-surface p-1.5 shadow-xl max-md:right-auto max-md:left-1/2 max-md:-translate-x-1/2"
-                >
+              <div
+                role="menu"
+                aria-label="BuiltWhileBroke products"
+                aria-hidden={!menuOpen}
+                className={`absolute right-0 top-full z-30 mt-2 w-68 origin-top-right overflow-hidden rounded-2xl border border-neutral-800 bg-converter-surface p-1.5 shadow-2xl transition-[opacity,transform] duration-200 ease-out max-md:right-auto max-md:left-1/2 max-md:origin-top max-md:-translate-x-1/2 ${
+                  menuOpen
+                    ? 'pointer-events-auto translate-y-0 scale-100 opacity-100'
+                    : 'pointer-events-none -translate-y-1.5 scale-[0.97] opacity-0'
+                }`}
+              >
                   <Link
                     to="/converter/"
                     role="menuitem"
@@ -204,12 +227,11 @@ export function App() {
                     to="/about/"
                     role="menuitem"
                     onClick={() => setMenuOpen(false)}
-                    className="block rounded-md px-3 py-2 text-xs text-neutral-300 hover:bg-neutral-900 hover:text-brand-signal"
+                    className="block rounded-md px-3 py-2 text-xs text-neutral-300 transition-colors hover:bg-neutral-900 hover:text-brand-signal"
                   >
                     About BuiltWhileBroke
                   </Link>
-                </div>
-              )}
+              </div>
             </div>
 
             <Link to="/converter/" className="hidden rounded py-1.5 transition-colors hover:text-neutral-100 md:inline">Converter</Link>
@@ -244,7 +266,7 @@ export function App() {
                   className="pointer-events-none absolute right-2 top-full mt-2 hidden items-center gap-1.5 text-neutral-400 lg:flex"
                 >
                   <span className="font-hand text-base whitespace-nowrap -rotate-3">Just give it a try</span>
-                  <svg width="26" height="20" viewBox="0 0 26 20" fill="none" className="-mt-2 text-neutral-400">
+                  <svg width="26" height="20" viewBox="0 0 26 20" fill="none" className="bwb-draw-arrow -mt-2 text-neutral-400">
                     <path d="M2 16C10 15 18 11 22 3M22 3L17 4M22 3L23 8" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </div>

@@ -181,7 +181,7 @@ export function IdSuite({ page }: { page?: Page }) {
         })}
       </div>
 
-      <div className="mt-5 rounded-2xl border border-neutral-800 bg-converter-surface p-4 sm:p-6">
+      <div key={activeTool} className="bwb-enter mt-5 rounded-2xl border border-neutral-800 bg-converter-surface p-4 sm:p-6">
         <div className="mb-5 border-b border-neutral-800 pb-4">
           <h2 className="text-lg font-semibold tracking-tight text-neutral-100">{current.label}</h2>
           <p className="mt-1 text-xs text-neutral-400">{current.description}</p>

@@ -421,10 +421,10 @@ export function BwbHub() {
                 })}
               </div>
 
-              <div className="mt-6 space-y-3">
+              <div key={activeMode.id} className="bwb-enter mt-6 space-y-3">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-400">
                   <span className="inline-flex items-center gap-1.5 text-neutral-200">
-                    <span className="size-1.5 rounded-full bg-neutral-200" aria-hidden="true" />
+                    <span className="bwb-dot-breathe size-1.5 rounded-full bg-neutral-200" aria-hidden="true" />
                     BuiltWhileBroke
                   </span>
                   <span className="text-neutral-600">·</span>
@@ -437,15 +437,15 @@ export function BwbHub() {
 
                 <div className="pt-2">
                   <h2 className="text-lg font-medium tracking-tight text-neutral-100">{activeMode.heading}</h2>
-                  <div className="mt-2.5 flex flex-wrap gap-2">
+                  <div className="mt-2.5 flex flex-wrap gap-3">
                     {activeMode.quickLinks.map((q) => (
                       <Link
                         key={q.to}
                         to={q.to}
-                        className="inline-flex items-center gap-1.5 border-b border-neutral-700/80 pb-0.5 text-sm text-neutral-300 transition-colors duration-150 hover:border-neutral-300 hover:text-neutral-100"
+                        className="group inline-flex items-center gap-1.5 border-b border-neutral-700/80 pb-0.5 text-sm text-neutral-300 transition-colors duration-150 hover:border-neutral-300 hover:text-neutral-100"
                       >
                         <span>{q.label}</span>
-                        <ArrowUpRight className="size-3.5 text-neutral-500" aria-hidden="true" />
+                        <ArrowUpRight className="size-3.5 text-neutral-500 transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-neutral-200" aria-hidden="true" />
                       </Link>
                     ))}
                   </div>
@@ -454,7 +454,7 @@ export function BwbHub() {
             </div>
 
             <div className="order-3 hidden lg:col-span-3 lg:flex lg:justify-end lg:pt-20">
-              <p className="font-editorial text-sm text-neutral-300">
+              <p key={activeMode.id} className="bwb-enter font-editorial text-sm text-neutral-300">
                 <span className="mr-1.5 text-neutral-500">•</span>
                 {activeMode.noteLead}{' '}
                 <span className="text-neutral-500">{activeMode.noteMuted}</span>
@@ -514,7 +514,7 @@ export function BwbHub() {
         </div>
 
         {visibleTools.length > 0 ? (
-          <ul className="mt-8 grid grid-cols-1 gap-x-8 divide-y divide-neutral-800/60 border-t border-neutral-800/60 sm:grid-cols-2 lg:grid-cols-3">
+          <ul key={filter} className="bwb-enter mt-8 grid grid-cols-1 gap-x-8 divide-y divide-neutral-800/60 border-t border-neutral-800/60 sm:grid-cols-2 lg:grid-cols-3">
             {visibleTools.map(({ id, icon: Icon, to, title, description }) => (
               <li key={id} className="border-b border-neutral-800/60">
                 <Link
