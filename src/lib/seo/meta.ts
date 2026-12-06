@@ -108,9 +108,9 @@ export function headFor(page: Page): Head {
       url: SITE_URL,
       logo: {
         '@type': 'ImageObject',
-        url: absoluteUrl('/og.png'),
-        width: 1200,
-        height: 630,
+        url: absoluteUrl('/icon-512.png'),
+        width: 512,
+        height: 512,
       },
       description: SITE_TAGLINE,
     }
