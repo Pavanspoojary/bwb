@@ -239,8 +239,17 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
                     ><X className="size-4" /></button>
                   </div>
                   {item.result && (
-                    <a className={`${CONTROL} col-span-2 flex w-fit items-center gap-2 sm:col-span-1`} href={item.result.url} download={item.result.name} aria-label={`Download ${item.result.name}`}>
-                      <Download className="size-4 text-brand-signal" aria-hidden="true" /> Download <span className="text-xs text-neutral-400">{formatBytes(item.result.size)}</span>
+                    <a
+                      className="col-span-2 inline-flex w-fit items-center gap-2 rounded-lg bg-brand-accent px-3.5 py-2 text-sm font-semibold text-brand-ink shadow-sm transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal sm:col-span-1"
+                      href={item.result.url}
+                      download={item.result.name}
+                      aria-label={`Download ${item.result.name}`}
+                    >
+                      <Download className="size-4 shrink-0" aria-hidden="true" />
+                      <span>Download</span>
+                      <span className="border-l border-brand-ink/20 pl-2 text-xs font-medium opacity-75">
+                        {formatBytes(item.result.size)}
+                      </span>
                     </a>
                   )}
                   {active === item.id && <p role="status" className="col-span-2 flex items-center gap-2 text-sm text-neutral-300 sm:col-span-1"><LoaderCircle className="size-4 motion-safe:animate-spin" /> Converting</p>}
