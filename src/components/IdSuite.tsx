@@ -11,7 +11,7 @@ import {
   ScanFace,
   ShieldCheck,
 } from 'lucide-react'
-import { Link, navigate } from '../lib/seo/router'
+import { Link } from '../lib/seo/router'
 import { idToolPath, type Page } from '../lib/seo/pages'
 import {
   PassportPhotoMaker,
@@ -119,11 +119,6 @@ export function IdSuite({ page }: { page?: Page }) {
     }
   }, [page?.idTool])
 
-  const selectTool = (id: IdToolId) => {
-    setActiveTool(id)
-    navigate(idToolPath(id), { keepScroll: true })
-  }
-
   const current = TOOLS.find((t) => t.id === activeTool) ?? TOOLS[0]
 
   return (
@@ -151,17 +146,15 @@ export function IdSuite({ page }: { page?: Page }) {
         </h1>
       </div>
 
-      <div className="flex flex-wrap justify-center gap-1.5" role="tablist" aria-label="ID and exam prep tools">
+      <nav className="flex flex-wrap justify-center gap-1.5" aria-label="ID and exam prep tools">
         {TOOLS.map((tool) => {
           const Icon = tool.icon
           const selected = tool.id === activeTool
           return (
-            <button
+            <Link
               key={tool.id}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => selectTool(tool.id)}
+              to={idToolPath(tool.id)}
+              aria-current={selected ? 'page' : undefined}
               className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal ${
                 selected
                   ? 'bg-brand-accent text-brand-ink'
@@ -170,10 +163,10 @@ export function IdSuite({ page }: { page?: Page }) {
             >
               <Icon className="size-3.5 shrink-0" aria-hidden="true" />
               <span>{tool.short}</span>
-            </button>
+            </Link>
           )
         })}
-      </div>
+      </nav>
 
       <div key={activeTool} className="bwb-enter mt-5 rounded-2xl border border-neutral-800 bg-converter-surface p-4 sm:p-6">
         <div className="mb-5 border-b border-neutral-800 pb-4">
@@ -197,7 +190,7 @@ export function IdSuite({ page }: { page?: Page }) {
       </p>
 
       {page && (page.faqs.length > 0 || page.intro.length > 0) && (
-        <details className="group mt-8 border-t border-neutral-800/70 pt-4">
+        <details open className="group mt-8 border-t border-neutral-800/70 pt-4">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-1 text-xs font-medium uppercase tracking-[0.14em] text-neutral-400 transition-colors hover:text-neutral-100">
             <span>Info</span>
             <ChevronDown className="size-4 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />

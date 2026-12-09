@@ -28,6 +28,7 @@ export function FormatCatalog() {
   const [query, setQuery] = useState('')
   const [pairLimit, setPairLimit] = useState(PAIR_PAGE_SIZE)
   const [formatLimit, setFormatLimit] = useState(FORMAT_PAGE_SIZE)
+  const [showUnavailable, setShowUnavailable] = useState(false)
 
   const needle = query.trim().toLowerCase().replace(/^\./, '')
   const [from, to] = needle.split(/(?:^|\s+)to(?:\s+|$)|\s*(?:->|→)\s*/, 2)
@@ -48,6 +49,7 @@ export function FormatCatalog() {
   const formats = useMemo(() => {
     const matches = new Map<string, typeof FORMATS[number]>()
     for (const format of FORMATS) {
+      if (!showUnavailable && !format.available && !formatQuery) continue
       if (matches.has(format.ext) || (group && group !== format.id)) continue
       if (
         !formatQuery ||
@@ -58,7 +60,7 @@ export function FormatCatalog() {
       ) matches.set(format.ext, format)
     }
     return [...matches.values()]
-  }, [formatQuery, from, group])
+  }, [formatQuery, from, group, showUnavailable])
 
   return (
     <section id="capabilities" className="scroll-mt-6 border-t border-neutral-800 pt-6 sm:pt-8" aria-labelledby="formats-heading">
@@ -120,15 +122,26 @@ export function FormatCatalog() {
           <ChevronDown className="size-4 group-open:rotate-180" aria-hidden="true" />
         </summary>
         <div className="pb-3">
-          <select
-            aria-label="Format family"
-            value={group}
-            onChange={(event) => { setGroup(event.target.value); setFormatLimit(FORMAT_PAGE_SIZE) }}
-            className={`${CONTROL} max-w-full`}
-          >
-            <option value="">All format families</option>
-            {CATALOG.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
-          </select>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <select
+              aria-label="Format family"
+              value={group}
+              onChange={(event) => { setGroup(event.target.value); setFormatLimit(FORMAT_PAGE_SIZE) }}
+              className={`${CONTROL} max-w-full`}
+            >
+              <option value="">All format families</option>
+              {CATALOG.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
+            </select>
+            <label className="flex cursor-pointer items-center gap-2 text-xs text-neutral-400">
+              <input
+                type="checkbox"
+                checked={showUnavailable}
+                onChange={(e) => setShowUnavailable(e.target.checked)}
+                className="accent-brand-accent"
+              />
+              <span>Show unsupported formats</span>
+            </label>
+          </div>
           <ul aria-label="Formats" className="mt-3 grid grid-cols-2 gap-x-3 sm:grid-cols-4">
             {formats.slice(0, formatLimit).map(({ ext, canonical, label, available }) => (
               <li key={ext} className="border-b border-neutral-800">
