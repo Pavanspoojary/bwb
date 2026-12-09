@@ -38,9 +38,33 @@ export function bufferOf(data: Uint8Array): ArrayBuffer {
   return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer
 }
 
-async function inflate(data: Uint8Array) {
+export async function readBoundedBytes(stream: ReadableStream<Uint8Array>, limit: number) {
+  const reader = stream.getReader()
+  const chunks: Uint8Array[] = []
+  let size = 0
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.length
+      if (size > limit) throw new Error('Decompressed data exceeds the browser limit.')
+      chunks.push(value)
+    }
+  } finally {
+    await reader.cancel().catch(() => {})
+  }
+  const data = new Uint8Array(size)
+  let offset = 0
+  for (const chunk of chunks) {
+    data.set(chunk, offset)
+    offset += chunk.length
+  }
+  return data
+}
+
+async function inflate(data: Uint8Array, entrySize: number) {
   const stream = new Blob([bufferOf(data)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))
-  return new Uint8Array(await new Response(stream).arrayBuffer())
+  return readBoundedBytes(stream, entrySize)
 }
 
 async function deflate(data: Uint8Array) {
@@ -76,31 +100,40 @@ export async function readZip(buffer: ArrayBuffer): Promise<ZipEntry[]> {
 
   const decoder = new TextDecoder()
   const entries: ZipEntry[] = []
+  const maxUnpacked = 256 * 1024 * 1024
+  let unpacked = 0
   let offset = directoryOffset
 
   for (let i = 0; i < count; i++) {
-    if (offset + 46 > bytes.length || readU32(view, offset) !== CENTRAL) break
+    if (offset + 46 > eocd || readU32(view, offset) !== CENTRAL) throw new Error('The ZIP directory is truncated or invalid.')
     const flags = readU16(view, offset + 8)
     const method = readU16(view, offset + 10)
+    const checksum = readU32(view, offset + 16)
     const compressedSize = readU32(view, offset + 20)
+    const entrySize = readU32(view, offset + 24)
     const nameLength = readU16(view, offset + 28)
     const extraLength = readU16(view, offset + 30)
     const commentLength = readU16(view, offset + 32)
     const localOffset = readU32(view, offset + 42)
+    if (offset + 46 + nameLength + extraLength + commentLength > eocd) throw new Error('The ZIP directory entry is truncated.')
     const name = decoder.decode(bytes.subarray(offset + 46, offset + 46 + nameLength))
     offset += 46 + nameLength + extraLength + commentLength
 
-    if (name.endsWith('/') || flags & 1) continue
-    if (localOffset + 30 > bytes.length || readU32(view, localOffset) !== LOCAL) continue
+    if (name.endsWith('/')) continue
+    if (flags & 1) throw new Error('This ZIP requires a password.')
+    unpacked += entrySize
+    if (unpacked > maxUnpacked) throw new Error('The unpacked archive exceeds the 256 MB browser limit.')
+    if (localOffset + 30 > directoryOffset || readU32(view, localOffset) !== LOCAL) throw new Error('This ZIP entry is invalid.')
 
     const localNameLength = readU16(view, localOffset + 26)
     const localExtraLength = readU16(view, localOffset + 28)
     const start = localOffset + 30 + localNameLength + localExtraLength
+    if (start + compressedSize > directoryOffset) throw new Error('This ZIP entry is truncated.')
     const raw = bytes.subarray(start, start + compressedSize)
-    if (raw.length === 0 && compressedSize > 0) continue
-
-    if (method === 0) entries.push({ name, data: raw.slice() })
-    else if (method === 8) entries.push({ name, data: await inflate(raw) })
+    if (method !== 0 && method !== 8) throw new Error('This ZIP uses an unsupported compression method.')
+    const data = method === 0 ? raw.slice() : await inflate(raw, entrySize)
+    if (data.length !== entrySize || crc32(data) !== checksum) throw new Error('This ZIP entry is corrupt.')
+    entries.push({ name, data })
   }
 
   if (!entries.length) throw new Error('No readable files were found in this archive.')
