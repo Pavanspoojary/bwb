@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeftRight,
-  ArrowUpRight,
   Camera,
   Gamepad2,
   Keyboard,
@@ -405,38 +404,6 @@ const DIAL_SECTORS: DialSector[] = [
   },
 ]
 
-const DIAL_SIZE = 340
-const DIAL_CENTER = DIAL_SIZE / 2
-const DIAL_INNER_R = 58
-const DIAL_OUTER_R = 170
-const DIAL_ICON_R = 116
-const DIAL_DOT_R = 45
-const DIAL_STEP = 360 / DIAL_SECTORS.length
-
-function dialPolar(cx: number, cy: number, r: number, angleDeg: number) {
-  const rad = ((angleDeg - 90) * Math.PI) / 180
-  return {
-    x: cx + r * Math.cos(rad),
-    y: cy + r * Math.sin(rad),
-  }
-}
-
-function dialWedge(index: number): string {
-  const startAngle = index * DIAL_STEP - DIAL_STEP / 2
-  const endAngle = index * DIAL_STEP + DIAL_STEP / 2
-  const p1 = dialPolar(DIAL_CENTER, DIAL_CENTER, DIAL_OUTER_R, startAngle)
-  const p2 = dialPolar(DIAL_CENTER, DIAL_CENTER, DIAL_OUTER_R, endAngle)
-  const p3 = dialPolar(DIAL_CENTER, DIAL_CENTER, DIAL_INNER_R, endAngle)
-  const p4 = dialPolar(DIAL_CENTER, DIAL_CENTER, DIAL_INNER_R, startAngle)
-  return [
-    `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
-    `A ${DIAL_OUTER_R} ${DIAL_OUTER_R} 0 0 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
-    `L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)}`,
-    `A ${DIAL_INNER_R} ${DIAL_INNER_R} 0 0 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)}`,
-    'Z',
-  ].join(' ')
-}
-
 const prefetched = new Set<string>()
 function prefetchSuite(to: string) {
   if (prefetched.has(to)) return
@@ -444,18 +411,40 @@ function prefetchSuite(to: string) {
   if (to.startsWith('/devices')) void import('./DeviceSuite')
   else if (to.startsWith('/id-tools')) void import('./IdSuite')
   else if (to.startsWith('/privacy-tools')) void import('./PrivacySuite')
+  else if (to.startsWith('/tools')) void import('./ToolsSuite')
+  else if (to.startsWith('/pdf-tools')) void import('./PdfSuite')
   else if (to.startsWith('/converter') || to.startsWith('/convert') || to.startsWith('/format')) {
     void import('./FileConverter')
     void import('./SeoPageView')
   }
 }
 
+function Crosshair({ className }: { className: string }) {
+  return (
+    <span aria-hidden="true" className={`pointer-events-none absolute z-20 text-neutral-600/80 ${className}`}>
+      <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
+        <path d="M5.5 0V11M0 5.5H11" stroke="currentColor" strokeWidth="1" />
+      </svg>
+    </span>
+  )
+}
+
+function RailCrosshairs() {
+  return (
+    <>
+      <Crosshair className="-left-[5.5px] -top-[5.5px]" />
+      <Crosshair className="-right-[5.5px] -top-[5.5px]" />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-px left-1/2 h-px w-screen -translate-x-1/2 bg-neutral-800/70"
+      />
+    </>
+  )
+}
+
 export function BwbHub() {
-  const [activeIndex, setActiveIndex] = useState(0)
   const [query, setQuery] = useState('')
-  const dialRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
-  const wasActiveOnDownRef = useRef(true)
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -470,14 +459,6 @@ export function BwbHub() {
           setQuery('')
           searchRef.current?.blur()
         }
-        return
-      }
-      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-        event.preventDefault()
-        setActiveIndex((prev) => (prev + 1) % DIAL_SECTORS.length)
-      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-        event.preventDefault()
-        setActiveIndex((prev) => (prev - 1 + DIAL_SECTORS.length) % DIAL_SECTORS.length)
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -495,262 +476,123 @@ export function BwbHub() {
     ).slice(0, 6)
   }, [query])
 
-  const sectorFromPoint = (clientX: number, clientY: number): number | null => {
-    const rect = dialRef.current?.getBoundingClientRect()
-    if (!rect) return null
-    const dx = clientX - (rect.left + rect.width / 2)
-    const dy = clientY - (rect.top + rect.height / 2)
-    const dist = Math.hypot(dx, dy)
-    if (dist < (rect.width * (DIAL_INNER_R / DIAL_SIZE)) * 0.85) return null
-    let angle = (Math.atan2(dy, dx) * 180) / Math.PI + 90
-    if (angle < 0) angle += 360
-    return Math.round(angle / DIAL_STEP) % DIAL_SECTORS.length
-  }
-
-  const handleDialPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    const idx = sectorFromPoint(e.clientX, e.clientY)
-    if (idx === null) {
-      wasActiveOnDownRef.current = true
-      return
-    }
-    wasActiveOnDownRef.current = idx === activeIndex
-    if (idx !== activeIndex) {
-      setActiveIndex(idx)
-    }
-  }
-
-  const handleDialPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'touch' && e.buttons === 0) return
-    const idx = sectorFromPoint(e.clientX, e.clientY)
-    if (idx !== null && idx !== activeIndex) {
-      setActiveIndex(idx)
-    }
-  }
-
-  const handleDialClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    const idx = sectorFromPoint(e.clientX, e.clientY)
-    if (idx === null) return
-    if (!wasActiveOnDownRef.current || idx !== activeIndex) {
-      e.preventDefault()
-      setActiveIndex(idx)
-    }
-  }
-
-  const active = DIAL_SECTORS[activeIndex]
-  const dotAngle = activeIndex * DIAL_STEP
-  const hubPct = `${((DIAL_INNER_R * 2) / DIAL_SIZE) * 100}%`
-
-  useEffect(() => {
-    prefetchSuite(active.to)
-  }, [active.to])
-
   return (
     <section
       id="tool-directory"
       tabIndex={-1}
-      aria-label="Interactive toolkit dial"
-      className="mx-auto flex min-h-[calc(100dvh-4.5rem)] max-w-5xl flex-col items-center justify-center gap-6 px-4 py-4 sm:gap-8 sm:px-8 sm:py-6"
+      aria-label="Toolkit directory"
+      className="mx-auto flex min-h-[calc(100dvh-4.5rem)] w-full max-w-6xl flex-col px-4 sm:px-8"
     >
-      <div className="grid w-full items-center justify-items-center gap-6 sm:gap-10 lg:grid-cols-[auto_380px] lg:justify-center lg:gap-14">
-        <div className="relative flex items-center justify-center">
+      <div className="relative flex flex-1 flex-col border-x border-neutral-800/70">
+        {/* Top architectural dot-matrix rail */}
+        <div className="relative">
+          <RailCrosshairs />
           <div
             aria-hidden="true"
             style={{
-              background:
-                'radial-gradient(circle, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.45) 42%, rgba(0,0,0,0.14) 64%, transparent 78%)',
+              backgroundImage: 'radial-gradient(currentColor 0.85px, transparent 0.85px)',
+              backgroundSize: '8px 8px',
             }}
-            className="bwb-dial-shadow pointer-events-none absolute inset-0 translate-y-5 scale-[1.12] rounded-full blur-2xl"
+            className="pointer-events-none absolute inset-0 text-neutral-500/20"
           />
-          <div
-            ref={dialRef}
-            onPointerDown={handleDialPointerDown}
-            onPointerMove={handleDialPointerMove}
-            onClick={handleDialClick}
-            className="relative z-10 aspect-square w-[min(276px,calc(100vw-2rem))] touch-none select-none rounded-full bg-converter-surface sm:w-[340px]"
-          >
-          <svg
-            viewBox={`0 0 ${DIAL_SIZE} ${DIAL_SIZE}`}
-            className="pointer-events-none absolute inset-0 h-full w-full"
-            aria-hidden="true"
-          >
-            {Array.from({ length: 8 }).map((_, i) => {
-              const angle = i * DIAL_STEP
-              const p1 = dialPolar(DIAL_CENTER, DIAL_CENTER, DIAL_OUTER_R - 7, angle)
-              const p2 = dialPolar(DIAL_CENTER, DIAL_CENTER, DIAL_OUTER_R - 2, angle)
-              return (
-                <line
-                  key={i}
-                  x1={p1.x}
-                  y1={p1.y}
-                  x2={p2.x}
-                  y2={p2.y}
-                  stroke="currentColor"
-                  strokeWidth={1}
-                  className="text-neutral-700/70"
-                />
-              )
-            })}
-
-            {DIAL_SECTORS.map((sector, idx) => {
-              const isActive = idx === activeIndex
-              return (
-                <path
-                  key={sector.id}
-                  d={dialWedge(idx)}
-                  className={
-                    isActive
-                      ? 'fill-neutral-100/[0.055] transition-colors duration-150'
-                      : 'fill-transparent transition-colors duration-150'
-                  }
-                />
-              )
-            })}
-          </svg>
-
-          {DIAL_SECTORS.map((sector, idx) => {
-            const Icon = sector.icon
-            const pos = dialPolar(DIAL_CENTER, DIAL_CENTER, DIAL_ICON_R, idx * DIAL_STEP)
-            const isActive = idx === activeIndex
-            return (
-              <Link
-                key={sector.id}
-                to={sector.to}
-                aria-label={`${sector.label} — ${sector.suite}`}
-                onMouseEnter={() => setActiveIndex(idx)}
-                onFocus={() => setActiveIndex(idx)}
-                onClick={(e) => {
-                  if (!wasActiveOnDownRef.current || !isActive) {
-                    e.preventDefault()
-                    setActiveIndex(idx)
-                  }
-                }}
-                style={{
-                  left: `${(pos.x / DIAL_SIZE) * 100}%`,
-                  top: `${(pos.y / DIAL_SIZE) * 100}%`,
-                  transform: 'translate(-50%, -50%)',
-                }}
-                className={`absolute flex size-10 flex-col items-center justify-center rounded-full transition-[color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal sm:size-12 ${
-                  isActive ? 'scale-110 text-neutral-100' : 'text-neutral-500 hover:text-neutral-200'
-                }`}
-              >
-                <Icon className="size-[17px] sm:size-[19px]" strokeWidth={1.65} aria-hidden="true" />
-              </Link>
-            )
-          })}
-
-          <Link
-            to={active.to}
-            aria-label={`Open ${active.label}`}
-            style={{ width: hubPct, height: hubPct }}
-            className="group absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-neutral-800 bg-converter-ground shadow-[0_12px_28px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
-          >
-            <div
-              style={{ transform: `rotate(${dotAngle}deg)` }}
-              className="pointer-events-none absolute inset-0 transition-transform duration-150 ease-out"
-            >
-              <span
-                style={{ top: `${((DIAL_INNER_R - DIAL_DOT_R - 2.5) / (DIAL_INNER_R * 2)) * 100}%` }}
-                className="absolute left-1/2 size-[5px] -translate-x-1/2 rounded-full bg-brand-accent"
-              />
-            </div>
-            <div className="flex h-full w-full flex-col items-center justify-center px-2 text-center">
-              <span className="text-[9.5px] font-medium tracking-[0.16em] text-neutral-500 sm:text-[10px]">
-                {active.index}
-              </span>
-              <span className="mt-0.5 text-xs font-medium tracking-[-0.02em] text-neutral-100 sm:text-sm">
-                {active.label}
-              </span>
-            </div>
-          </Link>
+          <div className="relative flex items-center justify-between px-4 py-2.5 text-[11px] tracking-[0.06em] text-neutral-400 sm:px-6">
+            <span>Free tools. No subscriptions. Your files stay yours.</span>
+            <span className="hidden uppercase tracking-[0.14em] text-neutral-500 sm:inline">Client-side · Zero uploads</span>
           </div>
         </div>
 
-        <div key={active.id} className="bwb-enter w-full max-w-md lg:max-w-none">
-          <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.16em] text-neutral-500">
-            <span>{active.suite}</span>
-            <span>{active.index} / 08</span>
+        {/* Centered suite cards */}
+        <div className="relative flex flex-1 flex-col items-center justify-center px-4 py-8 sm:px-8 sm:py-10">
+          <RailCrosshairs />
+          <div className="mb-7 text-center sm:mb-9">
+            <h1 className="text-[clamp(1.75rem,3.5vw,2.65rem)] font-medium leading-[1.08] tracking-[-0.035em] text-neutral-100">
+              Your browser. Your toolkit.
+            </h1>
+            <p className="mt-2 text-xs text-neutral-400 sm:text-sm">
+              Zero uploads, zero accounts — pick a suite below.
+            </p>
           </div>
 
-          <h1 className="mt-2 text-2xl font-medium tracking-[-0.03em] text-neutral-100">
-            {active.label}
-          </h1>
-          <p className="mt-1.5 text-sm leading-relaxed text-neutral-400">
-            {active.description}
-          </p>
-
-          <ul className="mt-5 divide-y divide-neutral-800/50 border-y border-neutral-800/60">
-            {active.tools.map((tool) => (
-              <li key={tool.to}>
+          <div className="grid w-full max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-3.5">
+            {DIAL_SECTORS.map((sector) => {
+              const Icon = sector.icon
+              return (
                 <Link
-                  to={tool.to}
-                  className="group flex items-center justify-between gap-3 py-2.5 text-sm transition-colors hover:text-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+                  key={sector.id}
+                  to={sector.to}
+                  onMouseEnter={() => prefetchSuite(sector.to)}
+                  onFocus={() => prefetchSuite(sector.to)}
+                  className="group flex flex-col items-center justify-center rounded-xl border border-neutral-800/80 bg-converter-surface/45 px-3.5 py-5 text-center transition-[border-color,background-color,transform] duration-150 hover:border-neutral-600/80 hover:bg-converter-surface active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal sm:px-4 sm:py-6"
                 >
-                  <span className="font-medium text-neutral-200 transition-colors group-hover:text-neutral-100">
-                    {tool.label}
-                  </span>
-                  <span className="flex items-center gap-2 text-xs text-neutral-500">
-                    <span>{tool.hint}</span>
-                    <ArrowUpRight
-                      className="size-3.5 text-neutral-600 transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-neutral-100"
-                      aria-hidden="true"
-                    />
-                  </span>
+                  <Icon
+                    className="size-4 text-neutral-400 transition-colors group-hover:text-brand-signal"
+                    strokeWidth={1.7}
+                    aria-hidden="true"
+                  />
+                  <div className="mt-3">
+                    <div className="text-sm font-medium tracking-[-0.015em] text-neutral-100">
+                      {sector.label}
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-neutral-400">
+                      {sector.suite}
+                    </div>
+                  </div>
                 </Link>
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-5 flex items-center justify-between gap-3">
-            <Link
-              to={active.to}
-              className="inline-flex items-center gap-1.5 rounded-full bg-brand-accent px-4 py-2 text-xs font-medium text-brand-ink transition-[background-color,transform] duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
-            >
-              <span>{active.ctaLabel}</span>
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            </Link>
-            <span className="text-xs text-neutral-500">Zero uploads · Local-first</span>
+              )
+            })}
           </div>
         </div>
-      </div>
 
-      <div className="relative w-full max-w-md">
-        <label className="flex w-full items-center gap-2.5 rounded-full border border-neutral-800/90 bg-converter-surface/65 px-4 py-2 text-neutral-400 transition-colors focus-within:border-neutral-600">
-          <Search className="size-3.5 shrink-0 text-neutral-500" aria-hidden="true" />
-          <span className="sr-only">Search all tools</span>
-          <input
-            ref={searchRef}
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search all ${HUB_TOOLS.length} utilities...`}
-            aria-keyshortcuts="Meta+K Control+K"
-            className="w-full min-w-0 bg-transparent text-xs text-neutral-100 placeholder:text-neutral-500 focus-visible:outline-none"
+        {/* Bottom architectural search rail */}
+        <div className="relative px-4 py-4 sm:px-6">
+          <RailCrosshairs />
+          <Crosshair className="-bottom-[5.5px] -left-[5.5px]" />
+          <Crosshair className="-bottom-[5.5px] -right-[5.5px]" />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-px left-1/2 h-px w-screen -translate-x-1/2 bg-neutral-800/70"
           />
-          <kbd className="hidden shrink-0 text-[10px] text-neutral-500 sm:inline-block">⌘K</kbd>
-        </label>
 
-        {query.trim() !== '' && (
-          <div className="bwb-enter absolute bottom-full left-0 right-0 z-20 mb-2 overflow-hidden rounded-2xl border border-neutral-800 bg-converter-surface p-1.5 shadow-2xl">
-            {searchResults.length > 0 ? (
-              <ul className="divide-y divide-neutral-800/40">
-                {searchResults.map((tool) => (
-                  <li key={tool.id}>
-                    <Link
-                      to={tool.to}
-                      onClick={() => setQuery('')}
-                      className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-xs transition-colors hover:bg-neutral-900/70"
-                    >
-                      <span className="font-medium text-neutral-100">{tool.title}</span>
-                      <span className="truncate text-neutral-500">{tool.category}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="px-3 py-2.5 text-xs text-neutral-400">No matching tools.</p>
+          <div className="relative mx-auto w-full max-w-md">
+            <label className="flex w-full items-center gap-2.5 rounded-full border border-neutral-800/90 bg-converter-surface/65 px-4 py-2 text-neutral-400 transition-colors focus-within:border-neutral-600">
+              <Search className="size-3.5 shrink-0 text-neutral-500" aria-hidden="true" />
+              <span className="sr-only">Search all tools</span>
+              <input
+                ref={searchRef}
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={`Search all ${HUB_TOOLS.length} utilities...`}
+                aria-keyshortcuts="Meta+K Control+K"
+                className="w-full min-w-0 bg-transparent text-xs text-neutral-100 placeholder:text-neutral-500 focus-visible:outline-none"
+              />
+              <kbd className="hidden shrink-0 text-[10px] text-neutral-500 sm:inline-block">⌘K</kbd>
+            </label>
+
+            {query.trim() !== '' && (
+              <div className="bwb-enter absolute bottom-full left-0 right-0 z-20 mb-2 overflow-hidden rounded-2xl border border-neutral-800 bg-converter-surface p-1.5 shadow-2xl">
+                {searchResults.length > 0 ? (
+                  <ul className="divide-y divide-neutral-800/40">
+                    {searchResults.map((tool) => (
+                      <li key={tool.id}>
+                        <Link
+                          to={tool.to}
+                          onClick={() => setQuery('')}
+                          className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-xs transition-colors hover:bg-neutral-900/70"
+                        >
+                          <span className="font-medium text-neutral-100">{tool.title}</span>
+                          <span className="truncate text-neutral-500">{tool.category}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="px-3 py-2.5 text-xs text-neutral-400">No matching tools.</p>
+                )}
+              </div>
             )}
           </div>
-        )}
+        </div>
       </div>
     </section>
   )
