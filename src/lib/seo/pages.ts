@@ -157,7 +157,7 @@ const COMMON: Record<FileCategory, { sources: string[]; targets: string[] }> = {
     targets: ['png', 'jpeg', 'webp', 'avif', 'gif', 'bmp', 'tiff', 'ico', 'pdf', 'jxl', 'jp2', 'tga', 'exr', 'hdr', 'dds', 'pbm', 'xbm', 'xpm', 'wbmp', 'ppm', 'pgm'],
   },
   video: {
-    sources: ['mp4', 'mov', 'mkv', 'webm', 'm4v', 'mpeg', 'ts', 'mts', 'm2ts'],
+    sources: ['avi', 'wmv', 'flv', 'mp4', 'mov', 'mkv', 'webm', 'm4v', 'mpeg', 'ts', 'mts', 'm2ts'],
     targets: ['mp4', 'webm', 'mov', 'mkv', 'm4v', 'mp3', 'wav', 'm4a', 'ogg', 'flac', 'aac'],
   },
   audio: {
@@ -166,10 +166,10 @@ const COMMON: Record<FileCategory, { sources: string[]; targets: string[] }> = {
   },
   document: {
     sources: ['pdf', 'docx', 'doc', 'odt', 'rtf', 'txt', 'md', 'html', 'epub', 'fb2', 'pptx', 'odp', 'pages', 'hwp'],
-    targets: ['pdf', 'txt', 'md', 'html', 'json', 'png', 'jpeg', 'webp'],
+    targets: ['pdf', 'txt', 'md', 'html', 'json', 'png', 'jpeg', 'webp', 'docx', 'odt', 'epub', 'rtf'],
   },
   spreadsheet: {
-    sources: ['xlsx', 'xlsm', 'xls', 'ods', 'ots', 'fods'],
+    sources: ['xls', 'numbers', 'xlsx', 'xlsm', 'ods', 'ots', 'fods'],
     targets: ['csv', 'tsv', 'json', 'md', 'html', 'xml', 'xlsx', 'ods'],
   },
   data: {
@@ -181,7 +181,7 @@ const COMMON: Record<FileCategory, { sources: string[]; targets: string[] }> = {
     targets: ['txt', 'json', 'html', 'md'],
   },
   archive: {
-    sources: ['zip', 'jar', 'apk', 'ipa', 'whl', 'nupkg', 'vsix', 'cbz', 'gz', 'gzip', 'tgz', 'tar'],
+    sources: ['rar', '7z', 'zip', 'jar', 'apk', 'ipa', 'whl', 'nupkg', 'vsix', 'cbz', 'gz', 'gzip', 'tgz', 'tar'],
     targets: ['zip', 'tar', 'tgz', 'gz', 'txt'],
   },
   subtitle: {
@@ -206,7 +206,7 @@ export const POPULAR: [string, string][] = [
   ['png', 'jpeg'], ['jpeg', 'png'], ['heic', 'jpeg'], ['webp', 'png'], ['webp', 'jpeg'],
   ['svg', 'png'], ['avif', 'jpeg'], ['tiff', 'jpeg'], ['bmp', 'png'], ['gif', 'png'],
   ['psd', 'png'], ['cr2', 'jpeg'], ['nef', 'jpeg'], ['dng', 'jpeg'], ['arw', 'jpeg'],
-  ['png', 'pdf'], ['jpeg', 'pdf'], ['pdf', 'png'], ['pdf', 'jpeg'], ['pdf', 'txt'],
+  ['png', 'pdf'], ['jpeg', 'pdf'], ['pdf', 'png'], ['pdf', 'jpeg'], ['pdf', 'txt'], ['pdf', 'docx'],
   ['svg', 'jpeg'], ['png', 'ico'], ['png', 'webp'], ['jpeg', 'webp'], ['ico', 'png'],
   ['mov', 'mp4'], ['mkv', 'mp4'], ['webm', 'mp4'], ['mp4', 'mp3'], ['mp4', 'wav'],
   ['ts', 'mp4'], ['m4v', 'mp4'], ['mp4', 'mov'], ['mov', 'webm'],

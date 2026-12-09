@@ -5,12 +5,13 @@ A hub of lean, local-first web utilities designed for speed, privacy, and zero b
 ## Products
 
 ### 01. All-Type Converter
-Convert files in the browser with 6,224 source-to-output combinations across images, video, audio, documents, spreadsheets, data, email, archives, subtitles, and 3D meshes.
+Convert thousands of format pairs in the browser, including images, video, audio, documents, spreadsheets, data, email, archives, subtitles, and 3D meshes.
 
 - **Files**: Drop a batch, choose a compatible output per file, and download completed conversions. Single-image outputs use the first frame of animated or multi-page images. The image and media engines load on demand.
-- **Video & audio**: MP4, MOV, M4V, MKV, WebM, MPEG-TS, MP3, WAV, M4A, AAC, FLAC, OGG, and MKA input to MP4, MOV, M4V, MKV, WebM, M4A, AAC, OGG, WAV, FLAC, or MP3. Conversion uses WebCodecs, so the browser only offers outputs it can actually encode; MP3 and FLAC output require a source that already uses that codec.
-- **Documents**: PDF, DOCX, ODT, EPUB, FB2, PPTX, ODP, RTF, Markdown, HTML, and text to TXT, Markdown, HTML, JSON, PDF, or the first page as PNG/JPEG/WebP.
-- **Spreadsheets**: XLSX, XLSM, XLTX, ODS, OTS, and FODS to CSV, TSV, JSON, Markdown, HTML, XML, XLSX, or ODS.
+- **Video & audio**: Convert modern and legacy containers such as MP4, WebM, AVI, FLV, WMV, 3GP, AIFF, WMA and CAF. WebCodecs handles compatible tracks and FFmpeg WebAssembly handles additional codecs on demand.
+- **Documents**: Extract document text into DOCX, ODT, EPUB, RTF, Markdown, HTML, JSON, or PDF. PDF image exports use the first page.
+- **Spreadsheets**: Convert Excel, Apple Numbers, OpenDocument, SYLK, DIF and DBF. Exports use stored cell values. Single-sheet formats use the first sheet.
+- **Archives**: Open ZIP, RAR, 7Z, CAB, ISO, DEB and other containers, then export ZIP, TAR, TGZ, GZIP or a listing. Encrypted archives require a compatible tool.
 - **Email & calendars**: EML, EMLX, MBOX, MBX, vCard, and iCalendar to TXT, JSON, Markdown, or HTML.
 - **Data & Code**: Convert JSON, JSON5, JSONC, basic YAML, CSV, TSV, XML, INI, TOML, Properties, `.ENV`, NDJSON, and SQL from files or pasted text.
 - **3D**: OBJ, STL, PLY, glTF, and GLB interchange.
@@ -68,7 +69,7 @@ Long-tail pairs still get a page and are linked internally, but carry
 - `src/lib/seo/copy.ts` — per-format notes, pair hints, category copy, FAQs
 - `src/lib/seo/meta.ts` — title/description/JSON-LD and head updates on client navigation
 - `scripts/prerender.mjs` — static HTML, sitemap, robots, llms.txt
-- `tests/seo.test.mjs` — asserts all 6,224 pairs resolve, indexable pages have unique
+- `tests/seo.test.mjs` — asserts all advertised pairs resolve, indexable pages have unique
   titles/descriptions/canonicals, and the sitemap matches the indexable set
 
 Because page generation reads the same engine lists as the converter UI, adding a

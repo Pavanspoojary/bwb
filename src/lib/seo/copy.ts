@@ -260,24 +260,24 @@ export const CATEGORY_COPY: Record<FileCategory, {
   video: {
     label: 'Video',
     plural: 'videos',
-    engine: 'the WebCodecs hardware pipeline in your browser',
+    engine: 'WebCodecs and FFmpeg WebAssembly',
     limitMb: 300,
-    blurb: 'Transcode clips between MP4, MOV, MKV, WebM and audio-only outputs without uploading a byte.',
+    blurb: 'Convert MP4, MOV, MKV, WebM and legacy formats such as AVI, FLV and WMV on your device.',
     benefits: [
-      'Uses your device’s hardware encoder, so long clips stay fast',
+      'Uses native browser codecs when available',
       'Offers only outputs this browser can actually produce',
       'Extracts the audio track to MP3, WAV, M4A, OGG or FLAC',
       'Handles MPEG-TS, MTS and M2TS camera and broadcast files',
     ],
     notes: [
-      'Available outputs depend on the codecs your browser exposes',
-      'A 300 MB size limit keeps everything in memory on the device',
+      'Software encoding covers additional codecs and can take longer',
+      'Native conversions accept up to 300 MB. Software conversions accept up to 128 MB.',
     ],
   },
   audio: {
     label: 'Audio',
     plural: 'audio files',
-    engine: 'the WebCodecs audio encoders in your browser',
+    engine: 'WebCodecs and FFmpeg WebAssembly',
     limitMb: 300,
     blurb: 'Convert MP3, WAV, M4A, AAC, FLAC, OGG, Opus and MKA without sending your recordings anywhere.',
     benefits: [
@@ -287,7 +287,7 @@ export const CATEGORY_COPY: Record<FileCategory, {
       'No upload means podcasts and voice notes stay private',
     ],
     notes: [
-      'Lossless FLAC output needs a source that already uses the FLAC codec',
+      'FLAC preserves decoded audio samples. It cannot recover detail lost to earlier compression.',
       'Encoding speed follows your device rather than a server queue',
     ],
   },
@@ -296,7 +296,7 @@ export const CATEGORY_COPY: Record<FileCategory, {
     plural: 'documents',
     engine: 'PDF.js and local document parsers',
     limitMb: 100,
-    blurb: 'Pull text, Markdown, HTML or a first-page image out of PDF, Word, OpenDocument, EPUB and slide files.',
+    blurb: 'Export text from PDFs, Word documents, e-books and slides to DOCX, ODT, EPUB, RTF, HTML or Markdown.',
     benefits: [
       'PDF text extraction with page order preserved',
       'Word and OpenDocument headings, lists and tables kept readable',
@@ -304,24 +304,24 @@ export const CATEGORY_COPY: Record<FileCategory, {
       'PDF pages rendered to PNG, JPG or WebP',
     ],
     notes: [
-      'Rebuilt PDFs are clean reading copies, not pixel-perfect layout replicas',
+      'Rebuilt documents and e-books preserve text and use a fresh layout',
       'Image outputs render the first page only',
     ],
   },
   spreadsheet: {
     label: 'Spreadsheet',
     plural: 'spreadsheets',
-    engine: 'local XLSX and ODS parsers',
+    engine: 'local XLSX and ODS parsers with SheetJS for legacy formats',
     limitMb: 100,
-    blurb: 'Turn Excel and OpenDocument workbooks into CSV, TSV, JSON, Markdown, HTML or back into XLSX and ODS.',
+    blurb: 'Convert Excel, Apple Numbers and OpenDocument sheets to XLSX, XLS, XLSB, ODS, CSV, JSON and more.',
     benefits: [
       'Reads shared strings, inline strings and cell types from XLSX',
-      'Converts every sheet, with sheet names preserved',
+      'Multi-sheet exports preserve tabular values and sheet names',
       'Writes clean CSV that quotes commas and newlines correctly',
       'Exports JSON as an array of row objects per sheet',
     ],
     notes: [
-      'Formulas are read as their stored values, exactly as Excel saved them',
+      'Conversions export stored values. CSV, TSV, SYLK, DIF and DBF use the first sheet.',
       'Very large workbooks are still limited to the 100 MB device budget',
     ],
   },
@@ -362,9 +362,9 @@ export const CATEGORY_COPY: Record<FileCategory, {
   archive: {
     label: 'Archive',
     plural: 'archives',
-    engine: 'ZIP, TAR and GZIP support built into the browser',
+    engine: 'native archive codecs and libarchive WebAssembly',
     limitMb: 300,
-    blurb: 'Unpack ZIP, TAR and GZIP files and repack them, or read a full entry listing as text.',
+    blurb: 'Repack ZIP, RAR, 7Z, CAB, ISO, TAR and other archives, or export a file listing.',
     benefits: [
       'Reads ZIP-based packages such as APK, JAR, IPA, WHL, CBZ and VSIX',
       'Repacks between ZIP, TAR, TGZ and GZIP',
@@ -372,7 +372,7 @@ export const CATEGORY_COPY: Record<FileCategory, {
       'Nothing is extracted to a server',
     ],
     notes: [
-      'RAR, 7Z and other proprietary archives are catalogued but not opened',
+      'RAR and 7Z are read-only. Repack their files to ZIP, TAR, TGZ or GZIP.',
       'Archives nested inside archives are converted one level at a time',
     ],
   },
@@ -438,7 +438,7 @@ export function pairQuality(source: string, target: string, category: FileCatego
   }
   if (category === 'video' || category === 'audio') {
     if (source === target) return `${S} is copied without re-encoding when the browser supports the codec.`
-    return `${S} is decoded and re-encoded to ${T} with your device’s hardware codec. Keep the quality slider high for archive copies and lower for small shares.`
+    return `${S} is converted to ${T} on your device with WebCodecs or FFmpeg WebAssembly. Keep the quality slider high for archive copies and lower for small shares.`
   }
   if (category === 'document') {
     if (target === 'png' || target === 'jpeg' || target === 'webp') return `The first page is rasterised from the PDF at your chosen width, so text becomes pixels in ${T}.`
