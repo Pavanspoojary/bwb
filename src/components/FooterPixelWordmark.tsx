@@ -9,6 +9,7 @@ function easeInOutCubic(t: number): number {
 export function FooterPixelWordmark() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const pointerRef = useRef<{ x: number; y: number; active: boolean }>({ x: -1, y: -1, active: false })
+  const wakeupRef = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -27,6 +28,7 @@ export function FooterPixelWordmark() {
     let viewW = 0
     let viewH = 0
     let masks: Float32Array[] = []
+    let visible = true
 
     const samplePhrase = (text: string): Float32Array => {
       offscreen.width = cols
@@ -36,7 +38,6 @@ export function FooterPixelWordmark() {
       offCtx.textAlign = 'center'
       offCtx.textBaseline = 'middle'
 
-      // Start large so text fills edge-to-edge, then clamp to both width and height
       let fontSize = Math.floor(rows * 0.9)
       offCtx.font = `600 ${fontSize}px "Plus Jakarta Sans", system-ui, sans-serif`
       const measured = offCtx.measureText(text).width
@@ -58,33 +59,23 @@ export function FooterPixelWordmark() {
       return mask
     }
 
-    const rebuild = () => {
-      const rect = canvas.getBoundingClientRect()
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      viewW = Math.max(300, Math.round(rect.width))
-      viewH = Math.max(96, Math.round(rect.height))
-      canvas.width = viewW * dpr
-      canvas.height = viewH * dpr
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      cols = Math.max(100, Math.floor(viewW / step))
-      rows = Math.max(28, Math.floor(viewH / step))
-      masks = PHRASES.map((p) => samplePhrase(p))
-    }
-
-    rebuild()
-    const ro = new ResizeObserver(rebuild)
-    ro.observe(canvas)
-
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const holdMs = 3400
     const transMs = 1600
     const cycleMs = holdMs + transMs
     const start = performance.now()
     let raf = 0
+    let timer = 0
+
+    const schedule = () => {
+      if (!visible || raf || timer) return
+      raf = requestAnimationFrame(draw)
+    }
 
     const draw = (now: number) => {
+      raf = 0
       const elapsed = now - start
-      const phraseCount = masks.length
+      const phraseCount = masks.length || 1
       const idx = reducedMotion ? 0 : Math.floor(elapsed / cycleMs) % phraseCount
       const nextIdx = (idx + 1) % phraseCount
       const inCycle = reducedMotion ? 0 : elapsed % cycleMs
@@ -102,7 +93,6 @@ export function FooterPixelWordmark() {
 
       ctx.clearRect(0, 0, viewW, viewH)
 
-      // Subtle background matrix with soft vertical fade at top/bottom edges
       ctx.fillStyle = dim
       for (let r = 0; r < rows; r++) {
         const edgeY = Math.sin((r / (rows - 1)) * Math.PI)
@@ -113,7 +103,6 @@ export function FooterPixelWordmark() {
         }
       }
 
-      // High-detail lit pixels with smooth diagonal wave morph & subtle hover glow
       ctx.fillStyle = accent
       for (let r = 0; r < rows; r++) {
         const y = offsetY + r * step + (step - dot) / 2
@@ -154,15 +143,64 @@ export function FooterPixelWordmark() {
       }
       ctx.globalAlpha = 1
 
-      if (!reducedMotion) {
+      if (reducedMotion || !visible) return
+      if (progress > 0 || ptr.active) {
         raf = requestAnimationFrame(draw)
+      } else {
+        const waitMs = Math.max(16, holdMs - inCycle)
+        timer = window.setTimeout(() => {
+          timer = 0
+          schedule()
+        }, waitMs)
       }
     }
 
-    raf = requestAnimationFrame(draw)
+    const rebuild = () => {
+      const rect = canvas.getBoundingClientRect()
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      viewW = Math.max(300, Math.round(rect.width))
+      viewH = Math.max(96, Math.round(rect.height))
+      canvas.width = viewW * dpr
+      canvas.height = viewH * dpr
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      cols = Math.max(100, Math.floor(viewW / step))
+      rows = Math.max(28, Math.floor(viewH / step))
+      masks = PHRASES.map((p) => samplePhrase(p))
+      schedule()
+    }
+
+    wakeupRef.current = () => {
+      if (timer) {
+        clearTimeout(timer)
+        timer = 0
+      }
+      schedule()
+    }
+
+    rebuild()
+    const ro = new ResizeObserver(rebuild)
+    ro.observe(canvas)
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        visible = entries[0]?.isIntersecting ?? true
+        if (visible) {
+          schedule()
+        } else {
+          if (raf) { cancelAnimationFrame(raf); raf = 0 }
+          if (timer) { clearTimeout(timer); timer = 0 }
+        }
+      },
+      { threshold: 0.01 },
+    )
+    io.observe(canvas)
+
     return () => {
-      cancelAnimationFrame(raf)
+      wakeupRef.current = null
+      if (raf) cancelAnimationFrame(raf)
+      if (timer) clearTimeout(timer)
       ro.disconnect()
+      io.disconnect()
     }
   }, [])
 
@@ -173,9 +211,11 @@ export function FooterPixelWordmark() {
         onPointerMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect()
           pointerRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top, active: true }
+          wakeupRef.current?.()
         }}
         onPointerLeave={() => {
           pointerRef.current.active = false
+          wakeupRef.current?.()
         }}
         className="block h-28 w-full sm:h-40"
       />
