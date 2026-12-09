@@ -13,6 +13,7 @@ const MarkingMenu = lazy(() => import('./components/MarkingMenu').then((m) => ({
 const PdfSuite = lazy(() => import('./components/PdfSuite').then((m) => ({ default: m.PdfSuite })))
 const PrivacySuite = lazy(() => import('./components/PrivacySuite').then((m) => ({ default: m.PrivacySuite })))
 const ToolsSuite = lazy(() => import('./components/ToolsSuite').then((m) => ({ default: m.ToolsSuite })))
+const NotFoundPage = lazy(() => import('./components/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
 const FooterPixelWordmark = lazy(() => import('./components/FooterPixelWordmark').then((m) => ({ default: m.FooterPixelWordmark })))
 const FileConverter = lazy(() => import('./components/FileConverter').then((m) => ({ default: m.FileConverter })))
 const Vectorizer = lazy(() => import('./components/Vectorizer').then((m) => ({ default: m.Vectorizer })))
@@ -211,6 +212,8 @@ export function App() {
             <ToolsSuite page={page} />
           ) : page.kind === 'pdfTools' ? (
             <PdfSuite page={page} />
+          ) : page.kind === 'notFound' ? (
+            <NotFoundPage page={page} />
           ) : (
             <SeoPageView page={page} />
           )}
