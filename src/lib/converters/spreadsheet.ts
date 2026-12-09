@@ -1,11 +1,10 @@
 import { readZip, writeZip, type ZipEntry } from './zip.ts'
 
-import { LEGACY_SPREADSHEETS, type SPREADSHEET_INPUTS, type SPREADSHEET_OUTPUTS } from './file-formats.ts'
+import { isWorkbookOutput, LEGACY_SPREADSHEETS, type LEGACY_WORKBOOK_OUTPUTS, type SPREADSHEET_INPUTS, type SPREADSHEET_OUTPUTS, type WorkbookOutput } from './file-formats.ts'
 
 export type SpreadsheetInput = typeof SPREADSHEET_INPUTS[number]
 export type SpreadsheetOutput = typeof SPREADSHEET_OUTPUTS[number]
-const legacyTargets = ['xls', 'xlsb', 'slk', 'dif', 'dbf', 'fods'] as const
-type LegacyOutput = typeof legacyTargets[number]
+type LegacyOutput = typeof LEGACY_WORKBOOK_OUTPUTS[number]
 type LegacyTask = { buffer: ArrayBuffer } | { sheets: Sheet[]; target: LegacyOutput }
 
 async function legacyWorkbook(task: { buffer: ArrayBuffer }): Promise<Sheet[]>
@@ -340,10 +339,12 @@ function writeOds(sheets: Sheet[]) {
   const content = `<?xml version="1.0" encoding="UTF-8"?>\n<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" office:version="1.2"><office:body><office:spreadsheet>${sheets.map((sheet) =>
     `<table:table table:name="${escapeHtml(sheet.name)}">${sheet.rows.map((row) => `<table:table-row>${row.map(odsCell).join('')}</table:table-row>`).join('')}</table:table>`
   ).join('')}</office:spreadsheet></office:body></office:document-content>`
-  const manifest = `<?xml version="1.0" encoding="UTF-8"?>\n<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.spreadsheet"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/></manifest:manifest>`
+  const styles = '<?xml version="1.0" encoding="UTF-8"?><office:document-styles xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" office:version="1.2"><office:styles/></office:document-styles>'
+  const manifest = `<?xml version="1.0" encoding="UTF-8"?>\n<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.spreadsheet"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/></manifest:manifest>`
   return writeZip([
     { name: 'mimetype', data: encoder.encode('application/vnd.oasis.opendocument.spreadsheet'), store: true },
     { name: 'content.xml', data: encoder.encode(content) },
+    { name: 'styles.xml', data: encoder.encode(styles) },
     { name: 'META-INF/manifest.xml', data: encoder.encode(manifest) },
   ])
 }
@@ -372,8 +373,10 @@ export function sheetFromJson(value: unknown): Sheet {
   return { name: 'Sheet1', rows: [['value'], [cell(value)]] }
 }
 
-export function writeSpreadsheet(sheets: Sheet[], target: 'xlsx' | 'ods') {
-  return target === 'xlsx' ? writeXlsx(sheets) : writeOds(sheets)
+export function writeSpreadsheet(sheets: Sheet[], target: WorkbookOutput) {
+  if (target === 'xlsx') return writeXlsx(sheets)
+  if (target === 'ods') return writeOds(sheets)
+  return legacyWorkbook({ sheets, target })
 }
 
 export async function convertSpreadsheet(
@@ -385,9 +388,7 @@ export async function convertSpreadsheet(
   const sheets = await readSheets(source, buffer)
   if (!sheets.length) throw new Error('This spreadsheet has no readable sheets.')
 
-  if (target === 'xlsx') return writeXlsx(sheets)
-  if (target === 'ods') return writeOds(sheets)
-  if ((legacyTargets as readonly SpreadsheetOutput[]).includes(target)) return legacyWorkbook({ sheets, target: target as LegacyOutput })
+  if (isWorkbookOutput(target)) return writeSpreadsheet(sheets, target)
 
   const text = target === 'csv' ? rowsToCsv(sheets[0].rows, ',')
     : target === 'tsv' ? rowsToCsv(sheets[0].rows, '\t')

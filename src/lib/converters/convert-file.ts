@@ -1,6 +1,6 @@
 import { convertData, type DataFormat } from './data'
 import { convertImageFile, type ImageTargetFormat } from './images'
-import type { FileCategory, ImageOutput, MediaOutput, RasterFormat } from './file-formats'
+import { isWorkbookOutput, type FileCategory, type ImageOutput, type MediaOutput, type RasterFormat } from './file-formats'
 import type { RasterRequest } from './raster'
 
 export interface FileOptions {
@@ -41,12 +41,12 @@ export async function convertFile(file: File, category: FileCategory, source: st
   if (!file.size) throw new Error('This file is empty.')
   if (category === 'data') {
     const input = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer())
-    if (target === 'xlsx' || target === 'ods') {
+    if (isWorkbookOutput(target)) {
       const { sheetFromJson, writeSpreadsheet } = await import('./spreadsheet')
       return writeSpreadsheet([sheetFromJson(JSON.parse(convertData(input, source as DataFormat, 'json')))], target)
     }
     const output = convertData(input, source as DataFormat, target as DataFormat)
-    return new Blob([output], { type: 'text/plain;charset=utf-8' })
+    return new Blob([output], { type: target === 'json' ? 'application/json;charset=utf-8' : 'text/plain;charset=utf-8' })
   }
   if (category === 'audio' || category === 'video') {
     const { convertMedia } = await import('./media')

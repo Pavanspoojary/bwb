@@ -23,6 +23,7 @@ import {
   SUBTITLE_INPUTS,
   DATA_INPUTS,
   formatsFor,
+  isWorkbookOutput,
   normalizeExtension,
 } from '../src/lib/converters/file-formats.ts'
 import { encodeRaster, initRaster } from '../src/lib/converters/raster.ts'
@@ -101,12 +102,13 @@ test('every data pair converts', async () => {
     assert.ok(input, `missing fixture for ${source}`)
     const from = normalizeExtension(source)
     for (const target of formatsFor('data', source)) {
-      if (target === 'xlsx' || target === 'ods') {
+      if (isWorkbookOutput(target)) {
         // Packaged targets go through the spreadsheet writer, exactly like
         // convertFile() in the app.
         const json = JSON.parse(convertData(input, from, 'json'))
         const blob = await writeSpreadsheet([sheetFromJson(json)], target)
-        assert.ok(blob.size > 0, `${source} → ${target}`)
+        const book = readWorkbook(await blob.arrayBuffer(), { type: 'array' })
+        assert.ok(book.Sheets[book.SheetNames[0]]?.['!ref'], `${source} → ${target}`)
       } else {
         assert.ok(convertData(input, from, target).length > 0, `${source} → ${target}`)
       }

@@ -50,7 +50,15 @@ export const DOCUMENT_OUTPUTS = ['pdf', 'txt', 'md', 'html', 'json', 'png', 'jpe
 
 export const LEGACY_SPREADSHEETS = ['xls', 'xlsb', 'xlt', 'numbers', 'slk', 'dif', 'dbf'] as const
 export const SPREADSHEET_INPUTS = ['xlsx', 'xlsm', 'xltx', 'xltm', 'ods', 'ots', 'fods', ...LEGACY_SPREADSHEETS] as const
-export const SPREADSHEET_OUTPUTS = ['csv', 'tsv', 'json', 'md', 'html', 'xml', 'xlsx', 'ods', 'xls', 'xlsb', 'slk', 'dif', 'dbf', 'fods'] as const
+export const LEGACY_WORKBOOK_OUTPUTS = ['xls', 'xlsb', 'slk', 'dif', 'dbf', 'fods'] as const
+export const WORKBOOK_OUTPUTS = ['xlsx', 'ods', ...LEGACY_WORKBOOK_OUTPUTS] as const
+export type WorkbookOutput = typeof WORKBOOK_OUTPUTS[number]
+
+export function isWorkbookOutput(format: string): format is WorkbookOutput {
+  return (WORKBOOK_OUTPUTS as readonly string[]).includes(format)
+}
+
+export const SPREADSHEET_OUTPUTS = ['csv', 'tsv', 'json', 'md', 'html', 'xml', ...WORKBOOK_OUTPUTS] as const
 
 export const DATA_INPUTS = [
   'json', 'json5', 'jsonc', 'csv', 'tsv', 'yaml', 'yml', 'xml', 'env', 'toml',
@@ -58,7 +66,7 @@ export const DATA_INPUTS = [
 ] as const
 export const DATA_OUTPUTS = [
   'json', 'json5', 'jsonc', 'csv', 'tsv', 'yaml', 'xml', 'env', 'toml', 'ini',
-  'properties', 'ndjson', 'sql', 'md', 'html', 'xlsx', 'ods',
+  'properties', 'ndjson', 'sql', 'md', 'html', ...WORKBOOK_OUTPUTS,
 ] as const
 
 export const EMAIL_INPUTS = ['eml', 'emlx', 'mbox', 'mbx', 'vcf', 'vcard', 'ics', 'ical', 'ifb', 'vcs'] as const
@@ -221,7 +229,7 @@ export function formatInfo(nameOrExt: string): FormatInfo | undefined {
 }
 
 /** Formats a source can be turned into right now. */
-export function targetsFor(source: string, category = fileCategory(source)) {
+export function targetsFor(source: string, category = fileCategory(normalizeExtension(source))) {
   return category ? formatsFor(category, source) : []
 }
 
