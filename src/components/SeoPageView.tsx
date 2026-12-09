@@ -173,7 +173,29 @@ export function SeoPageView({ page }: { page: Page }) {
       {!page.format && <LinkGrid page={page} limit={page.kind === 'index' ? 120 : 60} />}
 
       {page.kind === 'about' && (
-        <section aria-labelledby="licenses-heading" className="mt-10 border-t border-neutral-800 pt-7">
+        <>
+          <section aria-labelledby="compare-heading" className="mt-10 border-t border-neutral-800 pt-7">
+            <h2 id="compare-heading" className="text-xl font-semibold tracking-tight">Local-first vs. cloud tools</h2>
+            <div className="mt-4 overflow-x-auto rounded-xl border border-neutral-800">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead className="border-b border-neutral-800 bg-converter-surface text-neutral-300">
+                  <tr>
+                    <th className="px-4 py-2.5 font-medium">Feature</th>
+                    <th className="px-4 py-2.5 font-medium text-brand-signal">BuiltWhileBroke</th>
+                    <th className="px-4 py-2.5 font-medium text-neutral-400">Cloud converters</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-neutral-800/70 text-neutral-300">
+                  <tr><td className="px-4 py-2.5">File uploads</td><td className="px-4 py-2.5 font-medium">Zero (runs in browser)</td><td className="px-4 py-2.5 text-neutral-400">Uploaded to remote servers</td></tr>
+                  <tr><td className="px-4 py-2.5">Daily / file limits</td><td className="px-4 py-2.5 font-medium">No hourly caps</td><td className="px-4 py-2.5 text-neutral-400">Often capped or paywalled</td></tr>
+                  <tr><td className="px-4 py-2.5">Account required</td><td className="px-4 py-2.5 font-medium">None</td><td className="px-4 py-2.5 text-neutral-400">Sign-up for batch or large files</td></tr>
+                  <tr><td className="px-4 py-2.5">Offline support</td><td className="px-4 py-2.5 font-medium">Works offline (PWA)</td><td className="px-4 py-2.5 text-neutral-400">Requires server connection</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section aria-labelledby="licenses-heading" className="mt-10 border-t border-neutral-800 pt-7">
           <h2 id="licenses-heading" className="text-xl font-semibold tracking-tight">Open-source licenses</h2>
           <p className="mt-2 max-w-prose text-sm text-neutral-400">
             BuiltWhileBroke runs client-side engines directly in your browser under their respective open-source licenses:
@@ -193,6 +215,7 @@ export function SeoPageView({ page }: { page: Page }) {
             <li><a className="underline hover:text-white" href="https://mozilla.github.io/pdf.js/">PDF.js (Apache-2.0)</a></li>
           </ul>
         </section>
+        </>
       )}
 
       {!isInfoPage && (
@@ -217,7 +240,29 @@ export function SeoPageView({ page }: { page: Page }) {
       </header>
 
       {page.kind === 'about' && (
-        <section aria-labelledby="licenses-heading" className="mt-10 border-t border-neutral-800 pt-7">
+        <>
+          <section aria-labelledby="compare-heading" className="mt-10 border-t border-neutral-800 pt-7">
+            <h2 id="compare-heading" className="text-xl font-semibold tracking-tight">Local-first vs. cloud tools</h2>
+            <div className="mt-4 overflow-x-auto rounded-xl border border-neutral-800">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead className="border-b border-neutral-800 bg-converter-surface text-neutral-300">
+                  <tr>
+                    <th className="px-4 py-2.5 font-medium">Feature</th>
+                    <th className="px-4 py-2.5 font-medium text-brand-signal">BuiltWhileBroke</th>
+                    <th className="px-4 py-2.5 font-medium text-neutral-400">Cloud converters</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-neutral-800/70 text-neutral-300">
+                  <tr><td className="px-4 py-2.5">File uploads</td><td className="px-4 py-2.5 font-medium">Zero (runs in browser)</td><td className="px-4 py-2.5 text-neutral-400">Uploaded to remote servers</td></tr>
+                  <tr><td className="px-4 py-2.5">Daily / file limits</td><td className="px-4 py-2.5 font-medium">No hourly caps</td><td className="px-4 py-2.5 text-neutral-400">Often capped or paywalled</td></tr>
+                  <tr><td className="px-4 py-2.5">Account required</td><td className="px-4 py-2.5 font-medium">None</td><td className="px-4 py-2.5 text-neutral-400">Sign-up for batch or large files</td></tr>
+                  <tr><td className="px-4 py-2.5">Offline support</td><td className="px-4 py-2.5 font-medium">Works offline (PWA)</td><td className="px-4 py-2.5 text-neutral-400">Requires server connection</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section aria-labelledby="licenses-heading" className="mt-10 border-t border-neutral-800 pt-7">
           <h2 id="licenses-heading" className="text-xl font-semibold tracking-tight">Open-source licenses</h2>
           <p className="mt-2 max-w-prose text-sm text-neutral-400">
             BuiltWhileBroke runs client-side engines directly in your browser under their respective open-source licenses:
@@ -237,6 +282,7 @@ export function SeoPageView({ page }: { page: Page }) {
             <li><a className="underline hover:text-white" href="https://mozilla.github.io/pdf.js/">PDF.js (Apache-2.0)</a></li>
           </ul>
         </section>
+        </>
       )}
 
       {!isInfoPage && (

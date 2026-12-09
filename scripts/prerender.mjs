@@ -105,7 +105,7 @@ function linksHtml(page, limit) {
 export function renderBody(page, { compact = false } = {}) {
   if (page.kind === 'home') {
     const convLabel = `${CONVERSION_COUNT.toLocaleString('en-US')}+`
-    return `${staticHeader()}<main class="s-home"><div class="s-dial-grid"><div class="s-dial"><div class="s-hub"><span>01</span><span>Converter</span></div></div><div class="s-panel"><div class="s-eyebrow"><span>All-type engine</span><span>01 / 08</span></div><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.description)}</p><ul class="s-list"><li><a href="/converter/"><span>File Converter</span><span>${convLabel}</span></a></li><li><a href="/pdf-tools/"><span>PDF Toolkit</span><span>4 tools</span></a></li><li><a href="/tools/"><span>Developer Tools</span><span>8 tools</span></a></li><li><a href="/devices/"><span>Device Testing</span><span>10 tools</span></a></li><li><a href="/id-tools/"><span>ID &amp; Exam Prep</span><span>8 tools</span></a></li><li><a href="/privacy-tools/"><span>Privacy &amp; Security</span><span>10 tools</span></a></li></ul></div></div><details class="s-info"><summary>Info</summary>${faqHtml(page.faqs)}${linksHtml(page, 60)}</details></main>`
+    return `${staticHeader()}<main class="s-home"><div class="s-panel"><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.description)}</p><ul class="s-list"><li><a href="/converter/"><span>File Converter</span><span>${convLabel}</span></a></li><li><a href="/pdf-tools/"><span>PDF Toolkit</span><span>4 tools</span></a></li><li><a href="/tools/"><span>Developer &amp; Everyday Tools</span><span>13 tools</span></a></li><li><a href="/devices/"><span>Device Testing</span><span>10 tools</span></a></li><li><a href="/id-tools/"><span>ID &amp; Exam Prep</span><span>8 tools</span></a></li><li><a href="/privacy-tools/"><span>Privacy &amp; Security</span><span>10 tools</span></a></li></ul></div><details class="s-info"><summary>Info</summary>${faqHtml(page.faqs)}${linksHtml(page, 80)}</details></main>`
   }
 
   const heading = page.pair
@@ -252,7 +252,7 @@ export function llmsTxt(pages = allPages()) {
   const devices = indexable.filter((page) => page.kind === 'devices').slice(0, 12)
   const idTools = indexable.filter((page) => page.kind === 'idTools').slice(0, 10)
   const privacyTools = indexable.filter((page) => page.kind === 'privacyTools').slice(0, 10)
-  const devTools = indexable.filter((page) => page.kind === 'tools').slice(0, 10)
+  const devTools = indexable.filter((page) => page.kind === 'tools').slice(0, 15)
   const pdfTools = indexable.filter((page) => page.kind === 'pdfTools').slice(0, 6)
   const pairs = indexable.filter((page) => page.kind === 'pair' && page.priority >= 0.8).slice(0, 30)
   const formats = indexable.filter((page) => page.kind === 'format').slice(0, 20)
@@ -338,7 +338,7 @@ ${privacyTools.map(detailLine).join('\n')}
 ${pdfTools.map(detailLine).join('\n')}
 
 ## 6. Developer & Everyday Tools (${SITE_URL}/tools/)
-8 browser-native developer and everyday tools (JSON/YAML, QR, Diff, Regex, Hash/JWT, OKLCH Color, Units, Favicon pack):
+13 browser-native developer and everyday tools (JSON/YAML, QR, Diff, Regex, Password, Word Counter, Image Resizer, Screen Recorder, Invoice PDF, Hash/JWT, OKLCH Color, Units, Favicon pack):
 ${devTools.map(detailLine).join('\n')}
 
 ## Technical Guarantees
