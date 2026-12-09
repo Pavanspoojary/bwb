@@ -14,7 +14,7 @@ import { transformText, type TextTransform } from '../lib/converters/text'
 import { parseAndConvertColor } from '../lib/converters/color'
 import { convertUnit, UNIT_GROUPS, type UnitCategory } from '../lib/converters/units'
 
-type WorkbenchTab = 'data' | 'text' | 'color' | 'units'
+export type WorkbenchTab = 'data' | 'text' | 'color' | 'units'
 
 const TABS: { id: WorkbenchTab; label: string; icon: typeof FileCode2 }[] = [
   { id: 'data', label: 'Data & Code', icon: FileCode2 },
@@ -80,16 +80,21 @@ function CopyButton({ value, label = 'Copy' }: { value: string; label?: string }
   )
 }
 
-export function Workbench() {
-  const [activeTab, setActiveTab] = useState<WorkbenchTab>('data')
+export function Workbench({ initialTab = 'data', hideTabs = false }: { initialTab?: WorkbenchTab; hideTabs?: boolean }) {
+  const [activeTab, setActiveTab] = useState<WorkbenchTab>(initialTab)
+
+  useEffect(() => {
+    setActiveTab(initialTab)
+  }, [initialTab])
 
   return (
-    <div className="space-y-5 py-5">
-      <div
-        role="group"
-        aria-label="Utility categories"
-        className="flex flex-wrap gap-1.5"
-      >
+    <div className={hideTabs ? 'space-y-5' : 'space-y-5 py-5'}>
+      {!hideTabs && (
+        <div
+          role="group"
+          aria-label="Utility categories"
+          className="flex flex-wrap gap-1.5"
+        >
       {TABS.map((tab) => {
         const Icon = tab.icon
         const isActive = activeTab === tab.id
@@ -111,6 +116,7 @@ export function Workbench() {
         )
       })}
       </div>
+      )}
 
       <div className="rounded-xl border border-neutral-800/80 bg-neutral-900/90 p-4 sm:p-6">
         {activeTab === 'data' && <DataPanel />}
