@@ -5,11 +5,6 @@ import { applyHead, headFor } from './lib/seo/meta'
 import { usePathname, Link, navigate } from './lib/seo/router'
 import { pageFor } from './lib/seo/pages'
 import { CONVERSION_COUNT } from './lib/converters/file-formats'
-import imageMagickNotice from '../node_modules/@imagemagick/magick-wasm/NOTICE?url'
-import imageTracerLicense from '../node_modules/imagetracerjs/LICENSE?url'
-import imageMagickLicense from '../node_modules/@imagemagick/magick-wasm/LICENSE?url'
-
-import sheetJsLicense from '../node_modules/xlsx/LICENSE?url'
 
 const DeviceSuite = lazy(() => import('./components/DeviceSuite').then((m) => ({ default: m.DeviceSuite })))
 const IdSuite = lazy(() => import('./components/IdSuite').then((m) => ({ default: m.IdSuite })))
@@ -17,6 +12,7 @@ const MarkingMenu = lazy(() => import('./components/MarkingMenu').then((m) => ({
 const PdfSuite = lazy(() => import('./components/PdfSuite').then((m) => ({ default: m.PdfSuite })))
 const PrivacySuite = lazy(() => import('./components/PrivacySuite').then((m) => ({ default: m.PrivacySuite })))
 const ToolsSuite = lazy(() => import('./components/ToolsSuite').then((m) => ({ default: m.ToolsSuite })))
+const FooterPixelWordmark = lazy(() => import('./components/FooterPixelWordmark').then((m) => ({ default: m.FooterPixelWordmark })))
 const FileConverter = lazy(() => import('./components/FileConverter').then((m) => ({ default: m.FileConverter })))
 const Vectorizer = lazy(() => import('./components/Vectorizer').then((m) => ({ default: m.Vectorizer })))
 const FormatCatalog = lazy(() => import('./components/FormatCatalog').then((m) => ({ default: m.FormatCatalog })))
@@ -143,10 +139,11 @@ export function App() {
   const isHub = page.kind === 'home'
 
   return (
-    <div className={`relative z-10 min-h-screen text-neutral-100 ${theme === 'dark' ? 'scheme-dark' : 'scheme-light'}`}>
+    <div className={`relative z-10 min-h-screen overflow-x-clip text-neutral-100 ${theme === 'dark' ? 'scheme-dark' : 'scheme-light'}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-brand-accent focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-ink">Skip to content</a>
-      <header className="sticky top-0 z-30 border-b border-neutral-800/40 bg-converter-ground/80 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+      <header className={isHub ? 'relative z-30' : 'sticky top-0 z-30 border-b border-neutral-800/40 bg-converter-ground/80 backdrop-blur-md'}>
+        <div className={`mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 ${isHub ? 'px-4 sm:px-8' : 'px-5 sm:px-8'}`}>
+          <div className={isHub ? 'flex h-full w-full items-center justify-between border-x border-neutral-800/70 px-4 sm:px-6' : 'flex h-full w-full items-center justify-between'}>
           <Link to="/" className="flex items-center gap-2.5 rounded text-[13.5px] font-medium tracking-[-0.02em] text-neutral-100">
             <BwbMark />
             <span className="sr-only min-[360px]:not-sr-only">builtwhilebroke</span>
@@ -179,6 +176,7 @@ export function App() {
               </span>
             </button>
           </nav>
+          </div>
         </div>
       </header>
 
@@ -217,40 +215,56 @@ export function App() {
         </Suspense>
       </main>
 
-      <footer className={`mx-auto px-5 pb-8 pt-6 text-xs text-neutral-400 sm:px-8 ${isHub ? 'max-w-6xl' : 'max-w-[52rem]'}`}>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-2 border-t border-neutral-800 pt-4">
-          <Link to="/" className="hover:text-white">Home</Link>
-          <Link to="/converter/" className="hover:text-white">All converters</Link>
-          <Link to="/devices/" className="hover:text-white">Device tests</Link>
-          <Link to="/id-tools/" className="hover:text-white">ID & exam prep</Link>
-          <Link to="/privacy-tools/" className="hover:text-white">Privacy suite</Link>
-          <Link to="/pdf-tools/" className="hover:text-white">PDF tools</Link>
-          <Link to="/tools/" className="hover:text-white">Dev tools</Link>
-          <Link to="/format/png/" className="hover:text-white">PNG</Link>
-          <Link to="/format/jpg/" className="hover:text-white">JPG</Link>
-          <Link to="/format/pdf/" className="hover:text-white">PDF</Link>
-          <Link to="/format/mp4/" className="hover:text-white">MP4</Link>
-          <Link to="/format/mp3/" className="hover:text-white">MP3</Link>
-          <Link to="/converter/data/" className="hover:text-white">Data tools</Link>
-          <Link to="/about/" className="hover:text-white">About</Link>
-          <Link to="/privacy/" className="hover:text-white">Privacy</Link>
-        </nav>
-        <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
-          <span>BuiltWhileBroke · local-first file tools</span>
-          <details>
-            <summary className="cursor-pointer hover:text-white">Open-source licenses</summary>
-            <ul className="mt-3 space-y-2">
-              <li className="flex flex-wrap gap-2"><a className="underline" href={imageMagickLicense}>ImageMagick license</a><a className="underline" href={imageMagickNotice}>Notices</a></li>
-              <li><a className="underline" href={imageTracerLicense}>ImageTracerJS (Unlicense)</a></li>
-              <li><a className="underline" href={sheetJsLicense}>SheetJS CE (Apache-2.0)</a></li>
-              <li><a className="underline" href="https://github.com/ofk/libarchive-wasm/tree/v1.2.0">libarchive WebAssembly source</a></li>
-              <li className="flex flex-wrap gap-2">
-                <a className="underline" href="/ffmpeg-core-gpl-2.0.txt">FFmpeg WebAssembly core license</a>
-                <a className="underline" href="https://github.com/ffmpegwasm/ffmpeg.wasm/tree/c3a763857c5e615ae8674715ad5e4f63ff469e9d">Core 0.12.10 source and build scripts</a>
-              </li>
-              <li className="flex flex-wrap gap-2"><a className="underline" href="https://mozilla.github.io/pdf.js/">PDF.js (Apache-2.0)</a></li>
-            </ul>
-          </details>
+      <footer className={`mx-auto text-xs text-neutral-400 ${isHub ? 'w-full max-w-6xl px-4 pb-8 sm:px-8' : 'max-w-[52rem] px-5 pb-8 pt-6 sm:px-8'}`}>
+        <div className={isHub ? 'border-x border-b border-neutral-800/70' : 'border-t border-neutral-800/70'}>
+          <div className={`grid gap-10 pb-8 pt-8 md:grid-cols-[minmax(0,1fr)_auto] ${isHub ? 'px-4 sm:px-6' : ''}`}>
+            <div className="max-w-xs space-y-2.5">
+              <Link to="/" className="inline-flex items-center gap-2 text-sm font-medium tracking-[-0.02em] text-neutral-100">
+                <BwbMark />
+                <span>builtwhilebroke</span>
+              </Link>
+              <p className="text-xs leading-relaxed text-neutral-400">
+                Local-first browser tools for files, PDFs, devices, and privacy. Zero uploads.
+              </p>
+            </div>
+
+            <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3 sm:gap-12">
+              <div className="space-y-2.5">
+                <p className="text-xs font-medium text-neutral-100">Suites</p>
+                <ul className="space-y-2">
+                  <li><Link to="/" className="hover:text-white">Home</Link></li>
+                  <li><Link to="/converter/" className="hover:text-white">All converters</Link></li>
+                  <li><Link to="/pdf-tools/" className="hover:text-white">PDF tools</Link></li>
+                  <li><Link to="/tools/" className="hover:text-white">Dev tools</Link></li>
+                  <li><Link to="/devices/" className="hover:text-white">Device tests</Link></li>
+                  <li><Link to="/id-tools/" className="hover:text-white">ID & exam prep</Link></li>
+                  <li><Link to="/privacy-tools/" className="hover:text-white">Privacy suite</Link></li>
+                </ul>
+              </div>
+              <div className="space-y-2.5">
+                <p className="text-xs font-medium text-neutral-100">Formats</p>
+                <ul className="space-y-2">
+                  <li><Link to="/format/png/" className="hover:text-white">PNG</Link></li>
+                  <li><Link to="/format/jpg/" className="hover:text-white">JPG</Link></li>
+                  <li><Link to="/format/pdf/" className="hover:text-white">PDF</Link></li>
+                  <li><Link to="/format/mp4/" className="hover:text-white">MP4</Link></li>
+                  <li><Link to="/format/mp3/" className="hover:text-white">MP3</Link></li>
+                  <li><Link to="/converter/data/" className="hover:text-white">Data tools</Link></li>
+                </ul>
+              </div>
+              <div className="space-y-2.5">
+                <p className="text-xs font-medium text-neutral-100">Legal</p>
+                <ul className="space-y-2">
+                  <li><Link to="/about/" className="hover:text-white">About</Link></li>
+                  <li><Link to="/privacy/" className="hover:text-white">Privacy policy</Link></li>
+                </ul>
+              </div>
+            </nav>
+          </div>
+
+          <Suspense fallback={<div className="h-28 border-t border-neutral-800/70 sm:h-40" />}>
+            <FooterPixelWordmark />
+          </Suspense>
         </div>
       </footer>
     </div>
