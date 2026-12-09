@@ -1,4 +1,4 @@
-import { useEffect, useState, type AnchorHTMLAttributes, type MouseEvent } from 'react'
+import { startTransition, useEffect, useState, type AnchorHTMLAttributes, type MouseEvent } from 'react'
 import { normalizePath } from './pages.ts'
 
 /**
@@ -14,7 +14,9 @@ export function usePathname() {
 
   useEffect(() => {
     function onPopState() {
-      setPath(normalizePath(window.location.pathname))
+      startTransition(() => {
+        setPath(normalizePath(window.location.pathname))
+      })
     }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)

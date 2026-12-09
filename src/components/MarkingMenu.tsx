@@ -31,6 +31,19 @@ interface MarkingMenuProps {
   onNavigate?: (to: string) => void
 }
 
+const prefetched = new Set<string>()
+function prefetchRoute(to: string) {
+  if (prefetched.has(to)) return
+  prefetched.add(to)
+  if (to.startsWith('/devices')) void import('./DeviceSuite')
+  else if (to.startsWith('/id-tools')) void import('./IdSuite')
+  else if (to.startsWith('/privacy-tools')) void import('./PrivacySuite')
+  else if (to.startsWith('/tools')) void import('./ToolsSuite')
+  else if (to.startsWith('/pdf-tools')) void import('./PdfSuite')
+  else if (to.startsWith('/converter')) void import('./FileConverter')
+  else if (to.startsWith('/about')) void import('./SeoPageView')
+}
+
 export function MarkingMenu({ open, currentPath, onClose, onNavigate }: MarkingMenuProps) {
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
@@ -120,7 +133,11 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate }: MarkingM
                 <li key={item.id}>
                   <Link
                     to={item.to}
-                    onMouseEnter={() => setActiveIndex(idx)}
+                    onMouseEnter={() => {
+                      setActiveIndex(idx)
+                      prefetchRoute(item.to)
+                    }}
+                    onFocus={() => prefetchRoute(item.to)}
                     onClick={onClose}
                     className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors duration-100 ${
                       isActive ? 'bg-neutral-900/80 text-neutral-100' : 'text-neutral-300 hover:bg-neutral-900/60'

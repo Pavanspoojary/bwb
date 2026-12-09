@@ -195,7 +195,16 @@ export function App() {
       )}
 
       <main id="main" className={isHub ? undefined : 'mx-auto max-w-[52rem] px-5 sm:px-8'}>
-        <Suspense fallback={isHub ? null : <div className="py-16 text-center text-xs text-neutral-500">Loading...</div>}>
+        <Suspense
+          fallback={
+            isHub ? null : (
+              <div className="space-y-4 py-12" aria-busy="true" aria-label="Loading page">
+                <div className="mx-auto h-10 w-64 animate-pulse rounded-lg bg-neutral-800/60" />
+                <div className="h-56 animate-pulse rounded-2xl border border-neutral-800/70 bg-converter-surface/60" />
+              </div>
+            )
+          }
+        >
           {isHub ? (
             <BwbHub />
           ) : page.kind === 'index' ? (
