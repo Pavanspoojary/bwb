@@ -116,7 +116,7 @@ test('every live format page lists the conversions for that format', () => {
     const page = BY_PATH.get(formatPath(ext))
     const hrefs = new Set(page.links.map((link) => link.href))
     for (const pair of PAIRS) {
-      if (pair.source === ext) assert.ok(hrefs.has(pairPath(pair.source, pair.target)), `${ext} page misses ${pair.slug}`)
+      if (pair.source === ext || pair.target === ext) assert.ok(hrefs.has(pairPath(pair.source, pair.target)), `${ext} page misses ${pair.slug}`)
     }
     assert.ok(page.faqs.length >= 4, `${ext} page has too few FAQs`)
     assert.ok(page.description.length <= 160)
@@ -230,4 +230,17 @@ test('every indexable page is reachable from the home page by following links', 
   }
   const orphans = INDEXABLE.filter((page) => !seen.has(page.path))
   assert.deepEqual(orphans.map((page) => page.path), [], 'indexable pages with no internal link path')
+})
+
+
+test('JPEG aliases resolve in both directions, and JSON can exchange data with every workbook output', () => {
+  for (const ext of ['jpeg', 'jpe', 'jfif']) {
+    assert.equal(pageFor(`/format/${ext}/`).path, '/format/jpg/')
+    assert.equal(pageFor(`/convert/${ext}-to-png/`).path, '/convert/jpg-to-png/')
+    assert.equal(pageFor(`/convert/png-to-${ext}/`).path, '/convert/png-to-jpg/')
+  }
+  for (const ext of ['xls', 'xlsx', 'xlsb', 'ods', 'fods', 'slk', 'dif', 'dbf']) {
+    assert.equal(pageFor(`/convert/json-to-${ext}/`).kind, 'pair')
+    assert.equal(pageFor(`/convert/${ext}-to-json/`).kind, 'pair')
+  }
 })

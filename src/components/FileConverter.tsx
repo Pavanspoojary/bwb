@@ -5,7 +5,7 @@ import { FILE_GROUPS, IMAGE_OUTPUTS, fileExtension, formatInfo, formatLabel, for
 import { formatBytes } from '../lib/converters/images'
 
 export interface PreferredFormat {
-  source: string
+  source?: string
   target: string
 }
 
@@ -88,14 +88,18 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
       const defaultTarget = category
         ? category === 'document' && source === 'pdf' ? 'png' : FILE_GROUPS[category].default
         : undefined
-      const chosen = preferred && normalizeExtension(preferred.source) === source ? preferred.target : defaultTarget
+      const preferredTarget = preferred && (!preferred.source || normalizeExtension(preferred.source) === source)
+        ? preferred.target
+        : undefined
+      const chosen = preferredTarget && available.includes(preferredTarget) ? preferredTarget : defaultTarget
+      const target = chosen && available.includes(chosen) ? chosen : available[0] ?? ''
       return {
         id: latestId.current++,
         file,
         source,
         category,
-        outputs: available,
-        target: chosen && available.includes(chosen) ? chosen : available[0] ?? '',
+        outputs: source === 'jpeg' ? [...available, 'jpeg'] : available,
+        target: target === 'jpeg' ? 'jpg' : target,
         error: !info
           ? 'This extension is not in the format index yet — add it to the catalog or use a desktop tool.'
           : category
@@ -153,11 +157,11 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
         if (!mounted.current || !item.category) break
         setActive(item.id)
         try {
-          const blob = await convertFile(item.file, item.category, item.source, item.target, options)
+          const blob = await convertFile(item.file, item.category, item.source, normalizeExtension(item.target), options)
           if (!mounted.current) break
           const url = URL.createObjectURL(blob)
           urls.current.add(url)
-          const name = `${item.file.name.slice(0, item.file.name.lastIndexOf('.')) || 'converted'}.${item.target === 'jpeg' ? 'jpg' : item.target}`
+          const name = `${item.file.name.slice(0, item.file.name.lastIndexOf('.')) || 'converted'}.${item.target}`
           updateItem(item, { result: { url, name, size: blob.size }, error: undefined })
         } catch (error) {
           if (mounted.current) updateItem(item, { error: error instanceof Error ? error.message : 'Conversion failed.' })
@@ -224,10 +228,13 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
                         disabled={busy}
                         onChange={(event) => updateItem(item, { target: event.target.value, error: undefined })}
                       >
-                        {item.outputs.map((format) =>
-                          <option key={format} value={format}>{formatLabel(format)}</option>
-                        )}
-                        {item.category === 'image' && (IMAGE_OUTPUTS as readonly string[]).includes(item.source) && <option value={item.source}>{formatLabel(item.source)} (keep)</option>}
+                        {item.outputs.map((format) => format === 'jpeg' ? (
+                          <optgroup key={format} label="JPEG">
+                            <option value="jpg">JPG (.jpg)</option>
+                            <option value="jpeg">JPEG (.jpeg)</option>
+                          </optgroup>
+                        ) : <option key={format} value={format}>{formatLabel(format)}</option>)}
+                        {item.category === 'image' && item.source !== 'jpeg' && (IMAGE_OUTPUTS as readonly string[]).includes(item.source) && <option value={item.source}>{formatLabel(item.source)} (keep)</option>}
                       </select>
                     )}
                     <button
@@ -369,7 +376,7 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
           </>
         )}
       </div>
-      {preferred && <p className="text-center text-sm text-brand-signal" role="status">New {formatLabel(preferred.source)} files will convert to {formatLabel(preferred.target)}.</p>}
+      {preferred?.source && <p className="text-center text-sm text-brand-signal" role="status">New {formatLabel(preferred.source)} files will convert to {formatLabel(preferred.target)}.</p>}
       {items.length > 0 && (
         <div className="flex flex-wrap items-start justify-between gap-3">
           {(hasImage || hasMedia) && (

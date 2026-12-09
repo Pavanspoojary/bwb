@@ -5,7 +5,7 @@ import { FILE_CATEGORIES, FILE_GROUPS, formatLabel, normalizeExtension, type Fil
 import { categoryPath, formatPath, formatSlug, formatFromSlug, pairFromSlug, pairPath, PAIRS, PAIRS_BY_CATEGORY } from '../lib/seo/pages'
 import { Link } from '../lib/seo/router'
 
-const POPULAR = ['png-to-jpg', 'heic-to-jpg', 'pdf-to-png', 'mov-to-mp4', 'mp4-to-mp3', 'csv-to-json']
+const POPULAR = ['png-to-jpg', 'heic-to-jpg', 'pdf-to-png', 'mov-to-mp4', 'mp4-to-mp3', 'jpg-to-png', 'csv-to-json', 'json-to-csv']
   .map(pairFromSlug)
   .filter((pair) => pair !== undefined)
 
@@ -30,15 +30,18 @@ export function FormatCatalog() {
   const [formatLimit, setFormatLimit] = useState(FORMAT_PAGE_SIZE)
 
   const needle = query.trim().toLowerCase().replace(/^\./, '')
-  const [from, to] = needle.split(/\s+to(?:\s+|$)|\s*(?:->|→)\s*/, 2)
+  const [from, to] = needle.split(/(?:^|\s+)to(?:\s+|$)|\s*(?:->|→)\s*/, 2)
     .map((part) => normalizeExtension(part.trim().replace(/^\./, '')))
   const searching = !!needle
   const pairs = useMemo(() => {
     if (!searching) return category ? PAIRS_BY_CATEGORY[category] : POPULAR
     const candidates = category ? PAIRS_BY_CATEGORY[category] : PAIRS
-    return candidates.filter(({ source, target }) => to === undefined
+    const matching = candidates.filter(({ source, target }) => to === undefined
       ? source.includes(from) || target.includes(from)
       : source.includes(from) && target.includes(to))
+    const exactMatches = ({ source, target }: typeof PAIRS[number]) =>
+      Number(source === from) + Number(target === (to ?? from))
+    return matching.sort((a, b) => exactMatches(b) - exactMatches(a))
   }, [category, from, searching, to])
 
   const formatQuery = to === undefined ? needle : ''
@@ -66,7 +69,7 @@ export function FormatCatalog() {
           <span className="sr-only">Search conversions and formats</span>
           <input
             type="search"
-            placeholder="Try PNG to JPG or PDF"
+            placeholder="Try JPEG to PNG or to JSON"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value)

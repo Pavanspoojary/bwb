@@ -2,15 +2,12 @@ import { ArrowRight, ChevronDown, Info } from 'lucide-react'
 import { FileConverter, type PreferredFormat } from './FileConverter'
 import { Link } from '../lib/seo/router.tsx'
 import { formatLabel } from '../lib/converters/file-formats.ts'
-import { PAIRS, type Page } from '../lib/seo/pages.ts'
+import { pairFromSlug, pairPath, pairSlug, sourcesOf, targetsOf, type Page, type PageLink } from '../lib/seo/pages.ts'
 import { SITE_NAME } from '../lib/seo/site.ts'
 
 function preferredFor(page: Page): PreferredFormat | null {
   if (page.pair) return { source: page.pair.source, target: page.pair.target }
-  if (page.format) {
-    const first = PAIRS.find((pair) => pair.source === page.format)
-    if (first) return { source: first.source, target: first.target }
-  }
+  if (page.format) return { target: page.format }
   return null
 }
 
@@ -51,29 +48,62 @@ function FaqList({ page }: { page: Page }) {
   )
 }
 
+function ConversionLinks({ links }: { links: PageLink[] }) {
+  return (
+    <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
+      {links.map((link) => (
+        <li key={`${link.href}-${link.label}`}>
+          <Link to={link.href} className="block rounded px-1.5 py-1.5 text-sm text-neutral-300 hover:bg-neutral-900 hover:text-brand-signal">
+            {link.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function LinkGrid({ page, limit = 48 }: { page: Page; limit?: number }) {
   if (page.links.length === 0) return null
-  const links = page.links.slice(0, limit)
   return (
-    <section aria-labelledby="related-heading" className="mt-10 border-t border-neutral-800 pt-7">
-      <h2 id="related-heading" className="text-xl font-semibold tracking-tight">
-        {page.kind === 'pair' ? 'Related conversions' : page.kind === 'format' ? 'Available conversions' : 'Browse converters'}
+    <section className="mt-10 border-t border-neutral-800 pt-7">
+      <h2 className="text-xl font-semibold tracking-tight">
+        {page.kind === 'pair' ? 'Related conversions' : 'Browse converters'}
       </h2>
-      <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
-        {links.map((link) => (
-          <li key={`${link.href}-${link.label}`}>
-            <Link to={link.href} className="block rounded px-1.5 py-1.5 text-sm text-neutral-300 hover:bg-neutral-900 hover:text-brand-signal">
-              {link.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <ConversionLinks links={page.links.slice(0, limit)} />
     </section>
   )
 }
 
+function FormatDirections({ format }: { format: string }) {
+  const label = format === 'jpeg' ? 'JPG / JPEG' : formatLabel(format)
+  const directions = [
+    { direction: 'from', pairs: targetsOf(format) },
+    { direction: 'to', pairs: sourcesOf(format) },
+  ]
+  return directions.map(({ direction, pairs }) => {
+    const links = pairs.map(({ source, target }) => ({
+      href: pairPath(source, target),
+      label: `${formatLabel(source)} to ${formatLabel(target)}`,
+    }))
+    if (!links.length) return null
+    return (
+      <section key={direction} className="mt-7 border-t border-neutral-800 pt-5">
+        <h2 className="text-lg font-semibold">Convert {direction} {label}</h2>
+        <ConversionLinks links={links.slice(0, 9)} />
+        {links.length > 9 && (
+          <details className="mt-3">
+            <summary className="cursor-pointer text-sm text-brand-signal">More ways to convert {direction} {label}</summary>
+            <ConversionLinks links={links.slice(9)} />
+          </details>
+        )}
+      </section>
+    )
+  })
+}
+
 export function SeoPageView({ page }: { page: Page }) {
   const preferred = preferredFor(page)
+  const reverse = page.pair && pairFromSlug(pairSlug(page.pair.target, page.pair.source))
   const convertHeading = page.pair
     ? `Convert ${formatLabel(page.pair.source)} to ${formatLabel(page.pair.target)}`
     : page.format
@@ -85,6 +115,11 @@ export function SeoPageView({ page }: { page: Page }) {
       <Breadcrumbs page={page} />
       <header>
         <h1 className="text-[clamp(2rem,5vw,3.15rem)] font-medium leading-[1.05] tracking-[-0.035em]">{page.h1}</h1>
+        {reverse && (
+          <Link to={pairPath(reverse.source, reverse.target)} className="mt-3 inline-block text-sm text-neutral-300 underline-offset-4 hover:underline">
+            {formatLabel(reverse.source)} to {formatLabel(reverse.target)}
+          </Link>
+        )}
       </header>
 
       <div className="mt-6">
@@ -94,6 +129,8 @@ export function SeoPageView({ page }: { page: Page }) {
           Zero uploads · 100% private · No account
         </p>
       </div>
+
+      {page.format && <FormatDirections format={page.format} />}
 
       <details className="group mt-8 border-t border-neutral-800/70 pt-4">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-1 text-xs font-medium uppercase tracking-[0.14em] text-neutral-400 transition-colors hover:text-neutral-100">
@@ -154,7 +191,7 @@ export function SeoPageView({ page }: { page: Page }) {
           )}
 
           <FaqList page={page} />
-          <LinkGrid page={page} limit={page.kind === 'index' ? 120 : 60} />
+          {!page.format && <LinkGrid page={page} limit={page.kind === 'index' ? 120 : 60} />}
 
           <p className="mt-8 max-w-prose text-xs leading-relaxed text-neutral-500">
             {SITE_NAME} converts on your device. Read the <Link to="/privacy/" className="underline hover:text-neutral-300">privacy policy</Link> or

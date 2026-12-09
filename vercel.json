@@ -2,6 +2,21 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "routes": [
     {
+      "src": "^/format/(?:jpeg|jpe|jfif)/?$",
+      "status": 308,
+      "headers": { "Location": "/format/jpg/" }
+    },
+    {
+      "src": "^/convert/(?:jpeg|jpe|jfif)-to-([a-z0-9]+)/?$",
+      "status": 308,
+      "headers": { "Location": "/convert/jpg-to-$1/" }
+    },
+    {
+      "src": "^/convert/([a-z0-9]+)-to-(?:jpeg|jpe|jfif)/?$",
+      "status": 308,
+      "headers": { "Location": "/convert/$1-to-jpg/" }
+    },
+    {
       "src": "^/$",
       "has": [{ "type": "header", "key": "accept", "value": ".*text/markdown.*" }],
       "dest": "/index.md",

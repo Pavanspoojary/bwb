@@ -15,6 +15,7 @@ import {
   FILE_CATEGORIES,
   FILE_GROUPS,
   formatLabel,
+  normalizeExtension,
   formatsFor,
   type FileCategory,
 } from '../converters/file-formats.ts'
@@ -130,7 +131,11 @@ export const PAIRS_BY_CATEGORY = FILE_CATEGORIES.reduce((map, category) => {
 }, {} as Record<FileCategory, Pair[]>)
 
 export function pairFromSlug(slug: string) {
-  return PAIR_BY_SLUG.get(slug)
+  const direct = PAIR_BY_SLUG.get(slug)
+  if (direct) return direct
+  const [source, target, extra] = slug.split('-to-')
+  if (!source || !target || extra !== undefined) return undefined
+  return PAIR_BY_SLUG.get(pairSlug(normalizeExtension(source), normalizeExtension(target)))
 }
 
 export const LIVE_FORMATS = Array.from(new Set(PAIRS.flatMap((pair) => [pair.source, pair.target]))).sort()
@@ -138,7 +143,7 @@ export const LIVE_FORMATS = Array.from(new Set(PAIRS.flatMap((pair) => [pair.sou
 const FORMAT_BY_SLUG = new Map(LIVE_FORMATS.map((ext) => [formatSlug(ext), ext]))
 
 export function formatFromSlug(slug: string) {
-  return FORMAT_BY_SLUG.get(slug)
+  return FORMAT_BY_SLUG.get(slug) ?? FORMAT_BY_SLUG.get(formatSlug(normalizeExtension(slug)))
 }
 
 export function targetsOf(source: string) {
@@ -365,7 +370,7 @@ function formatPage(ext: string): Page {
       { label: copy.label, href: categoryPath(category) },
       { label: S, href: formatPath(ext) },
     ],
-    links: linkList.slice(0, 80),
+    links: linkList,
     faqs: [
       {
         q: `What can I convert ${S} to?`,
@@ -387,8 +392,8 @@ function formatPage(ext: string): Page {
       { label: 'Privacy', value: 'Stays on your device' },
     ],
     steps: [
-      `Drop a ${S} file onto the converter, or pick one from your device.`,
-      `Choose ${targets.length ? `an output such as ${formatLabel(targets[0].target)}` : 'the output you want'}.`,
+      `Choose a file you want to convert from or to ${S}.`,
+      'Select the output format.',
       'Download the converted file. Nothing left your device.',
     ],
     benefits: copy.benefits,
