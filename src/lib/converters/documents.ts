@@ -1,5 +1,6 @@
 import type { ImageTargetFormat } from './images.ts'
 import { readZip } from './zip.ts'
+import { writePdfObjects } from './pdf-writer.ts'
 
 export type DocumentInput =
   | 'pdf' | 'txt' | 'text' | 'md' | 'markdown' | 'html' | 'htm' | 'xhtml'
@@ -248,7 +249,7 @@ function buildSimplePdf(text: string): Blob {
     })
     ops.push('ET')
     const stream = ops.join('\n')
-    objects.push(`${contentId} 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj\n`)
+    objects.push(`${contentId} 0 obj\n<< /Length ${new TextEncoder().encode(stream).length} >>\nstream\n${stream}\nendstream\nendobj\n`)
     objects.push(
       `${pageId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${contentId} 0 R >>\nendobj\n`
     )
@@ -256,20 +257,7 @@ function buildSimplePdf(text: string): Blob {
 
   objects[1] = `2 0 obj\n<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>\nendobj\n`
 
-  let pdf = '%PDF-1.4\n'
-  const offsets: number[] = [0]
-  for (const obj of objects) {
-    offsets.push(pdf.length)
-    pdf += obj
-  }
-  const xrefOffset = pdf.length
-  pdf += `xref\n0 ${offsets.length}\n0000000000 65535 f \n`
-  for (let i = 1; i < offsets.length; i++) {
-    pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`
-  }
-  pdf += `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`
-
-  return new Blob([pdf], { type: 'application/pdf' })
+  return writePdfObjects(objects)
 }
 
 export async function convertDocument(

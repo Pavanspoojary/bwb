@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@imagemagick/magick-wasm": "0.0.46",
+    "imagetracerjs": "1.2.6",
     "lucide-react": "^1.85.0",
     "mediabunny": "^1.66.5",
     "pdfjs-dist": "^6.5.438",
