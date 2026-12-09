@@ -3,18 +3,25 @@ import {
   Binary,
   ChevronDown,
   FileCode2,
+  FileText,
   GitCompare,
   ImagePlus,
+  KeyRound,
   LockKeyhole,
   Palette,
   QrCode,
   Regex,
   Scale,
+  Scaling,
+  Text,
+  Video,
 } from 'lucide-react'
 import { Link } from '../lib/seo/router'
 import { toolPath, type Page } from '../lib/seo/pages'
 import { Workbench } from './Workbench'
 import { DiffChecker, FaviconGenerator, QrCodeGenerator, RegexTester } from './tools/DevMiniTools'
+import { ImageResizerTool, PasswordGenerator, WordCounter } from './tools/ProductivityTools'
+import { InvoiceGeneratorTool, ScreenRecorderTool } from './tools/CreatorTools'
 
 export type DevToolId =
   | 'json-formatter'
@@ -25,6 +32,11 @@ export type DevToolId =
   | 'diff-checker'
   | 'regex-tester'
   | 'favicon-generator'
+  | 'password-generator'
+  | 'word-counter'
+  | 'image-resizer'
+  | 'screen-recorder'
+  | 'invoice-generator'
 
 const TOOLS: {
   id: DevToolId
@@ -88,6 +100,41 @@ const TOOLS: {
     short: 'Favicon Pack',
     description: 'Generate favicon.ico, 16–512px PNGs, apple-touch-icon, and manifest in one ZIP.',
     icon: ImagePlus,
+  },
+  {
+    id: 'password-generator',
+    label: 'Password & Passphrase Generator',
+    short: 'Password',
+    description: 'Generate cryptographically random passwords and multi-word passphrases locally.',
+    icon: KeyRound,
+  },
+  {
+    id: 'word-counter',
+    label: 'Word & Character Counter',
+    short: 'Word Counter',
+    description: 'Count words, characters, sentences, paragraphs, and reading time instantly.',
+    icon: Text,
+  },
+  {
+    id: 'image-resizer',
+    label: 'Image Resize & Rotate',
+    short: 'Resize Image',
+    description: 'Resize dimensions with aspect-ratio lock, rotate 90°, and export WebP, JPG, or PNG.',
+    icon: Scaling,
+  },
+  {
+    id: 'screen-recorder',
+    label: 'Screen & Mic Recorder',
+    short: 'Screen Record',
+    description: 'Record screen, window, or browser tab with optional microphone and zero watermarks.',
+    icon: Video,
+  },
+  {
+    id: 'invoice-generator',
+    label: 'Invoice PDF Generator',
+    short: 'Invoice PDF',
+    description: 'Build itemized invoices with tax and currency and download a clean PDF locally.',
+    icon: FileText,
   },
 ]
 
@@ -170,6 +217,11 @@ export function ToolsSuite({ page }: { page?: Page }) {
         {activeTool === 'diff-checker' && <DiffChecker />}
         {activeTool === 'regex-tester' && <RegexTester />}
         {activeTool === 'favicon-generator' && <FaviconGenerator />}
+        {activeTool === 'password-generator' && <PasswordGenerator />}
+        {activeTool === 'word-counter' && <WordCounter />}
+        {activeTool === 'image-resizer' && <ImageResizerTool />}
+        {activeTool === 'screen-recorder' && <ScreenRecorderTool />}
+        {activeTool === 'invoice-generator' && <InvoiceGeneratorTool />}
       </div>
 
       <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-neutral-400">
