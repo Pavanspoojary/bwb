@@ -14,7 +14,9 @@ import sheetJsLicense from '../node_modules/xlsx/LICENSE?url'
 const DeviceSuite = lazy(() => import('./components/DeviceSuite').then((m) => ({ default: m.DeviceSuite })))
 const IdSuite = lazy(() => import('./components/IdSuite').then((m) => ({ default: m.IdSuite })))
 const MarkingMenu = lazy(() => import('./components/MarkingMenu').then((m) => ({ default: m.MarkingMenu })))
+const PdfSuite = lazy(() => import('./components/PdfSuite').then((m) => ({ default: m.PdfSuite })))
 const PrivacySuite = lazy(() => import('./components/PrivacySuite').then((m) => ({ default: m.PrivacySuite })))
+const ToolsSuite = lazy(() => import('./components/ToolsSuite').then((m) => ({ default: m.ToolsSuite })))
 const FileConverter = lazy(() => import('./components/FileConverter').then((m) => ({ default: m.FileConverter })))
 const Vectorizer = lazy(() => import('./components/Vectorizer').then((m) => ({ default: m.Vectorizer })))
 const FormatCatalog = lazy(() => import('./components/FormatCatalog').then((m) => ({ default: m.FormatCatalog })))
@@ -32,6 +34,16 @@ function BwbMark() {
 }
 
 function ConverterHome() {
+  const [toolsOpen, setToolsOpen] = useState(() => typeof window !== 'undefined' && window.location.hash === '#tools')
+
+  useEffect(() => {
+    const onHash = () => {
+      if (window.location.hash === '#tools') setToolsOpen(true)
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
   return (
     <>
       <section className="pb-9 pt-8 sm:pb-12 sm:pt-12" aria-labelledby="main-heading">
@@ -50,7 +62,12 @@ function ConverterHome() {
 
       <FormatCatalog />
 
-      <details id="tools" className="mt-7 scroll-mt-6 border-y border-neutral-800 sm:mt-9">
+      <details
+        id="tools"
+        open={toolsOpen}
+        onToggle={(e) => setToolsOpen(e.currentTarget.open)}
+        className="mt-7 scroll-mt-20 border-y border-neutral-800 sm:mt-9"
+      >
         <summary className="flex cursor-pointer items-center justify-between gap-3 py-4 text-sm font-medium text-neutral-300 hover:text-white">
           Text, data, color and unit tools <ChevronDown className="size-4" aria-hidden="true" />
         </summary>
@@ -128,7 +145,7 @@ export function App() {
   return (
     <div className={`relative z-10 min-h-screen text-neutral-100 ${theme === 'dark' ? 'scheme-dark' : 'scheme-light'}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-brand-accent focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-ink">Skip to content</a>
-      <header className="sticky top-0 z-30">
+      <header className="sticky top-0 z-30 border-b border-neutral-800/40 bg-converter-ground/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link to="/" className="flex items-center gap-2.5 rounded text-[13.5px] font-medium tracking-[-0.02em] text-neutral-100">
             <BwbMark />
@@ -190,6 +207,10 @@ export function App() {
             <IdSuite page={page} />
           ) : page.kind === 'privacyTools' ? (
             <PrivacySuite page={page} />
+          ) : page.kind === 'tools' ? (
+            <ToolsSuite page={page} />
+          ) : page.kind === 'pdfTools' ? (
+            <PdfSuite page={page} />
           ) : (
             <SeoPageView page={page} />
           )}
@@ -203,6 +224,8 @@ export function App() {
           <Link to="/devices/" className="hover:text-white">Device tests</Link>
           <Link to="/id-tools/" className="hover:text-white">ID & exam prep</Link>
           <Link to="/privacy-tools/" className="hover:text-white">Privacy suite</Link>
+          <Link to="/pdf-tools/" className="hover:text-white">PDF tools</Link>
+          <Link to="/tools/" className="hover:text-white">Dev tools</Link>
           <Link to="/format/png/" className="hover:text-white">PNG</Link>
           <Link to="/format/jpg/" className="hover:text-white">JPG</Link>
           <Link to="/format/pdf/" className="hover:text-white">PDF</Link>

@@ -37,7 +37,7 @@ export interface Fact {
   value: string
 }
 
-export type RouteKind = 'home' | 'index' | 'vectorizer' | 'devices' | 'idTools' | 'privacyTools' | 'category' | 'format' | 'pair' | 'about' | 'privacy' | 'notFound'
+export type RouteKind = 'home' | 'index' | 'vectorizer' | 'devices' | 'idTools' | 'privacyTools' | 'tools' | 'pdfTools' | 'category' | 'format' | 'pair' | 'about' | 'privacy' | 'notFound'
 
 export interface Page {
   kind: RouteKind
@@ -61,6 +61,8 @@ export interface Page {
   deviceTool?: string
   idTool?: string
   privacyTool?: string
+  devTool?: string
+  pdfTool?: string
 }
 
 export interface Pair {
@@ -294,6 +296,8 @@ const VECTORIZER_PATH = '/vectorizer/'
 const DEVICES_PATH = '/devices/'
 const ID_TOOLS_PATH = '/id-tools/'
 const PRIVACY_TOOLS_PATH = '/privacy-tools/'
+const TOOLS_PATH = '/tools/'
+const PDF_TOOLS_PATH = '/pdf-tools/'
 const ABOUT_PATH = '/about/'
 const PRIVACY_PATH = '/privacy/'
 
@@ -512,6 +516,8 @@ function homePage(): Page {
       { label: 'Device testing suite', href: DEVICES_PATH },
       { label: 'ID & exam prep suite', href: ID_TOOLS_PATH },
       { label: 'Privacy & security suite', href: PRIVACY_TOOLS_PATH },
+      { label: 'Developer & everyday tools', href: TOOLS_PATH },
+      { label: 'PDF toolkit', href: PDF_TOOLS_PATH },
       { label: 'About', href: ABOUT_PATH },
       { label: 'Privacy', href: PRIVACY_PATH },
     ],
@@ -1154,6 +1160,282 @@ function privacyToolPage(tool: PrivacyToolSeo): Page {
   }
 }
 
+/* ----------------------------------------------------------- dev & pdf -- */
+
+export interface SuiteToolSeo {
+  id: string
+  name: string
+  title: string
+  description: string
+  intro: string
+  faqQ: string
+  faqA: string
+}
+
+export const DEV_TOOLS_SEO: SuiteToolSeo[] = [
+  {
+    id: 'json-formatter',
+    name: 'JSON, YAML & data formatter',
+    title: 'JSON Formatter & Data Converter — YAML, CSV, TOML & XML',
+    description: 'Format, validate, and convert JSON, YAML, CSV, TSV, XML, and .ENV files or pasted text locally in your browser.',
+    intro: 'Format JSON and bridge between YAML, CSV, TSV, XML, and .ENV in one click without uploading payloads.',
+    faqQ: 'Is pasted JSON or .ENV data sent to a server?',
+    faqA: 'No. All parsing and formatting runs locally in browser memory.',
+  },
+  {
+    id: 'qr-code-generator',
+    name: 'QR code generator',
+    title: 'QR Code Generator — URL, Wi-Fi & vCard SVG/PNG',
+    description: 'Generate custom QR codes for URLs, Wi-Fi networks, vCards, and text with instant SVG and high-res PNG downloads.',
+    intro: 'Create scannable QR codes for links, Wi-Fi logins, and contact cards with custom colors and error correction.',
+    faqQ: 'Do generated QR codes expire or track scans?',
+    faqA: 'No. QR codes encode your text or URL directly with zero tracking redirects.',
+  },
+  {
+    id: 'diff-checker',
+    name: 'Text & code diff checker',
+    title: 'Text & Code Diff Checker — Compare Files Locally',
+    description: 'Compare two text, JSON, or code snippets side-by-side with line additions and removals highlighted in your browser.',
+    intro: 'Spot line-by-line additions and deletions across configs, logs, or JSON payloads with optional whitespace ignoring.',
+    faqQ: 'Can I compare sensitive configs or API responses?',
+    faqA: 'Yes. Comparison runs locally in JavaScript with zero network requests.',
+  },
+  {
+    id: 'regex-tester',
+    name: 'Regex tester',
+    title: 'Regex Tester — Live Match Highlights & Presets',
+    description: 'Test JavaScript regular expressions against sample text with live match highlighting, flags, and common pattern presets.',
+    intro: 'Validate regex patterns for emails, URLs, IPv4 addresses, dates, and hex colors with instant match counts.',
+    faqQ: 'Which regex flavor is used?',
+    faqA: 'Standard browser ECMAScript RegExp with support for g, i, m, and s flags.',
+  },
+  {
+    id: 'hash-generator',
+    name: 'Hash, Base64 & JWT decoder',
+    title: 'SHA-256 Hash Generator, Base64 & JWT Decoder',
+    description: 'Compute SHA-256/SHA-512 digests, encode or decode Base64, URL, and Hex strings, and inspect JWT tokens locally.',
+    intro: 'Use browser Web Crypto for SHA digests, Base64/Hex transforms, and client-side JWT payload inspection.',
+    faqQ: 'Is it safe to decode JWTs here?',
+    faqA: 'Yes. Tokens are decoded strictly in your browser and never leave your device.',
+  },
+  {
+    id: 'color-converter',
+    name: 'Color & contrast converter',
+    title: 'Color Converter — HEX, RGB, HSL, OKLCH & WCAG Contrast',
+    description: 'Convert HEX, RGB, HSL, and OKLCH color values with live swatches and WCAG AA/AAA contrast ratio checks.',
+    intro: 'Translate CSS colors across HEX, RGB, HSL, and OKLCH and verify foreground/background accessibility.',
+    faqQ: 'Does it support modern OKLCH CSS colors?',
+    faqA: 'Yes. Paste any HEX, RGB, HSL, or OKLCH value to convert across all formats.',
+  },
+  {
+    id: 'unit-converter',
+    name: 'Unit & timestamp converter',
+    title: 'Unit & Unix Timestamp Converter — Bytes, Length & ISO',
+    description: 'Convert SI/IEC data sizes, length, temperature, duration, and Unix epoch timestamps to ISO 8601 locally.',
+    intro: 'Quickly convert KiB/MB, metric/imperial lengths, temperatures, and Unix seconds/milliseconds.',
+    faqQ: 'Does the timestamp tool support milliseconds?',
+    faqA: 'Yes. Both 10-digit Unix seconds and 13-digit milliseconds are handled automatically.',
+  },
+  {
+    id: 'favicon-generator',
+    name: 'Favicon & app icon generator',
+    title: 'Favicon Generator — ICO, PNG 16–512, Apple Touch & Manifest',
+    description: 'Generate favicon.ico, 16–512px PNGs, 180x180 apple-touch-icon.png, and manifest.webmanifest in one ZIP locally.',
+    intro: 'Upload one square or rectangular logo to export a complete multi-size favicon and PWA icon bundle.',
+    faqQ: 'What sizes are inside favicon.ico?',
+    faqA: 'The generated favicon.ico bundles 16x16, 32x32, and 48x48 PNG-encoded icons.',
+  },
+]
+
+const DEV_TOOL_BY_ID = new Map(DEV_TOOLS_SEO.map((t) => [t.id, t]))
+
+export function toolPath(id: string) {
+  return `${TOOLS_PATH}${id}/`
+}
+
+function toolsPage(): Page {
+  return {
+    kind: 'tools',
+    path: TOOLS_PATH,
+    title: withBrand('Developer & Everyday Tools — JSON, QR, Diff, Regex, Hash & Favicon'),
+    description: 'Local-first developer tools: JSON/YAML formatter, QR generator, diff checker, regex tester, SHA-256/JWT, OKLCH color, units, and favicon pack.',
+    h1: 'Developer & everyday tools',
+    intro: [
+      '8 fast browser utilities: JSON/YAML/CSV formatter, QR code generator, text diff checker, regex tester, SHA-256/Base64/JWT decoder, OKLCH color converter, unit/timestamp converter, and favicon pack generator.',
+      'Everything runs locally in your browser with zero uploads.',
+    ],
+    indexable: true,
+    priority: 0.9,
+    updated: UPDATED,
+    crumbs: [{ label: 'Developer & everyday tools', href: TOOLS_PATH }],
+    links: [
+      ...DEV_TOOLS_SEO.map((t) => ({ label: t.name, href: toolPath(t.id) })),
+      { label: 'All converters', href: INDEX_PATH },
+      { label: 'PDF toolkit', href: PDF_TOOLS_PATH },
+      { label: 'Home', href: HOME_PATH },
+    ],
+    faqs: [
+      { q: 'Do these developer tools send text or tokens anywhere?', a: 'No. Formatting, hashing, QR generation, and diffing run 100% locally in your browser.' },
+    ],
+    facts: [
+      { label: 'Utilities', value: '8' },
+      { label: 'Upload required', value: 'No' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: ['Pick a utility tab above.', 'Paste text, enter values, or upload a logo.', 'Copy or download the result locally.'],
+    benefits: ['Zero server logging', 'Instant client-side execution', 'Free with no account'],
+  }
+}
+
+function devToolPage(tool: SuiteToolSeo): Page {
+  return {
+    kind: 'tools',
+    path: toolPath(tool.id),
+    title: withBrand(tool.title),
+    description: tool.description,
+    h1: tool.name,
+    intro: [tool.intro, 'Runs 100% locally in your browser with zero uploads or tracking.'],
+    indexable: true,
+    priority: 0.85,
+    updated: UPDATED,
+    crumbs: [
+      { label: 'Developer & everyday tools', href: TOOLS_PATH },
+      { label: tool.name, href: toolPath(tool.id) },
+    ],
+    links: [
+      { label: 'All developer tools', href: TOOLS_PATH },
+      ...DEV_TOOLS_SEO.filter((t) => t.id !== tool.id).map((t) => ({ label: t.name, href: toolPath(t.id) })),
+      { label: 'All converters', href: INDEX_PATH },
+    ],
+    faqs: [
+      { q: tool.faqQ, a: tool.faqA },
+      { q: 'Is anything uploaded?', a: 'No. Everything runs strictly in browser memory.' },
+    ],
+    facts: [
+      { label: 'Execution', value: 'Browser-native' },
+      { label: 'Upload required', value: 'No' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: [`Use the ${tool.name.toLowerCase()} panel above.`, 'Copy or download your output locally.'],
+    benefits: ['Instant browser-native execution', 'Zero uploads or external APIs'],
+    devTool: tool.id,
+  }
+}
+
+export const PDF_TOOLS_SEO: SuiteToolSeo[] = [
+  {
+    id: 'merge-pdf',
+    name: 'Merge PDFs',
+    title: 'Merge PDF Files Online Free — Local & Private',
+    description: 'Combine multiple PDF files in any order directly in your browser without uploading sensitive documents.',
+    intro: 'Add multiple PDF files, reorder them, and merge into a single lossless PDF locally.',
+    faqQ: 'Does merging PDFs reduce text or image quality?',
+    faqA: 'No. Pages are copied losslessly without re-rasterizing text or vector graphics.',
+  },
+  {
+    id: 'split-pdf',
+    name: 'Split & extract PDF pages',
+    title: 'Split PDF & Extract Pages — Local Browser Tool',
+    description: 'Extract selected pages or ranges into a new PDF or split every page into a ZIP archive locally.',
+    intro: 'Preview page thumbnails, pick specific pages or ranges like 1-3, 5, and export instantly.',
+    faqQ: 'Can I split every page into separate PDF files?',
+    faqA: 'Yes. Click Split to ZIP to download each selected page as its own PDF inside one archive.',
+  },
+  {
+    id: 'organize-pdf',
+    name: 'Rotate & reorder PDF pages',
+    title: 'Rotate, Reorder & Delete PDF Pages — Free & Local',
+    description: 'Rotate PDF pages 90 degrees, rearrange page order, or delete unwanted pages directly in your browser.',
+    intro: 'Fix sideways scans, reorder pages, and remove blank pages with zero file uploads.',
+    faqQ: 'Are rotations lossless?',
+    faqA: 'Yes. Page rotation metadata is updated directly without re-encoding page contents.',
+  },
+  {
+    id: 'sign-pdf',
+    name: 'Sign PDF',
+    title: 'Sign PDF Online Free — Draw & Stamp Signature Locally',
+    description: 'Draw your signature and place it onto any PDF page locally in your browser with zero uploads.',
+    intro: 'Draw a signature, click where it belongs on the page preview, and download the signed PDF.',
+    faqQ: 'Is my signature or document uploaded?',
+    faqA: 'No. Both the signature pad and PDF stamping run 100% locally in your browser.',
+  },
+]
+
+const PDF_TOOL_BY_ID = new Map(PDF_TOOLS_SEO.map((t) => [t.id, t]))
+
+export function pdfToolPath(id: string) {
+  return `${PDF_TOOLS_PATH}${id}/`
+}
+
+function pdfToolsPage(): Page {
+  return {
+    kind: 'pdfTools',
+    path: PDF_TOOLS_PATH,
+    title: withBrand('PDF Toolkit — Merge, Split, Rotate & Sign PDFs Locally'),
+    description: 'Merge PDFs, split or extract pages, rotate and reorder pages, and sign PDFs directly in your browser with zero uploads.',
+    h1: 'PDF toolkit',
+    intro: [
+      '4 essential PDF tools that keep contracts, resumes, and bank statements strictly on your device: Merge PDF, Split PDF, Organize PDF, and Sign PDF.',
+      'All page manipulation runs locally in your browser.',
+    ],
+    indexable: true,
+    priority: 0.9,
+    updated: UPDATED,
+    crumbs: [{ label: 'PDF toolkit', href: PDF_TOOLS_PATH }],
+    links: [
+      ...PDF_TOOLS_SEO.map((t) => ({ label: t.name, href: pdfToolPath(t.id) })),
+      { label: 'PDF converter', href: formatPath('pdf') },
+      { label: 'Privacy & security suite', href: PRIVACY_TOOLS_PATH },
+      { label: 'Home', href: HOME_PATH },
+    ],
+    faqs: [
+      { q: 'Are my PDFs uploaded to a server?', a: 'No. Merging, splitting, rotating, and signing happen entirely inside your browser.' },
+    ],
+    facts: [
+      { label: 'PDF tools', value: '4' },
+      { label: 'Upload required', value: 'No' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: ['Pick Merge, Split, Organize, or Sign PDF.', 'Select your PDF files locally.', 'Download the finished PDF.'],
+    benefits: ['Lossless page copying', 'Private for sensitive documents', 'No watermarks or page limits'],
+  }
+}
+
+function pdfToolPage(tool: SuiteToolSeo): Page {
+  return {
+    kind: 'pdfTools',
+    path: pdfToolPath(tool.id),
+    title: withBrand(tool.title),
+    description: tool.description,
+    h1: tool.name,
+    intro: [tool.intro, 'Runs 100% locally in your browser with zero uploads or watermarks.'],
+    indexable: true,
+    priority: 0.85,
+    updated: UPDATED,
+    crumbs: [
+      { label: 'PDF toolkit', href: PDF_TOOLS_PATH },
+      { label: tool.name, href: pdfToolPath(tool.id) },
+    ],
+    links: [
+      { label: 'All PDF tools', href: PDF_TOOLS_PATH },
+      ...PDF_TOOLS_SEO.filter((t) => t.id !== tool.id).map((t) => ({ label: t.name, href: pdfToolPath(t.id) })),
+      { label: 'PDF converter', href: formatPath('pdf') },
+    ],
+    faqs: [
+      { q: tool.faqQ, a: tool.faqA },
+      { q: 'Are there file size or page limits?', a: 'No artificial limits; processing depends only on your device memory.' },
+    ],
+    facts: [
+      { label: 'Execution', value: 'Browser-native' },
+      { label: 'Upload required', value: 'No' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: [`Use the ${tool.name.toLowerCase()} panel above.`, 'Download your PDF locally.'],
+    benefits: ['Lossless PDF output', 'Zero uploads or watermarks'],
+    pdfTool: tool.id,
+  }
+}
+
 function aboutPage(): Page {
   return {
     kind: 'about',
@@ -1270,6 +1552,8 @@ export function pageFor(path: string): Page {
   if (normalized === DEVICES_PATH) return devicesPage()
   if (normalized === ID_TOOLS_PATH) return idToolsPage()
   if (normalized === PRIVACY_TOOLS_PATH) return privacyToolsPage()
+  if (normalized === TOOLS_PATH) return toolsPage()
+  if (normalized === PDF_TOOLS_PATH) return pdfToolsPage()
   if (normalized === ABOUT_PATH) return aboutPage()
   if (normalized === PRIVACY_PATH) return privacyPage()
 
@@ -1284,6 +1568,20 @@ export function pageFor(path: string): Page {
   if (idToolMatch) {
     const tool = ID_TOOL_BY_ID.get(idToolMatch[1])
     if (tool) return idToolPage(tool)
+    return notFoundPage(normalized)
+  }
+
+  const toolMatch = /^\/tools\/([a-z0-9-]+)\/$/.exec(normalized)
+  if (toolMatch) {
+    const tool = DEV_TOOL_BY_ID.get(toolMatch[1])
+    if (tool) return devToolPage(tool)
+    return notFoundPage(normalized)
+  }
+
+  const pdfToolMatch = /^\/pdf-tools\/([a-z0-9-]+)\/$/.exec(normalized)
+  if (pdfToolMatch) {
+    const tool = PDF_TOOL_BY_ID.get(pdfToolMatch[1])
+    if (tool) return pdfToolPage(tool)
     return notFoundPage(normalized)
   }
 
@@ -1334,6 +1632,10 @@ export function allPages(): Page[] {
     ...ID_TOOLS_SEO.map(idToolPage),
     privacyToolsPage(),
     ...PRIVACY_TOOLS_SEO.map(privacyToolPage),
+    toolsPage(),
+    ...DEV_TOOLS_SEO.map(devToolPage),
+    pdfToolsPage(),
+    ...PDF_TOOLS_SEO.map(pdfToolPage),
     ...FILE_CATEGORIES.map(categoryHub),
     ...LIVE_FORMATS.map(formatPage),
     ...PAIRS.map(pairPage),

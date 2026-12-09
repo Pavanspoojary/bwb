@@ -114,12 +114,21 @@ const HUB_TOOLS: HubTool[] = [
   },
   {
     id: 'dev-workbench',
-    title: 'Color, Hash & Unit Tools',
-    description: 'OKLCH swatches, SHA-256, JWT decode & timestamps.',
-    to: '/converter/#tools',
+    title: 'Developer & Everyday Tools',
+    description: 'JSON, QR code, diff checker, regex, SHA-256, OKLCH & favicon pack.',
+    to: '/tools/',
     category: 'data',
-    keywords: 'color palette oklch hex sha256 jwt base64 units time developer',
+    keywords: 'json yaml csv qr code diff checker regex sha256 jwt base64 color oklch favicon developer',
     icon: Palette,
+  },
+  {
+    id: 'pdf-toolkit',
+    title: 'PDF Toolkit',
+    description: 'Merge, split, rotate, reorder, and sign PDFs locally.',
+    to: '/pdf-tools/',
+    category: 'pdf',
+    keywords: 'pdf merge split extract rotate reorder delete pages sign signature',
+    icon: FileText,
   },
   {
     id: 'device-suite',
@@ -286,14 +295,14 @@ const DIAL_SECTORS: DialSector[] = [
     index: '02',
     label: 'PDF',
     suite: 'Documents',
-    description: 'Convert PDFs to images, Markdown, or text, and transform DOCX/HTML.',
-    to: '/format/pdf/',
-    ctaLabel: 'Open PDF Tools',
+    description: 'Merge, split, rotate, sign, and convert PDFs to PNG, Markdown, or text.',
+    to: '/pdf-tools/',
+    ctaLabel: 'Open PDF Toolkit',
     icon: FileText,
     tools: [
+      { label: 'Merge & Split PDF', hint: 'Lossless', to: '/pdf-tools/merge-pdf/' },
+      { label: 'Sign & Organize PDF', hint: 'Pages', to: '/pdf-tools/sign-pdf/' },
       { label: 'PDF to PNG', hint: 'Extract', to: '/convert/pdf-to-png/' },
-      { label: 'PDF to Text', hint: 'Parse', to: '/convert/pdf-to-txt/' },
-      { label: 'Document Converter', hint: 'DOCX / MD', to: '/converter/documents/' },
       { label: 'PDF Compressor', hint: 'Target KB', to: '/id-tools/pdf-compressor/' },
     ],
   },
@@ -381,17 +390,17 @@ const DIAL_SECTORS: DialSector[] = [
   {
     id: 'workbench',
     index: '08',
-    label: 'Workbench',
+    label: 'Dev Tools',
     suite: 'Developer Utilities',
-    description: 'OKLCH color swatches, SHA-256 hashes, JWT decode, data & timestamps.',
-    to: '/converter/#tools',
-    ctaLabel: 'Open Workbench',
+    description: 'JSON/YAML formatter, QR generator, diff checker, regex, OKLCH & favicons.',
+    to: '/tools/',
+    ctaLabel: 'Open Dev Tools',
     icon: Palette,
     tools: [
-      { label: 'Color & OKLCH Tools', hint: 'Swatches', to: '/converter/#tools' },
-      { label: 'Data Converter', hint: 'JSON / YAML', to: '/converter/data/' },
-      { label: 'Checksum Verifier', hint: 'SHA-256', to: '/privacy-tools/checksum/' },
-      { label: 'Archive Converter', hint: 'ZIP / TAR', to: '/converter/archives/' },
+      { label: 'QR Code Generator', hint: 'SVG / PNG', to: '/tools/qr-code-generator/' },
+      { label: 'Diff & Regex Tools', hint: 'Compare', to: '/tools/diff-checker/' },
+      { label: 'JSON & Color Tools', hint: 'OKLCH', to: '/tools/json-formatter/' },
+      { label: 'Favicon Generator', hint: 'ICO / PWA', to: '/tools/favicon-generator/' },
     ],
   },
 ]
@@ -713,7 +722,7 @@ export function BwbHub() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search all 22 utilities..."
+            placeholder={`Search all ${HUB_TOOLS.length} utilities...`}
             aria-keyshortcuts="Meta+K Control+K"
             className="w-full min-w-0 bg-transparent text-xs text-neutral-100 placeholder:text-neutral-500 focus-visible:outline-none"
           />

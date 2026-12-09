@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { allPages, pageFor } from '../src/lib/seo/pages.ts'
 import { headFor, headHtml } from '../src/lib/seo/meta.ts'
-import { formatLabel } from '../src/lib/converters/file-formats.ts'
+import { CONVERSION_COUNT, formatLabel } from '../src/lib/converters/file-formats.ts'
 import { SITE_NAME, SITE_URL } from '../src/lib/seo/site.ts'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
@@ -104,7 +104,8 @@ function linksHtml(page, limit) {
 /** Readable markup inserted into #root before React mounts. */
 export function renderBody(page, { compact = false } = {}) {
   if (page.kind === 'home') {
-    return `${staticHeader()}<main class="s-home"><div class="s-dial-grid"><div class="s-dial"><div class="s-hub"><span>01</span><span>Converter</span></div></div><div class="s-panel"><div class="s-eyebrow"><span>All-type engine</span><span>01 / 08</span></div><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.description)}</p><ul class="s-list"><li><a href="/converter/"><span>File Converter</span><span>6,224+</span></a></li><li><a href="/devices/"><span>Device Testing</span><span>10 tools</span></a></li><li><a href="/id-tools/"><span>ID &amp; Exam Prep</span><span>8 tools</span></a></li><li><a href="/privacy-tools/"><span>Privacy &amp; Security</span><span>10 tools</span></a></li></ul></div></div><details class="s-info"><summary>Info</summary>${faqHtml(page.faqs)}${linksHtml(page, 60)}</details></main>`
+    const convLabel = `${CONVERSION_COUNT.toLocaleString('en-US')}+`
+    return `${staticHeader()}<main class="s-home"><div class="s-dial-grid"><div class="s-dial"><div class="s-hub"><span>01</span><span>Converter</span></div></div><div class="s-panel"><div class="s-eyebrow"><span>All-type engine</span><span>01 / 08</span></div><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.description)}</p><ul class="s-list"><li><a href="/converter/"><span>File Converter</span><span>${convLabel}</span></a></li><li><a href="/pdf-tools/"><span>PDF Toolkit</span><span>4 tools</span></a></li><li><a href="/tools/"><span>Developer Tools</span><span>8 tools</span></a></li><li><a href="/devices/"><span>Device Testing</span><span>10 tools</span></a></li><li><a href="/id-tools/"><span>ID &amp; Exam Prep</span><span>8 tools</span></a></li><li><a href="/privacy-tools/"><span>Privacy &amp; Security</span><span>10 tools</span></a></li></ul></div></div><details class="s-info"><summary>Info</summary>${faqHtml(page.faqs)}${linksHtml(page, 60)}</details></main>`
   }
 
   const heading = page.pair
@@ -251,17 +252,25 @@ export function llmsTxt(pages = allPages()) {
   const devices = indexable.filter((page) => page.kind === 'devices').slice(0, 12)
   const idTools = indexable.filter((page) => page.kind === 'idTools').slice(0, 10)
   const privacyTools = indexable.filter((page) => page.kind === 'privacyTools').slice(0, 10)
+  const devTools = indexable.filter((page) => page.kind === 'tools').slice(0, 10)
+  const pdfTools = indexable.filter((page) => page.kind === 'pdfTools').slice(0, 6)
   const pairs = indexable.filter((page) => page.kind === 'pair' && page.priority >= 0.8).slice(0, 30)
   const formats = indexable.filter((page) => page.kind === 'format').slice(0, 20)
   const line = (page) => `- [${page.h1}](${SITE_URL}${page.path}): ${page.description.slice(0, 140)}`
   return `# ${SITE_NAME}
 
-> ${SITE_NAME} is a free, local-first browser toolkit with zero uploads — every tool runs client-side in your browser. It includes four core suites: All-Type File Converter (6,224+ source-to-output conversions), Device Testing Suite (10 hardware diagnostics), ID & Exam Prep Suite (8 passport, signature, and KB compression tools), and Privacy & Security Suite (10 metadata, redaction, face blur, watermark, and AES-256 encryption tools).
+> ${SITE_NAME} is a free, local-first browser toolkit with zero uploads — every tool runs client-side in your browser. It includes six core suites: All-Type File Converter (${CONVERSION_COUNT.toLocaleString('en-US')}+ source-to-output conversions), PDF Toolkit (4 merge, split, organize, and sign tools), Developer & Everyday Tools (8 JSON, QR, diff, regex, hash, color, unit, and favicon tools), Device Testing Suite (10 hardware diagnostics), ID & Exam Prep Suite (8 passport, signature, and KB compression tools), and Privacy & Security Suite (10 metadata, redaction, face blur, watermark, and AES-256 encryption tools).
 
 ## Core Suites
-- [BuiltWhileBroke Home](${SITE_URL}/): Interactive radial hub for all 4 local-first browser suites.
+- [BuiltWhileBroke Home](${SITE_URL}/): Interactive radial hub for all local-first browser suites.
 - [All-Type File Converter](${SITE_URL}/converter/): Convert images, PDFs, video, audio, documents, spreadsheets, data, email, archives, subtitles, and 3D meshes locally.
 ${categories.map(line).join('\n')}
+
+## PDF Toolkit
+${pdfTools.map(line).join('\n')}
+
+## Developer & Everyday Tools
+${devTools.map(line).join('\n')}
 
 ## Device Testing Suite
 ${devices.map(line).join('\n')}
@@ -292,6 +301,8 @@ export function llmsFullTxt(pages = allPages()) {
   const devices = indexable.filter((page) => page.kind === 'devices')
   const idTools = indexable.filter((page) => page.kind === 'idTools')
   const privacyTools = indexable.filter((page) => page.kind === 'privacyTools')
+  const devTools = indexable.filter((page) => page.kind === 'tools')
+  const pdfTools = indexable.filter((page) => page.kind === 'pdfTools')
   const pairs = indexable.filter((page) => page.kind === 'pair').slice(0, 120)
   const formats = indexable.filter((page) => page.kind === 'format')
   const detailLine = (page) => `- [${page.h1}](${SITE_URL}${page.path}): ${page.description}`
@@ -301,7 +312,7 @@ export function llmsFullTxt(pages = allPages()) {
 > ${SITE_NAME} (${SITE_URL}) is a privacy-first, zero-upload browser utility platform running entirely client-side via WebAssembly, WebCodecs, Web Audio, Canvas, and Web Crypto APIs.
 
 ## 1. File & Format Converter (${SITE_URL}/converter/)
-Supports 6,224+ format conversions across images, video, audio, PDFs, documents, spreadsheets, structured data, email, subtitles, archives, and 3D meshes.
+Supports ${CONVERSION_COUNT.toLocaleString('en-US')}+ format conversions across images, video, audio, PDFs, documents, spreadsheets, structured data, email, subtitles, archives, and 3D meshes.
 ${categories.map(detailLine).join('\n')}
 
 ### Top Conversions
@@ -321,6 +332,14 @@ ${idTools.map(detailLine).join('\n')}
 ## 4. Privacy & Security Suite (${SITE_URL}/privacy-tools/)
 10 local-first redaction, metadata scrubbing, blurring, watermarking, checksum, and AES-256-GCM encryption utilities:
 ${privacyTools.map(detailLine).join('\n')}
+
+## 5. PDF Toolkit (${SITE_URL}/pdf-tools/)
+4 lossless local-first PDF tools for merging, splitting, rotating/reordering, and signing PDFs:
+${pdfTools.map(detailLine).join('\n')}
+
+## 6. Developer & Everyday Tools (${SITE_URL}/tools/)
+8 browser-native developer and everyday tools (JSON/YAML, QR, Diff, Regex, Hash/JWT, OKLCH Color, Units, Favicon pack):
+${devTools.map(detailLine).join('\n')}
 
 ## Technical Guarantees
 - Zero server uploads: files remain in browser memory.

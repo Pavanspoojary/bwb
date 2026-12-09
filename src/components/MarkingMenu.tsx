@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeftRight, ArrowUpRight, Camera, Home, Image, Info, Monitor, Palette, Search, Shield } from 'lucide-react'
+import { ArrowLeftRight, ArrowUpRight, Camera, FileText, Home, Image, Info, Monitor, Palette, Search, Shield } from 'lucide-react'
 import { Link } from '../lib/seo/router'
+import { CONVERSION_COUNT } from '../lib/converters/file-formats'
 
 interface NavItem {
   id: string
@@ -12,12 +13,13 @@ interface NavItem {
 
 const ITEMS: NavItem[] = [
   { id: 'home', label: 'Home', hint: 'Dial', to: '/', icon: Home },
-  { id: 'converter', label: 'Converter', hint: '6,224+ pairs', to: '/converter/', icon: ArrowLeftRight },
+  { id: 'converter', label: 'Converter', hint: `${CONVERSION_COUNT.toLocaleString('en-US')}+ pairs`, to: '/converter/', icon: ArrowLeftRight },
   { id: 'devices', label: 'Devices', hint: '10 tests', to: '/devices/', icon: Monitor },
   { id: 'id-tools', label: 'ID & Exam Prep', hint: '8 tools', to: '/id-tools/', icon: Camera },
   { id: 'privacy', label: 'Privacy & Security', hint: '10 tools', to: '/privacy-tools/', icon: Shield },
+  { id: 'pdf-tools', label: 'PDF Toolkit', hint: 'Merge / Split / Sign', to: '/pdf-tools/', icon: FileText },
+  { id: 'tools', label: 'Developer Tools', hint: 'QR / Diff / Regex', to: '/tools/', icon: Palette },
   { id: 'images', label: 'Image Converter', hint: 'WebP / AVIF', to: '/converter/images/', icon: Image },
-  { id: 'workbench', label: 'Workbench', hint: 'Color / Hash', to: '/converter/#tools', icon: Palette },
   { id: 'about', label: 'About', hint: 'Local-first', to: '/about/', icon: Info },
 ]
 

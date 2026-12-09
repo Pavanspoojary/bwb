@@ -1,4 +1,5 @@
 import { absoluteUrl, SITE_LOCALE, SITE_NAME, SITE_URL, SITE_TAGLINE } from './site.ts'
+import { CONVERSION_COUNT } from '../converters/file-formats.ts'
 import type { Page } from './pages.ts'
 
 /**
@@ -73,6 +74,8 @@ function appCategoryFor(page: Page): { category: string; subCategory: string } {
   if (page.kind === 'idTools') return { category: 'UtilitiesApplication', subCategory: 'Photo and document preparation' }
   if (page.kind === 'vectorizer') return { category: 'MultimediaApplication', subCategory: 'Image vectorization' }
   if (page.kind === 'privacyTools') return { category: 'SecurityApplication', subCategory: 'Privacy, redaction and encryption' }
+  if (page.kind === 'tools') return { category: 'DeveloperApplication', subCategory: 'Developer and everyday utilities' }
+  if (page.kind === 'pdfTools') return { category: 'UtilitiesApplication', subCategory: 'PDF merge, split, organize and sign' }
   return { category: 'UtilitiesApplication', subCategory: 'File converter' }
 }
 
@@ -146,10 +149,12 @@ export function headFor(page: Page): Head {
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       featureList: [
-        'All-Type File Converter (6,224+ format pairs)',
+        `All-Type File Converter (${CONVERSION_COUNT.toLocaleString('en-US')}+ format pairs)`,
         'Device Testing Suite (10 browser hardware diagnostics)',
         'ID & Exam Prep Suite (8 photo, signature, and KB tools)',
         'Privacy & Security Suite (10 metadata, redaction, blur, and AES-256 tools)',
+        'Developer & Everyday Tools (8 JSON, QR, Diff, Regex, Hash, Color, Units, Favicon tools)',
+        'PDF Toolkit (4 Merge, Split, Organize & Sign PDF tools)',
       ],
       publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
     })
@@ -167,7 +172,7 @@ export function headFor(page: Page): Head {
     })
   }
 
-  if (page.kind === 'pair' || page.kind === 'format' || page.kind === 'category' || page.kind === 'devices' || page.kind === 'idTools' || page.kind === 'privacyTools' || page.kind === 'vectorizer') jsonLd.push(appSchema(page))
+  if (page.kind === 'pair' || page.kind === 'format' || page.kind === 'category' || page.kind === 'devices' || page.kind === 'idTools' || page.kind === 'privacyTools' || page.kind === 'tools' || page.kind === 'pdfTools' || page.kind === 'vectorizer') jsonLd.push(appSchema(page))
   if (page.kind === 'index' || page.kind === 'category' || page.kind === 'format') {
     const list = itemList(page)
     if (list) jsonLd.push(list)
