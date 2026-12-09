@@ -36,7 +36,7 @@ export interface Fact {
   value: string
 }
 
-export type RouteKind = 'home' | 'index' | 'devices' | 'idTools' | 'privacyTools' | 'category' | 'format' | 'pair' | 'about' | 'privacy' | 'notFound'
+export type RouteKind = 'home' | 'index' | 'vectorizer' | 'devices' | 'idTools' | 'privacyTools' | 'category' | 'format' | 'pair' | 'about' | 'privacy' | 'notFound'
 
 export interface Page {
   kind: RouteKind
@@ -285,6 +285,7 @@ export function categoryFaqs(category: FileCategory, source?: string, target?: s
 
 const HOME_PATH = '/'
 const INDEX_PATH = '/converter/'
+const VECTORIZER_PATH = '/vectorizer/'
 const DEVICES_PATH = '/devices/'
 const ID_TOOLS_PATH = '/id-tools/'
 const PRIVACY_TOOLS_PATH = '/privacy-tools/'
@@ -436,6 +437,7 @@ function pairPage(pair: Pair): Page {
       { label: `${S} converter`, href: formatPath(source) },
       { label: `${T} converter`, href: formatPath(target) },
       { label: 'All converters', href: INDEX_PATH },
+      { label: 'Image vectorizer', href: VECTORIZER_PATH },
     ],
     faqs: [
       {
@@ -536,6 +538,7 @@ function indexPage(): Page {
     crumbs: [{ label: 'Converters', href: INDEX_PATH }],
     links: [
       ...FILE_CATEGORIES.map((category) => ({ label: `${CATEGORY_COPY[category].label} converter`, href: categoryPath(category) })),
+      { label: 'Image vectorizer', href: VECTORIZER_PATH },
       ...top.map((pair) => ({ label: `${formatLabel(pair.source)} to ${formatLabel(pair.target)}`, href: pairPath(pair.source, pair.target) })),
       ...LIVE_FORMATS.map((ext) => ({ label: `${formatLabel(ext)} converter`, href: formatPath(ext) })),
     ],
@@ -550,6 +553,26 @@ function indexPage(): Page {
       { label: 'File families', value: String(FILE_CATEGORIES.length) },
       { label: 'Upload required', value: 'No' },
     ],
+    steps: [],
+    benefits: [],
+  }
+}
+
+function vectorizerPage(): Page {
+  return {
+    kind: 'vectorizer',
+    path: VECTORIZER_PATH,
+    title: withBrand('Image Vectorizer | PNG & JPG to SVG, DXF or PDF'),
+    description: 'Trace PNG and JPG logos, sketches, or signatures into editable SVG, DXF outlines, or vector PDF. Convert images in batches directly in your browser.',
+    h1: 'Image vectorizer',
+    intro: ['Trace logos, sketches, and signatures into SVG, DXF, or vector PDF.'],
+    indexable: true,
+    priority: 0.8,
+    updated: '2026-12-09',
+    crumbs: [{ label: 'Image vectorizer', href: VECTORIZER_PATH }],
+    links: [{ label: 'Image converter', href: categoryPath('image') }],
+    faqs: [],
+    facts: [],
     steps: [],
     benefits: [],
   }
@@ -1238,6 +1261,7 @@ export function pageFor(path: string): Page {
   const normalized = normalizePath(path)
   if (normalized === HOME_PATH) return homePage()
   if (normalized === INDEX_PATH) return indexPage()
+  if (normalized === VECTORIZER_PATH) return vectorizerPage()
   if (normalized === DEVICES_PATH) return devicesPage()
   if (normalized === ID_TOOLS_PATH) return idToolsPage()
   if (normalized === PRIVACY_TOOLS_PATH) return privacyToolsPage()
@@ -1298,6 +1322,7 @@ export function allPages(): Page[] {
   return [
     homePage(),
     indexPage(),
+    vectorizerPage(),
     devicesPage(),
     ...DEVICE_TOOLS_SEO.map(deviceToolPage),
     idToolsPage(),

@@ -71,6 +71,7 @@ function itemList(page: Page) {
 function appCategoryFor(page: Page): { category: string; subCategory: string } {
   if (page.kind === 'devices') return { category: 'UtilitiesApplication', subCategory: 'Hardware diagnostics' }
   if (page.kind === 'idTools') return { category: 'UtilitiesApplication', subCategory: 'Photo and document preparation' }
+  if (page.kind === 'vectorizer') return { category: 'MultimediaApplication', subCategory: 'Image vectorization' }
   if (page.kind === 'privacyTools') return { category: 'SecurityApplication', subCategory: 'Privacy, redaction and encryption' }
   return { category: 'UtilitiesApplication', subCategory: 'File converter' }
 }
@@ -166,7 +167,7 @@ export function headFor(page: Page): Head {
     })
   }
 
-  if (page.kind === 'pair' || page.kind === 'format' || page.kind === 'category' || page.kind === 'devices' || page.kind === 'idTools' || page.kind === 'privacyTools') jsonLd.push(appSchema(page))
+  if (page.kind === 'pair' || page.kind === 'format' || page.kind === 'category' || page.kind === 'devices' || page.kind === 'idTools' || page.kind === 'privacyTools' || page.kind === 'vectorizer') jsonLd.push(appSchema(page))
   if (page.kind === 'index' || page.kind === 'category' || page.kind === 'format') {
     const list = itemList(page)
     if (list) jsonLd.push(list)

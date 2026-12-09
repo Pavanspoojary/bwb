@@ -6,6 +6,7 @@ import { usePathname, Link, navigate } from './lib/seo/router'
 import { pageFor } from './lib/seo/pages'
 import { CONVERSION_COUNT } from './lib/converters/file-formats'
 import imageMagickNotice from '../node_modules/@imagemagick/magick-wasm/NOTICE?url'
+import imageTracerLicense from '../node_modules/imagetracerjs/LICENSE?url'
 import imageMagickLicense from '../node_modules/@imagemagick/magick-wasm/LICENSE?url'
 
 const DeviceSuite = lazy(() => import('./components/DeviceSuite').then((m) => ({ default: m.DeviceSuite })))
@@ -13,6 +14,7 @@ const IdSuite = lazy(() => import('./components/IdSuite').then((m) => ({ default
 const MarkingMenu = lazy(() => import('./components/MarkingMenu').then((m) => ({ default: m.MarkingMenu })))
 const PrivacySuite = lazy(() => import('./components/PrivacySuite').then((m) => ({ default: m.PrivacySuite })))
 const FileConverter = lazy(() => import('./components/FileConverter').then((m) => ({ default: m.FileConverter })))
+const Vectorizer = lazy(() => import('./components/Vectorizer').then((m) => ({ default: m.Vectorizer })))
 const FormatCatalog = lazy(() => import('./components/FormatCatalog').then((m) => ({ default: m.FormatCatalog })))
 const Workbench = lazy(() => import('./components/Workbench').then((m) => ({ default: m.Workbench })))
 const SeoPageView = lazy(() => import('./components/SeoPageView').then((m) => ({ default: m.SeoPageView })))
@@ -41,6 +43,7 @@ function ConverterHome() {
         <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm text-neutral-400">
           <LockKeyhole className="size-3.5 shrink-0 text-brand-signal" aria-hidden="true" /> Your files stay on your device.
         </p>
+        <p className="mt-3 text-center text-sm"><Link to="/vectorizer/" className="underline underline-offset-4">Image vectorizer</Link></p>
       </section>
 
       <FormatCatalog />
@@ -177,6 +180,8 @@ export function App() {
             <BwbHub />
           ) : page.kind === 'index' ? (
             <ConverterHome />
+          ) : page.kind === 'vectorizer' ? (
+            <Vectorizer page={page} />
           ) : page.kind === 'devices' ? (
             <DeviceSuite page={page} />
           ) : page.kind === 'idTools' ? (
@@ -211,6 +216,7 @@ export function App() {
             <summary className="cursor-pointer hover:text-white">Open-source licenses</summary>
             <ul className="mt-3 space-y-2">
               <li className="flex flex-wrap gap-2"><a className="underline" href={imageMagickLicense}>ImageMagick license</a><a className="underline" href={imageMagickNotice}>Notices</a></li>
+              <li><a className="underline" href={imageTracerLicense}>ImageTracerJS (Unlicense)</a></li>
               <li className="flex flex-wrap gap-2"><a className="underline" href="https://mozilla.github.io/pdf.js/">PDF.js (Apache-2.0)</a></li>
             </ul>
           </details>

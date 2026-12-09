@@ -19,6 +19,7 @@ import {
   Search,
   Shield,
   ShieldCheck,
+  Spline,
 } from 'lucide-react'
 import { Link } from '../lib/seo/router'
 import { CONVERSION_COUNT } from '../lib/converters/file-formats'
@@ -65,6 +66,15 @@ const HUB_TOOLS: HubTool[] = [
     category: 'image',
     keywords: 'image compressor resize webp avif png jpg svg heic',
     icon: ImageIcon,
+  },
+  {
+    id: 'vectorizer',
+    title: 'Image Vectorizer',
+    description: 'Trace logos, sketches, and signatures to SVG, DXF, or vector PDF.',
+    to: '/vectorizer/',
+    category: 'image',
+    keywords: 'trace vector logo sketch signature svg dxf laser cutting pdf png jpeg jpg batch',
+    icon: Spline,
   },
   {
     id: 'video-converter',
@@ -299,6 +309,7 @@ const DIAL_SECTORS: DialSector[] = [
     tools: [
       { label: 'HEIC to JPG', hint: 'Mobile', to: '/convert/heic-to-jpg/' },
       { label: 'AVIF to PNG', hint: 'Web', to: '/convert/avif-to-png/' },
+      { label: 'Image Vectorizer', hint: 'SVG / DXF / PDF', to: '/vectorizer/' },
       { label: 'SVG to PNG', hint: 'Vector', to: '/convert/svg-to-png/' },
       { label: 'Image Compressor', hint: '20–100KB', to: '/id-tools/image-compressor/' },
     ],

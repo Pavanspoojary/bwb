@@ -32,12 +32,12 @@ const PAGES = allPages()
 const BY_PATH = new Map(PAGES.map((page) => [page.path, page]))
 const INDEXABLE = PAGES.filter((page) => page.indexable)
 
-test('the page graph covers home, index, devices, idTools, privacyTools, categories, formats, pairs, about and privacy', () => {
+test('the page graph covers home, index, vectorizer, devices, idTools, privacyTools, categories, formats, pairs, about and privacy', () => {
   const kinds = new Set(PAGES.map((page) => page.kind))
-  for (const kind of ['home', 'index', 'devices', 'idTools', 'privacyTools', 'category', 'format', 'pair', 'about', 'privacy']) {
+  for (const kind of ['home', 'index', 'vectorizer', 'devices', 'idTools', 'privacyTools', 'category', 'format', 'pair', 'about', 'privacy']) {
     assert.ok(kinds.has(kind), `missing ${kind} page kind`)
   }
-  assert.equal(PAGES.length, 1 + 1 + 1 + DEVICE_TOOLS_SEO.length + 1 + ID_TOOLS_SEO.length + 1 + PRIVACY_TOOLS_SEO.length + FILE_CATEGORIES.length + LIVE_FORMATS.length + PAIRS.length + 2)
+  assert.equal(PAGES.length, 1 + 1 + 1 + 1 + DEVICE_TOOLS_SEO.length + 1 + ID_TOOLS_SEO.length + 1 + PRIVACY_TOOLS_SEO.length + FILE_CATEGORIES.length + LIVE_FORMATS.length + PAIRS.length + 2)
   assert.equal(new Set(PAGES.map((page) => page.path)).size, PAGES.length, 'duplicate page paths')
   assert.equal(new Set(PAGES.map((page) => outputPathFor(page.path))).size, PAGES.length, 'two routes write the same file')
   for (const category of FILE_CATEGORIES) {
