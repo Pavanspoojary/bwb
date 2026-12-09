@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeftRight, ArrowUpRight, Camera, FileText, Home, Image, Info, Monitor, Palette, Search, Shield } from 'lucide-react'
 import { Link } from '../lib/seo/router'
 import { CONVERSION_COUNT } from '../lib/converters/file-formats'
+import { getRecentTools, type RecentTool } from '../lib/recent-tools'
 
 interface NavItem {
   id: string
@@ -33,6 +34,7 @@ interface MarkingMenuProps {
 export function MarkingMenu({ open, currentPath, onClose, onNavigate }: MarkingMenuProps) {
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
+  const [recent, setRecent] = useState<RecentTool[]>([])
   const inputRef = useRef<HTMLInputElement>(null)
 
   const filtered = useMemo(() => {
@@ -44,6 +46,7 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate }: MarkingM
   useEffect(() => {
     if (!open) return
     setQuery('')
+    setRecent(getRecentTools())
     const currentIdx = ITEMS.findIndex((item) =>
       item.to === '/' ? currentPath === '/' : currentPath.startsWith(item.to.replace(/#.*/, '')),
     )
@@ -142,6 +145,24 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate }: MarkingM
           </ul>
         ) : (
           <p className="px-4 py-6 text-center text-xs text-neutral-500">No matching pages.</p>
+        )}
+
+        {query.trim() === '' && recent.length > 0 && (
+          <div className="border-t border-neutral-800/80 px-3 py-2.5">
+            <p className="mb-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-500">Recent</p>
+            <div className="flex flex-wrap gap-1.5">
+              {recent.map((item) => (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  onClick={onClose}
+                  className="rounded-md border border-neutral-800 bg-neutral-900/60 px-2.5 py-1 text-[11px] text-neutral-300 transition-colors hover:border-neutral-700 hover:text-white"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          </div>
         )}
       </div>
     </div>

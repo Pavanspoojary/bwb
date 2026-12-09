@@ -4,6 +4,7 @@ import { BwbHub } from './components/BwbHub'
 import { applyHead, headFor } from './lib/seo/meta'
 import { usePathname, Link, navigate } from './lib/seo/router'
 import { pageFor } from './lib/seo/pages'
+import { recordRecentTool } from './lib/recent-tools'
 import { CONVERSION_COUNT } from './lib/converters/file-formats'
 
 const DeviceSuite = lazy(() => import('./components/DeviceSuite').then((m) => ({ default: m.DeviceSuite })))
@@ -133,6 +134,7 @@ export function App() {
 
   useEffect(() => {
     applyHead(headFor(page))
+    if (page.kind !== 'notFound') recordRecentTool(page.path, page.h1)
     if (!window.location.hash) window.scrollTo({ top: 0, behavior: 'auto' })
   }, [page])
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, ChevronDown, Download, File as FileIcon, FolderOpen, Link2, LoaderCircle, Plus, Upload, X } from 'lucide-react'
+import { Link } from '../lib/seo/router'
 import { convertFile, type FileOptions } from '../lib/converters/convert-file'
 import { FILE_GROUPS, IMAGE_OUTPUTS, fileExtension, formatInfo, formatLabel, formatsFor, normalizeExtension, type FileCategory } from '../lib/converters/file-formats'
 import { formatBytes } from '../lib/converters/images'
@@ -258,6 +259,24 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
                         {formatBytes(item.result.size)}
                       </span>
                     </a>
+                  )}
+                  {item.result && (item.category === 'image' || item.target === 'pdf') && (
+                    <div className="col-span-full flex flex-wrap items-center gap-2 pt-1 text-[11px] text-neutral-400">
+                      <span>Next:</span>
+                      {item.category === 'image' && (
+                        <>
+                          <Link to="/privacy-tools/image-metadata-remover/" className="rounded border border-neutral-800 px-2 py-0.5 hover:border-neutral-700 hover:text-neutral-200">Strip EXIF</Link>
+                          <Link to="/id-tools/image-compressor/" className="rounded border border-neutral-800 px-2 py-0.5 hover:border-neutral-700 hover:text-neutral-200">Compress to KB</Link>
+                        </>
+                      )}
+                      {item.target === 'pdf' && (
+                        <>
+                          <Link to="/pdf-tools/merge-pdf/" className="rounded border border-neutral-800 px-2 py-0.5 hover:border-neutral-700 hover:text-neutral-200">Merge PDFs</Link>
+                          <Link to="/pdf-tools/sign-pdf/" className="rounded border border-neutral-800 px-2 py-0.5 hover:border-neutral-700 hover:text-neutral-200">Sign PDF</Link>
+                          <Link to="/id-tools/pdf-compressor/" className="rounded border border-neutral-800 px-2 py-0.5 hover:border-neutral-700 hover:text-neutral-200">Compress PDF</Link>
+                        </>
+                      )}
+                    </div>
                   )}
                   {active === item.id && <p role="status" className="col-span-2 flex items-center gap-2 text-sm text-neutral-300 sm:col-span-1"><LoaderCircle className="size-4 motion-safe:animate-spin" /> Converting</p>}
                   {item.error && <p role="alert" className="col-span-full max-w-prose text-sm text-neutral-400">{item.error}</p>}
