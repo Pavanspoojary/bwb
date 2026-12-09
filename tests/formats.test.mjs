@@ -58,16 +58,16 @@ test('XLSX and ODS writers produce readable packages', async () => {
   assert.ok(ods.some((entry) => entry.name === 'content.xml'))
 })
 
-test('every media output has a container and a codec plan', () => {
+test('native media output plans match declared formats', () => {
   const declared = new Set([...VIDEO_OUTPUTS, ...AUDIO_OUTPUTS])
-  assert.deepEqual(new Set(Object.keys(MEDIA_TARGETS)), declared)
+  for (const target of Object.keys(MEDIA_TARGETS)) assert.ok(declared.has(target), target)
   for (const [target, spec] of Object.entries(MEDIA_TARGETS)) {
     assert.ok(spec.container, `${target} has no container`)
     assert.ok(spec.mime, `${target} has no MIME type`)
     assert.ok(spec.video?.length || spec.audio?.length, `${target} has no codec`)
   }
   for (const target of AUDIO_OUTPUTS) {
-    assert.equal(MEDIA_TARGETS[target].video, undefined, `${target} must be audio-only`)
+    assert.equal(MEDIA_TARGETS[target]?.video, undefined, `${target} must be audio-only`)
   }
 })
 

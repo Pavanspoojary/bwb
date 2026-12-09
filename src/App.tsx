@@ -9,6 +9,8 @@ import imageMagickNotice from '../node_modules/@imagemagick/magick-wasm/NOTICE?u
 import imageTracerLicense from '../node_modules/imagetracerjs/LICENSE?url'
 import imageMagickLicense from '../node_modules/@imagemagick/magick-wasm/LICENSE?url'
 
+import sheetJsLicense from '../node_modules/xlsx/LICENSE?url'
+
 const DeviceSuite = lazy(() => import('./components/DeviceSuite').then((m) => ({ default: m.DeviceSuite })))
 const IdSuite = lazy(() => import('./components/IdSuite').then((m) => ({ default: m.IdSuite })))
 const MarkingMenu = lazy(() => import('./components/MarkingMenu').then((m) => ({ default: m.MarkingMenu })))
@@ -217,6 +219,12 @@ export function App() {
             <ul className="mt-3 space-y-2">
               <li className="flex flex-wrap gap-2"><a className="underline" href={imageMagickLicense}>ImageMagick license</a><a className="underline" href={imageMagickNotice}>Notices</a></li>
               <li><a className="underline" href={imageTracerLicense}>ImageTracerJS (Unlicense)</a></li>
+              <li><a className="underline" href={sheetJsLicense}>SheetJS CE (Apache-2.0)</a></li>
+              <li><a className="underline" href="https://github.com/ofk/libarchive-wasm/tree/v1.2.0">libarchive WebAssembly source</a></li>
+              <li className="flex flex-wrap gap-2">
+                <a className="underline" href="/ffmpeg-core-gpl-2.0.txt">FFmpeg WebAssembly core license</a>
+                <a className="underline" href="https://github.com/ffmpegwasm/ffmpeg.wasm/tree/c3a763857c5e615ae8674715ad5e4f63ff469e9d">Core 0.12.10 source and build scripts</a>
+              </li>
               <li className="flex flex-wrap gap-2"><a className="underline" href="https://mozilla.github.io/pdf.js/">PDF.js (Apache-2.0)</a></li>
             </ul>
           </details>

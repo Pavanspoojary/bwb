@@ -12,13 +12,17 @@
     "test": "node --import ./tests/support/dom.mjs --test tests"
   },
   "dependencies": {
+    "@ffmpeg/core": "0.12.10",
+    "@ffmpeg/ffmpeg": "0.12.15",
     "@imagemagick/magick-wasm": "0.0.46",
     "imagetracerjs": "1.2.6",
+    "libarchive-wasm": "1.2.0",
     "lucide-react": "^1.85.0",
     "mediabunny": "^1.66.5",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

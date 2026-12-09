@@ -1,4 +1,4 @@
-export type SubtitleTarget = 'srt' | 'vtt' | 'ass' | 'txt'
+export type SubtitleTarget = 'srt' | 'vtt' | 'ass' | 'sbv' | 'ttml' | 'lrc' | 'txt'
 
 export interface Cue {
   start: number
@@ -202,6 +202,29 @@ export function serializeSubtitles(cues: Cue[], target: SubtitleTarget): string 
 
   if (target === 'vtt') {
     return `WEBVTT\n\n${cues.map((cue) => `${stamp(cue.start, '.')} --> ${stamp(cue.end, '.')}\n${cue.text}\n`).join('\n')}`
+  }
+
+  if (target === 'sbv') {
+    const time = (ms: number) => stamp(ms, '.').replace(/^0+([0-9]+:)/, '$1')
+    return cues.map((cue) => `${time(cue.start)},${time(cue.end)}\n${cue.text}\n`).join('\n')
+  }
+
+  if (target === 'lrc') {
+    return cues.map((cue) => {
+      const time = Math.round(cue.start / 10)
+      const minutes = String(Math.floor(time / 6000)).padStart(2, '0')
+      const seconds = String(Math.floor(time / 100) % 60).padStart(2, '0')
+      const fraction = String(time % 100).padStart(2, '0')
+      return `[${minutes}:${seconds}.${fraction}]${cue.text.replace(/\n/g, ' ')}`
+    }).join('\n')
+  }
+
+  if (target === 'ttml') {
+    const paragraphs = cues.map((cue) => {
+      const text = cue.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br/>')
+      return `<p begin="${stamp(cue.start, '.')}" end="${stamp(cue.end, '.')}">${text}</p>`
+    })
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<tt xmlns="http://www.w3.org/ns/ttml"><body><div>\n${paragraphs.join('\n')}\n</div></body></tt>\n`
   }
 
   const assTime = (ms: number) => {

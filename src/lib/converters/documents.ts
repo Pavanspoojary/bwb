@@ -1,12 +1,13 @@
 import type { ImageTargetFormat } from './images.ts'
 import { readZip } from './zip.ts'
+import { writeTextDocument } from './document-packages.ts'
 import { writePdfObjects } from './pdf-writer.ts'
 
 export type DocumentInput =
   | 'pdf' | 'txt' | 'text' | 'md' | 'markdown' | 'html' | 'htm' | 'xhtml'
   | 'rtf' | 'docx' | 'odt' | 'epub' | 'fb2'
   | 'pptx' | 'pptm' | 'ppsx' | 'ppsm' | 'potx' | 'potm' | 'odp' | 'otp' | 'fodp'
-export type DocumentOutput = 'pdf' | 'txt' | 'md' | 'html' | 'json' | 'png' | 'jpeg' | 'webp'
+export type DocumentOutput = 'pdf' | 'txt' | 'md' | 'html' | 'json' | 'png' | 'jpeg' | 'webp' | 'docx' | 'odt' | 'epub' | 'rtf'
 
 const MARKUP_INPUTS = new Set<DocumentInput>(['html', 'htm', 'xhtml'])
 
@@ -18,7 +19,8 @@ function stripRtf(rtf: string): string {
   return rtf
     .replace(/\\par[d]?/g, '\n')
     .replace(/\\tab/g, '\t')
-    .replace(/\\'[0-9a-fA-F]{2}/g, '')
+    .replace(/\\'[0-9a-fA-F]{2}/g, (code) => new TextDecoder('windows-1252').decode(Uint8Array.of(Number.parseInt(code.slice(2), 16))))
+    .replace(/\\u(-?\d+)\??/g, (_, value) => String.fromCharCode(Number(value) & 0xffff))
     .replace(/\\[a-zA-Z]+-?\d* ?/g, '')
     .replace(/[{}]/g, '')
     .replace(/\r?\n{3,}/g, '\n\n')
@@ -335,6 +337,12 @@ export async function convertDocument(
       )
     case 'pdf':
       return buildSimplePdf(plainText)
+    case 'docx':
+    case 'odt':
+    case 'epub':
+    case 'rtf':
+      if (!plainText.trim()) throw new Error('This file has no extractable text.')
+      return writeTextDocument(plainText, target, file.name)
     default:
       throw new Error(`Unsupported document conversion: ${source} to ${target}`)
   }

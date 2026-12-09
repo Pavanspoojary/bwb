@@ -25,7 +25,7 @@ import {
   type Quality,
   type VideoCodec,
 } from 'mediabunny'
-import type { MediaOutput } from './file-formats'
+import { VIDEO_CONTAINERS, type MediaOutput } from './file-formats.ts'
 
 /**
  * Local video and audio conversion through WebCodecs. Mediabunny handles the
@@ -45,9 +45,9 @@ interface MediaTargetSpec {
   mime: string
 }
 
-export const MEDIA_TARGETS: Record<MediaOutput, MediaTargetSpec> = {
+export const MEDIA_TARGETS: Partial<Record<MediaOutput, MediaTargetSpec>> = {
   mp4: { container: 'mp4', video: ['avc', 'hevc', 'vp9', 'av1'], audio: ['aac', 'opus', 'mp3'], codec: 'MP4 (H.264)', mime: 'video/mp4' },
-  m4v: { container: 'mp4', video: ['avc', 'hevc'], codec: 'M4V (H.264)', mime: 'video/x-m4v' },
+  m4v: { container: 'mp4', video: ['avc', 'hevc'], audio: ['aac'], codec: 'M4V (H.264)', mime: 'video/x-m4v' },
   mov: { container: 'mov', video: ['avc', 'hevc'], audio: ['aac', 'pcm-s16'], codec: 'MOV', mime: 'video/quicktime' },
   mkv: { container: 'mkv', video: ['avc', 'hevc', 'vp9', 'av1'], audio: ['aac', 'opus', 'mp3', 'flac'], codec: 'MKV', mime: 'video/x-matroska' },
   webm: { container: 'webm', video: ['vp9', 'vp8', 'av1'], audio: ['opus', 'vorbis'], codec: 'WebM', mime: 'video/webm' },
@@ -56,6 +56,7 @@ export const MEDIA_TARGETS: Record<MediaOutput, MediaTargetSpec> = {
   m4a: { container: 'mp4', audio: ['aac'], codec: 'M4A (AAC)', mime: 'audio/mp4' },
   aac: { container: 'adts', audio: ['aac'], codec: 'AAC', mime: 'audio/aac' },
   ogg: { container: 'ogg', audio: ['opus', 'vorbis'], codec: 'OGG', mime: 'audio/ogg' },
+  opus: { container: 'ogg', audio: ['opus'], codec: 'Opus', mime: 'audio/ogg; codecs=opus' },
   flac: { container: 'flac', audio: ['flac'], codec: 'FLAC', mime: 'audio/flac' },
 }
 
@@ -80,37 +81,14 @@ function qualityFor(percent: number): Quality {
   return QUALITY_LOW
 }
 
-export async function availableMediaTargets(
-  file: Blob,
-  targets: readonly MediaOutput[],
-  quality = 85
-): Promise<MediaOutput[]> {
-  const level = qualityFor(quality)
+export async function availableMediaTargets(file: Blob, targets: readonly MediaOutput[]) {
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS })
-
   try {
-    const [videoTrack, audioTrack] = await Promise.all([
-      input.getPrimaryVideoTrack(),
-      input.getPrimaryAudioTrack(),
-    ])
-    const sourceVideo = videoTrack ? await videoTrack.getCodec() : null
-    const sourceAudio = audioTrack ? await audioTrack.getCodec() : null
-
-    const available: MediaOutput[] = []
-    for (const target of targets) {
-      const spec = MEDIA_TARGETS[target]
-      // A target that would keep neither track writes an empty file.
-      if (!(spec.video && videoTrack) && !(spec.audio && audioTrack)) continue
-      const videoOk = !spec.video || !videoTrack
-        || (sourceVideo !== null && spec.video.includes(sourceVideo))
-        || await getFirstEncodableVideoCodec([...spec.video], { quality: level }) !== null
-      if (!videoOk) continue
-      const audioOk = !spec.audio || !audioTrack
-        || (sourceAudio !== null && spec.audio.includes(sourceAudio))
-        || await getFirstEncodableAudioCodec([...spec.audio], { quality: level }) !== null
-      if (audioOk) available.push(target)
-    }
-    return available
+    const [video, audio] = await Promise.all([input.getPrimaryVideoTrack(), input.getPrimaryAudioTrack()])
+    return targets.filter((target) => (VIDEO_CONTAINERS as readonly MediaOutput[]).includes(target) ? video : audio)
+  } catch {
+    // The WASM engine can decode containers that WebCodecs cannot inspect.
+    return [...targets]
   } finally {
     input.dispose()
   }
@@ -118,6 +96,18 @@ export async function availableMediaTargets(
 
 export async function convertMedia(file: File, target: MediaOutput, quality = 85): Promise<Blob> {
   const spec = MEDIA_TARGETS[target]
+  if (spec) {
+    try {
+      return await convertNativeMedia(file, spec, quality)
+    } catch {
+      // Legacy containers and unavailable browser codecs use the local WASM engine.
+    }
+  }
+  const { convertWithFfmpeg } = await import('./ffmpeg-media.ts')
+  return convertWithFfmpeg(file, target, quality)
+}
+
+async function convertNativeMedia(file: File, spec: MediaTargetSpec, quality: number): Promise<Blob> {
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS })
 
   try {
@@ -170,7 +160,8 @@ export async function convertMedia(file: File, target: MediaOutput, quality = 85
           : { codec: audioCodec!, quality: level },
       showWarnings: false,
     })
-    if (!conversion.isValid) {
+    const lostTrack = conversion.discardedTracks.some(({ track }) => (spec.video && track === videoTrack) || (spec.audio && track === audioTrack))
+    if (!conversion.isValid || lostTrack) {
       const reasons = Array.from(new Set(conversion.discardedTracks.map((entry) => entry.reason)))
       throw new Error(
         `This file cannot be written as ${spec.codec}.`

@@ -41,7 +41,7 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
   const [quality, setQuality] = useState(85)
   const [maxWidth, setMaxWidth] = useState('')
   const busy = active !== null
-  const pending = items.filter((item) => item.category && !item.result)
+  const pending = items.filter((item) => item.category && item.target && !item.result)
   const hasImage = items.some((item) => item.category === 'image')
   const hasMedia = items.some((item) => item.category === 'video' || item.category === 'audio')
 
@@ -88,7 +88,7 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
       const defaultTarget = category
         ? category === 'document' && source === 'pdf' ? 'png' : FILE_GROUPS[category].default
         : undefined
-      const chosen = preferred?.source === source ? preferred.target : defaultTarget
+      const chosen = preferred && normalizeExtension(preferred.source) === source ? preferred.target : defaultTarget
       return {
         id: latestId.current++,
         file,
@@ -101,7 +101,7 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
           : category
             ? available.length
               ? undefined
-              : 'This browser has no encoder for a compatible output of this file.'
+              : 'No compatible audio or video track was found in this file.'
             : `${formatLabel(source)} is indexed as ${info.family} (${info.group.title}), but no in-browser engine can convert it yet.`,
       }
     }))

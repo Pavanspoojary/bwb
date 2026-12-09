@@ -22,7 +22,7 @@ const EIGHT_BIT_TARGETS = new Set(['tga', 'icb', 'vda', 'vst', 'jp2', 'j2k', 'j2
 
 export function encodeRaster({ buffer, source, target, quality, maxWidth }: RasterRequest) {
   const settings = new MagickReadSettings()
-  settings.format = source.toUpperCase() as MagickFormat
+  settings.format = (source === 'apng' ? 'PNG' : source.toUpperCase()) as MagickFormat
   settings.frameIndex = 0
   settings.frameCount = 1
 

@@ -1,7 +1,39 @@
 import { readZip, writeZip, type ZipEntry } from './zip.ts'
 
-export type SpreadsheetInput = 'xlsx' | 'xlsm' | 'xltx' | 'xltm' | 'ods' | 'ots' | 'fods'
-export type SpreadsheetOutput = 'csv' | 'tsv' | 'json' | 'md' | 'html' | 'xml' | 'xlsx' | 'ods'
+import { LEGACY_SPREADSHEETS, type SPREADSHEET_INPUTS, type SPREADSHEET_OUTPUTS } from './file-formats.ts'
+
+export type SpreadsheetInput = typeof SPREADSHEET_INPUTS[number]
+export type SpreadsheetOutput = typeof SPREADSHEET_OUTPUTS[number]
+const legacyTargets = ['xls', 'xlsb', 'slk', 'dif', 'dbf', 'fods'] as const
+type LegacyOutput = typeof legacyTargets[number]
+type LegacyTask = { buffer: ArrayBuffer } | { sheets: Sheet[]; target: LegacyOutput }
+
+async function legacyWorkbook(task: { buffer: ArrayBuffer }): Promise<Sheet[]>
+async function legacyWorkbook(task: { sheets: Sheet[]; target: LegacyOutput }): Promise<Blob>
+async function legacyWorkbook(task: LegacyTask) {
+  if (typeof Worker === 'undefined') {
+    const { readLegacySpreadsheet, writeLegacySpreadsheet } = await import('./legacy-spreadsheet.ts')
+    return 'buffer' in task ? readLegacySpreadsheet(task.buffer) : writeLegacySpreadsheet(task.sheets, task.target)
+  }
+  const worker = new Worker(new URL('./spreadsheet.worker.ts', import.meta.url), { type: 'module' })
+  try {
+    return await new Promise<Sheet[] | Blob>((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('Spreadsheet conversion timed out.')), 30_000)
+      worker.onerror = () => {
+        clearTimeout(timeout)
+        reject(new Error('The spreadsheet engine could not load.'))
+      }
+      worker.onmessage = ({ data }: MessageEvent<{ output?: Sheet[] | Blob; error?: string }>) => {
+        clearTimeout(timeout)
+        if (data.output) resolve(data.output)
+        else reject(new Error(data.error || 'Spreadsheet conversion failed.'))
+      }
+      worker.postMessage(task, 'buffer' in task ? [task.buffer] : [])
+    })
+  } finally {
+    worker.terminate()
+  }
+}
 
 export interface Sheet {
   name: string
@@ -180,6 +212,7 @@ function readOdsContent(markup: string): Sheet[] {
 }
 
 function readSheets(source: SpreadsheetInput, buffer: ArrayBuffer): Promise<Sheet[]> | Sheet[] {
+  if ((LEGACY_SPREADSHEETS as readonly string[]).includes(source)) return legacyWorkbook({ buffer })
   if (source === 'fods') return readOdsContent(decoder.decode(buffer))
   if (source === 'ods' || source === 'ots') {
     return readZip(buffer).then((entries) => {
@@ -354,6 +387,7 @@ export async function convertSpreadsheet(
 
   if (target === 'xlsx') return writeXlsx(sheets)
   if (target === 'ods') return writeOds(sheets)
+  if ((legacyTargets as readonly SpreadsheetOutput[]).includes(target)) return legacyWorkbook({ sheets, target: target as LegacyOutput })
 
   const text = target === 'csv' ? rowsToCsv(sheets[0].rows, ',')
     : target === 'tsv' ? rowsToCsv(sheets[0].rows, '\t')

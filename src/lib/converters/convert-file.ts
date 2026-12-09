@@ -102,9 +102,14 @@ export async function convertFile(file: File, category: FileCategory, source: st
     return new Blob([part], { type: target === 'glb' ? 'model/gltf-binary' : 'text/plain;charset=utf-8' })
   }
 
-  if (source === 'svg') {
+  if (source === 'svg' || source === 'svgz') {
     // Decode as an image so scripts and external SVG resources stay disabled.
-    const svg = new File([file], file.name, { type: 'image/svg+xml' })
+    const data = source === 'svgz' ? await (async () => {
+      const { readBoundedBytes } = await import('./zip')
+      const bytes = await readBoundedBytes(file.stream().pipeThrough(new DecompressionStream('gzip')), 20 * 1024 * 1024)
+      return new Blob([bytes])
+    })() : file
+    const svg = new File([data], file.name, { type: 'image/svg+xml' })
     const nativeTargets = ['png', 'jpeg', 'webp']
     const nativeTarget = nativeTargets.includes(target) ? target as ImageTargetFormat : 'png'
     const { blob } = await convertImageFile(svg, {

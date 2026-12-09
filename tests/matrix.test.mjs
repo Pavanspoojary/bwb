@@ -10,11 +10,13 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
+import { read as readWorkbook, utils as workbookUtils, write as writeWorkbook } from 'xlsx'
 import { ImageMagick, MagickColors } from '@imagemagick/magick-wasm'
 import {
   ARCHIVE_INPUTS,
   DOCUMENT_INPUTS,
   EMAIL_INPUTS,
+  EXTENDED_ARCHIVE_INPUTS,
   IMAGE_OUTPUTS,
   MESH_INPUTS,
   SPREADSHEET_INPUTS,
@@ -29,9 +31,10 @@ import { sheetFromJson } from '../src/lib/converters/spreadsheet.ts'
 import { convertEmail } from '../src/lib/converters/email.ts'
 import { convertSubtitles } from '../src/lib/converters/subtitles.ts'
 import { convertSpreadsheet, writeSpreadsheet } from '../src/lib/converters/spreadsheet.ts'
-import { convertArchive } from '../src/lib/converters/archive.ts'
+import { readExtendedArchive } from '../src/lib/converters/extended-archive.ts'
+import { convertArchive, convertArchiveEntries } from '../src/lib/converters/archive.ts'
 import { convertDocument } from '../src/lib/converters/documents.ts'
-import { writeZip } from '../src/lib/converters/zip.ts'
+import { readBoundedBytes, readZip, writeZip } from '../src/lib/converters/zip.ts'
 import { parseMesh, serializeMesh } from '../src/lib/converters/mesh.ts'
 
 const encoder = new TextEncoder()
@@ -245,7 +248,7 @@ test('every text-based document pair converts', async () => {
   }
   // PDF input needs pdfjs and image targets need a canvas; the browser smoke
   // run covers those. Everything else is exercised here.
-  const targets = ['txt', 'md', 'html', 'json', 'pdf']
+  const targets = ['txt', 'md', 'html', 'json', 'pdf', 'docx', 'odt', 'epub', 'rtf']
   let pairs = 0
   let expected = 0
   for (const source of DOCUMENT_INPUTS) {
@@ -259,6 +262,14 @@ test('every text-based document pair converts', async () => {
       assert.ok(text.trim().length > 0, `${source} → ${target} wrote no text`)
       if (target === 'json') JSON.parse(text)
       if (target === 'pdf') assert.equal(text.slice(0, 5), '%PDF-')
+      if (['docx', 'odt', 'epub'].includes(target)) {
+        const packed = await readZip(await blob.arrayBuffer())
+        assert.ok(packed.length >= 3)
+        const roundtrip = await convertDocument(file(blob, `out.${target}`), target, 'txt', 85)
+        assert.ok((await roundtrip.text()).trim().length > 0)
+      }
+      if (target === 'rtf') assert.match(text, /^\{\\rtf1/)
+
       pairs++
     }
   }
@@ -273,15 +284,23 @@ test('every spreadsheet pair converts', async () => {
   const xlsx = await writeSpreadsheet(SHEET, 'xlsx')
   const ods = await writeSpreadsheet(SHEET, 'ods')
   const flat = `<?xml version="1.0" encoding="UTF-8"?>
-<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" office:version="1.2"><office:body><office:spreadsheet><table:table table:name="Sheet1"><table:table-row><table:table-cell office:value-type="string"><text:p>name</text:p></table:table-cell><table:table-cell office:value-type="string"><text:p>value</text:p></table:table-cell></table:table-row></table:table></office:spreadsheet></office:body></office:document>`
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" office:version="1.2"><office:body><office:spreadsheet><table:table table:name="Sheet1"><table:table-row><table:table-cell office:value-type="string"><text:p>name</text:p></table:table-cell><table:table-cell office:value-type="string"><text:p>value</text:p></table:table-cell></table:table-row>
+      <table:table-row><table:table-cell office:value-type="string"><text:p>a</text:p></table:table-cell><table:table-cell office:value-type="float" office:value="1"/></table:table-row>
+      <table:table-row><table:table-cell office:value-type="string"><text:p>b</text:p></table:table-cell><table:table-cell office:value-type="float" office:value="2"/></table:table-row>
+    </table:table></office:spreadsheet></office:body></office:document>`
+  const workbook = workbookUtils.book_new(workbookUtils.aoa_to_sheet(SHEET[0].rows), 'Sheet1')
+  const legacyFixture = (bookType) => file(writeWorkbook(workbook, { type: 'array', bookType }), `sample.${bookType}`)
   const fixtures = {
+    xls: legacyFixture('xls'), xlt: legacyFixture('xls'), xlsb: legacyFixture('xlsb'),
+    slk: legacyFixture('slk'), dif: legacyFixture('dif'), dbf: legacyFixture('dbf'),
     xlsx, xlsm: xlsx, xltx: xlsx, xltm: xlsx,
     ods, ots: ods,
     fods: file(flat, 'sample.fods', 'application/xml'),
   }
 
   let pairs = 0
-  for (const source of SPREADSHEET_INPUTS) {
+  const supported = SPREADSHEET_INPUTS.filter((source) => source !== 'numbers') // Real Numbers file covered by browser smoke.
+  for (const source of supported) {
     const fixture = source === 'fods' ? fixtures.fods : file(await fixtures[source].arrayBuffer(), `sample.${source}`)
     for (const target of formatsFor('spreadsheet', source)) {
       const blob = await convertSpreadsheet(fixture, source, target)
@@ -289,11 +308,17 @@ test('every spreadsheet pair converts', async () => {
       const text = await blob.text()
       if (target === 'json') assert.ok(JSON.parse(text))
       if (target === 'csv') assert.match(text, /name,value/)
+      if (['xls', 'xlsb', 'slk', 'dif', 'dbf', 'fods'].includes(target)) {
+        const output = readWorkbook(await blob.arrayBuffer(), { type: 'array' })
+        const sheet = output.Sheets[output.SheetNames[0]]
+        assert.equal(sheet.A2?.v, 'a', `${source} → ${target}`)
+        assert.equal(sheet.B3?.v, 2, `${source} → ${target}`)
+      }
       pairs++
     }
   }
-  assert.equal(pairs, pairTotal('spreadsheet'))
-  console.log(`matrix: spreadsheet ${pairs}/${pairTotal('spreadsheet')} pairs verified`)
+  assert.equal(pairs, supported.reduce((total, source) => total + formatsFor('spreadsheet', source).length, 0))
+  console.log(`matrix: spreadsheet ${pairs}/${pairs} fixture-backed pairs verified`)
 })
 
 test('every archive pair converts', async () => {
@@ -304,14 +329,15 @@ test('every archive pair converts', async () => {
 
   const fixtures = {}
   for (const source of ARCHIVE_INPUTS) {
-    fixtures[source] = source === 'tar' ? tar
+    fixtures[source] = source === 'tar' || source === 'cbt' ? tar
       : source === 'tgz' ? tgz
       : source === 'gz' || source === 'gzip' ? gz
       : zip
   }
 
   let pairs = 0
-  for (const source of ARCHIVE_INPUTS) {
+  const supported = ARCHIVE_INPUTS.filter((source) => !EXTENDED_ARCHIVE_INPUTS.includes(source))
+  for (const source of supported) {
     const fixture = file(await fixtures[source].arrayBuffer(), `sample.${source}`)
     for (const target of formatsFor('archive', source)) {
       const blob = await convertArchive(fixture, source, target)
@@ -322,6 +348,43 @@ test('every archive pair converts', async () => {
       pairs++
     }
   }
-  assert.equal(pairs, pairTotal('archive'))
-  console.log(`matrix: archive ${pairs}/${pairTotal('archive')} pairs verified`)
+  assert.equal(pairs, supported.reduce((total, source) => total + formatsFor('archive', source).length, 0))
+  console.log(`matrix: archive ${pairs}/${pairs} native pairs verified`)
+})
+
+
+// Fixture generated with bsdtar --format 7zip. The archive contains note.txt.
+test('WebAssembly unpacks 7Z and all archive writers preserve its data', async () => {
+  const fixture = Uint8Array.from(Buffer.from('N3q8ryccAAOO0S0bGwAAAAAAAABoAAAAAAAAAC69c94AMJyIihxBgKl5C323U2euuBUim3X//8XNAAABBAYAAQkbAAcLAQABIwMBAQVdAACAAAwQAAgKAcTvFXcAAAUBERMAbgBvAHQAZQAuAHQAeAB0AAAAFAoBAPwgUoDLh90BEgoBAPwgUoDLh90BEwoBAFoeUoDLh90BFQYBACCApIEAAA==', 'base64')).buffer
+  const wasmBinary = await readFile(new URL(import.meta.resolve('libarchive-wasm/dist/libarchive.wasm')))
+  const entries = await readExtendedArchive(fixture, { wasmBinary })
+  assert.deepEqual(entries.map((entry) => entry.name), ['note.txt'])
+  for (const target of formatsFor('archive', '7z')) {
+    const output = await convertArchiveEntries(entries, target)
+    if (target === 'txt') {
+      assert.match(await output.text(), /note\.txt/)
+      continue
+    }
+    const listed = await convertArchive(file(output, `packed.${target}`), target, 'txt')
+    assert.match(await listed.text(), /archive|note\.txt|packed/)
+    assert.ok(output.size > 0)
+  }
+})
+
+test('archive re-packaging rejects parent traversal and preserves long TAR paths', async () => {
+  const data = encoder.encode('note')
+  await assert.rejects(convertArchiveEntries([{ name: '../note.txt', data }], 'zip'), /Unsafe archive path/)
+  const name = `${'a'.repeat(84)}/${'b'.repeat(30)}.txt`
+  const tar = await convertArchiveEntries([{ name, data }], 'tar')
+  const listing = await convertArchive(file(tar, 'out.tar'), 'tar', 'txt')
+  assert.ok((await listing.text()).includes(name))
+})
+
+
+test('ZIP reading rejects corrupted entries and enforces the decompression limit', async () => {
+  const archive = await writeZip([{ name: 'note.txt', data: encoder.encode('original'), store: true }])
+  const buffer = await archive.arrayBuffer()
+  new Uint8Array(buffer)[30 + 'note.txt'.length] ^= 1
+  await assert.rejects(readZip(buffer), /ZIP entry is corrupt/)
+  await assert.rejects(readBoundedBytes(new Blob(['12345678']).stream(), 4), /exceeds the browser limit/)
 })

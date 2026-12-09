@@ -44,7 +44,7 @@ export const CATALOG: FormatGroup[] = [
     ['Icons and cursors', 'ICO ICNS CUR ANI XPM XBM'],
     ['Photo editing', 'PSD PSB XCF KRA ORA PSP PSPIMAGE PXD PDN CPT AFDESIGN AFPHOTO'],
     ['HDR images', 'HDR EXR RGBE PIC PFM XYZE'],
-    ['Legacy images', 'TGA ICB VDA VST PCX DCX PICT PCT SGI RGB RGBA RAS SUN IFF ILBM LBM CUT CEL ART WPG PCD RLE DIB'],
+    ['Legacy images', 'AAI AVS BMP2 BMP3 FARBFELD FL32 GIF87 ICON ICN MTV PGX PHM PICON PTIF VIFF TGA ICB VDA VST PCX DCX PICT PCT SGI RGB RGBA RAS SUN IFF ILBM LBM CUT CEL ART WPG PCD RLE DIB'],
     ['Portable bitmap formats', 'PBM PGM PPM PNM PAM'],
     ['Game textures', 'DDS KTX KTX2 PVR ASTC PKM ETC VTF BLP TEX TXD TPL GNF XTX'],
     ['Specialized images', 'JBIG JBIG2 JBG JB2 JNG DCM FITS FTS MIFF MPC NITF NTF CIN DPX VICAR SIX SIXEL WBMP AVCI JNX JPS MPO OTB'],
@@ -71,7 +71,7 @@ export const CATALOG: FormatGroup[] = [
     ['GoPro', 'GPR'],
     ['Generic RAW', 'BAY R3D PXN MDC RWZ'],
   ]),
-  group('video', 'Video', 'Transcoded in your browser with WebCodecs. Available outputs depend on the browser.', [
+  group('video', 'Video', 'Converted on your device with WebCodecs and FFmpeg WebAssembly.', [
     ['Common video', 'MP4 MOV AVI MKV WEBM WMV FLV M4V MPG MPEG'],
     ['MPEG formats', 'M1V M2V M2P MPE MPV MPV2 MPEG1 MPEG2 TS MTS M2TS M2T VOB EVO'],
     ['Mobile video', '3GP 3G2 3GPP 3GPP2 AMV MTV'],
@@ -82,14 +82,14 @@ export const CATALOG: FormatGroup[] = [
     ['Video editing projects', 'PRPROJ AEP AEPX DRP DRA FCPXML FCP VEG KDENLIVE MLT OSP WFP EDL AAF OTIO OTIOZ'],
     ['360° and action-camera media', 'INSV LRV THM 360'],
   ]),
-  group('audio', 'Audio & music', 'Transcoded in your browser with WebCodecs. Available outputs depend on the browser.', [
+  group('audio', 'Audio & music', 'Converted on your device with WebCodecs and FFmpeg WebAssembly.', [
     ['Common audio', 'MP3 WAV AAC M4A M4B ADTS FLAC OGG OGA OPUS WMA AIFF AIF'],
     ['Lossless audio', 'ALAC APE WV TTA TAK SHN MLP'],
     ['Speech and voice', 'AMR AWB SPX GSM G722 G723 G726 VOC DSS DS2 ACT'],
     ['Raw audio', 'PCM RAW S16 S24 S32 F32 F64 ULAW ALAW'],
     ['Surround audio', 'AC3 EAC3 DTS DTSHD TRUEHD THD'],
     ['High-resolution audio', 'DSD DSF DFF WSD CAF RF64 BW64'],
-    ['Other audio', 'AU SND MKA MPC MP2 MP1 MPGA RA RAM RM AIFC AA3 OMA ATRAC XA ADX BRSTM HCA VAG VGM VGZ'],
+    ['Other audio', 'AU SND MKA MPC MP2 MP1 MPGA MPA RA RAM RM AIFC AA3 OMA ATRAC XA ADX BRSTM HCA VAG VGM VGZ'],
     ['MIDI', 'MID KAR RMI XMI'],
     ['Tracker music', 'MOD XM S3M IT MTM STM ULT MED OKT 669 FAR AMF DBM DMF PTM AHX HVL'],
     ['Music production projects', 'FLP ALS AUP AUP3 RPP CWP CPR PTX PTF SNG LOGICX BAND MMP MMPZ BWPROJECT'],
