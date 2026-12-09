@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { PDFDocument, degrees } from 'pdf-lib'
 import { ArrowDown, ArrowUp, Download, RotateCw, Trash2, Upload } from 'lucide-react'
 import { formatBytes } from '../../lib/converters/images'
 import { writeZip } from '../../lib/converters/zip'
@@ -79,6 +78,7 @@ export function MergePdfTool() {
   const addFiles = async (files: FileList | null) => {
     if (!files?.length) return
     setError('')
+    const { PDFDocument } = await import('pdf-lib')
     const added: MergeItem[] = []
     for (const file of Array.from(files)) {
       try {
@@ -109,6 +109,7 @@ export function MergePdfTool() {
     setBusy(true)
     setError('')
     try {
+      const { PDFDocument } = await import('pdf-lib')
       const merged = await PDFDocument.create()
       for (const item of items) {
         const src = await PDFDocument.load(await item.file.arrayBuffer())
@@ -223,6 +224,7 @@ export function SplitPdfTool() {
     if (!file || selected.size === 0) return
     setBusy(true)
     try {
+      const { PDFDocument } = await import('pdf-lib')
       const src = await PDFDocument.load(await file.arrayBuffer())
       const dest = await PDFDocument.create()
       const indices = [...selected].sort((a, b) => a - b)
@@ -241,6 +243,7 @@ export function SplitPdfTool() {
     if (!file || selected.size === 0) return
     setBusy(true)
     try {
+      const { PDFDocument } = await import('pdf-lib')
       const src = await PDFDocument.load(await file.arrayBuffer())
       const indices = [...selected].sort((a, b) => a - b)
       const entries = await Promise.all(
@@ -359,6 +362,7 @@ export function OrganizePdfTool() {
     if (!file || pages.length === 0) return
     setBusy(true)
     try {
+      const { PDFDocument, degrees } = await import('pdf-lib')
       const src = await PDFDocument.load(await file.arrayBuffer())
       const dest = await PDFDocument.create()
       const copied = await dest.copyPages(src, pages.map((p) => p.origIndex))
@@ -505,6 +509,7 @@ export function SignPdfTool() {
     setBusy(true)
     setError('')
     try {
+      const { PDFDocument } = await import('pdf-lib')
       const sigBlob = await new Promise<Blob | null>((res) => c.toBlob(res, 'image/png'))
       if (!sigBlob) throw new Error('Signature empty')
       const doc = await PDFDocument.load(await file.arrayBuffer())

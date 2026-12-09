@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
 import { CircleDot, Download, Plus, Square, Trash2 } from 'lucide-react'
 
 const CONTROL = 'rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-1.5 text-xs text-neutral-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-signal'
@@ -127,6 +126,7 @@ export function InvoiceGeneratorTool() {
   const total = subtotal * (1 + taxPct / 100)
 
   const buildPdf = async () => {
+    const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib')
     const doc = await PDFDocument.create()
     const page = doc.addPage([595, 842])
     const font = await doc.embedFont(StandardFonts.Helvetica)

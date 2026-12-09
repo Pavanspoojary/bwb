@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import {
   Binary,
   ChevronDown,
@@ -18,10 +18,17 @@ import {
 } from 'lucide-react'
 import { Link } from '../lib/seo/router'
 import { toolPath, type Page } from '../lib/seo/pages'
-import { Workbench } from './Workbench'
-import { DiffChecker, FaviconGenerator, QrCodeGenerator, RegexTester } from './tools/DevMiniTools'
-import { ImageResizerTool, PasswordGenerator, WordCounter } from './tools/ProductivityTools'
-import { InvoiceGeneratorTool, ScreenRecorderTool } from './tools/CreatorTools'
+
+const Workbench = lazy(() => import('./Workbench').then((m) => ({ default: m.Workbench })))
+const QrCodeGenerator = lazy(() => import('./tools/DevMiniTools').then((m) => ({ default: m.QrCodeGenerator })))
+const DiffChecker = lazy(() => import('./tools/DevMiniTools').then((m) => ({ default: m.DiffChecker })))
+const RegexTester = lazy(() => import('./tools/DevMiniTools').then((m) => ({ default: m.RegexTester })))
+const FaviconGenerator = lazy(() => import('./tools/DevMiniTools').then((m) => ({ default: m.FaviconGenerator })))
+const PasswordGenerator = lazy(() => import('./tools/ProductivityTools').then((m) => ({ default: m.PasswordGenerator })))
+const WordCounter = lazy(() => import('./tools/ProductivityTools').then((m) => ({ default: m.WordCounter })))
+const ImageResizerTool = lazy(() => import('./tools/ProductivityTools').then((m) => ({ default: m.ImageResizerTool })))
+const ScreenRecorderTool = lazy(() => import('./tools/CreatorTools').then((m) => ({ default: m.ScreenRecorderTool })))
+const InvoiceGeneratorTool = lazy(() => import('./tools/CreatorTools').then((m) => ({ default: m.InvoiceGeneratorTool })))
 
 export type DevToolId =
   | 'json-formatter'
@@ -209,19 +216,21 @@ export function ToolsSuite({ page }: { page?: Page }) {
           <p className="mt-1 text-xs text-neutral-400">{current.description}</p>
         </div>
 
-        {activeTool === 'json-formatter' && <Workbench initialTab="data" hideTabs />}
-        {activeTool === 'hash-generator' && <Workbench initialTab="text" hideTabs />}
-        {activeTool === 'color-converter' && <Workbench initialTab="color" hideTabs />}
-        {activeTool === 'unit-converter' && <Workbench initialTab="units" hideTabs />}
-        {activeTool === 'qr-code-generator' && <QrCodeGenerator />}
-        {activeTool === 'diff-checker' && <DiffChecker />}
-        {activeTool === 'regex-tester' && <RegexTester />}
-        {activeTool === 'favicon-generator' && <FaviconGenerator />}
-        {activeTool === 'password-generator' && <PasswordGenerator />}
-        {activeTool === 'word-counter' && <WordCounter />}
-        {activeTool === 'image-resizer' && <ImageResizerTool />}
-        {activeTool === 'screen-recorder' && <ScreenRecorderTool />}
-        {activeTool === 'invoice-generator' && <InvoiceGeneratorTool />}
+        <Suspense fallback={<div className="h-44 animate-pulse rounded-xl bg-neutral-900/50" />}>
+          {activeTool === 'json-formatter' && <Workbench initialTab="data" hideTabs />}
+          {activeTool === 'hash-generator' && <Workbench initialTab="text" hideTabs />}
+          {activeTool === 'color-converter' && <Workbench initialTab="color" hideTabs />}
+          {activeTool === 'unit-converter' && <Workbench initialTab="units" hideTabs />}
+          {activeTool === 'qr-code-generator' && <QrCodeGenerator />}
+          {activeTool === 'diff-checker' && <DiffChecker />}
+          {activeTool === 'regex-tester' && <RegexTester />}
+          {activeTool === 'favicon-generator' && <FaviconGenerator />}
+          {activeTool === 'password-generator' && <PasswordGenerator />}
+          {activeTool === 'word-counter' && <WordCounter />}
+          {activeTool === 'image-resizer' && <ImageResizerTool />}
+          {activeTool === 'screen-recorder' && <ScreenRecorderTool />}
+          {activeTool === 'invoice-generator' && <InvoiceGeneratorTool />}
+        </Suspense>
       </div>
 
       <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-neutral-400">
