@@ -8,6 +8,7 @@
  */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { readFile } from 'node:fs/promises'
 import {
   CATEGORY_SLUGS,
   DEVICE_TOOLS_SEO,
@@ -25,7 +26,7 @@ import {
   pairPath,
 } from '../src/lib/seo/pages.ts'
 import { headFor, headHtml } from '../src/lib/seo/meta.ts'
-import { llmsFullTxt, llmsTxt, outputMarkdownPathFor, outputPathFor, renderMarkdown, robotsTxt, sitemapXml } from '../scripts/prerender.mjs'
+import { llmsFullTxt, llmsTxt, outputMarkdownPathFor, outputPathFor, renderDocument, renderMarkdown, robotsTxt, sitemapXml } from '../scripts/prerender.mjs'
 import { FILE_CATEGORIES, formatLabel } from '../src/lib/converters/file-formats.ts'
 
 const PAGES = allPages()
@@ -243,4 +244,18 @@ test('JPEG aliases resolve in both directions, and JSON can exchange data with e
     assert.equal(pageFor(`/convert/json-to-${ext}/`).kind, 'pair')
     assert.equal(pageFor(`/convert/${ext}-to-json/`).kind, 'pair')
   }
+})
+
+
+test('the home page declares one square PNG favicon for Search', async () => {
+  const entry = await readFile(new URL('../index.html', import.meta.url), 'utf8')
+  const icon = await readFile(new URL('../public/search-favicon.png', import.meta.url))
+  for (const html of [entry, renderDocument(pageFor('/'), entry)]) {
+    const links = html.match(/<link rel="icon"[^>]+>/g)
+    assert.equal(links.length, 1)
+    assert.match(links[0], /type="image\/png" sizes="96x96" href="\/search-favicon\.png"/)
+  }
+  assert.equal(icon.subarray(12, 16).toString(), 'IHDR')
+  assert.equal(icon.readUInt32BE(16), 96)
+  assert.equal(icon.readUInt32BE(20), 96)
 })
