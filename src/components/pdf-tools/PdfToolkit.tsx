@@ -439,6 +439,8 @@ export function OrganizePdfTool() {
 export function SignPdfTool() {
   const sigCanvasRef = useRef<HTMLCanvasElement>(null)
   const drawing = useRef(false)
+  const draggingPos = useRef(false)
+  const [sigPreview, setSigPreview] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [thumbs, setThumbs] = useState<{ url: string; width: number; height: number }[]>([])
   const [pageIdx, setPageIdx] = useState(0)
@@ -497,13 +499,25 @@ export function SignPdfTool() {
   }
 
   const endDraw = () => {
+    if (!drawing.current) return
     drawing.current = false
+    const c = sigCanvasRef.current
+    if (c) setSigPreview(c.toDataURL('image/png'))
   }
 
   const clearSig = () => {
     const c = sigCanvasRef.current
     if (!c) return
     c.getContext('2d')?.clearRect(0, 0, c.width, c.height)
+    setSigPreview('')
+    setOutUrl('')
+  }
+
+  const updatePreviewPos = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const xPct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
+    const yPct = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
+    setPos({ xPct, yPct })
     setOutUrl('')
   }
 
@@ -546,15 +560,23 @@ export function SignPdfTool() {
         onFiles={(files) => { const f = files[0]; if (f) void loadPdf(f) }}
       />
       {thumbs.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           <select aria-label="Target page" value={pageIdx} onChange={(e) => setPageIdx(Number(e.target.value))} className={CONTROL}>
             {thumbs.map((_, i) => <option key={i} value={i}>Page {i + 1}</option>)}
           </select>
-          <label className="flex items-center gap-2 text-xs text-neutral-400">
+          <label className="flex items-center gap-1.5 text-xs text-neutral-400">
             <span>Size</span>
-            <input type="range" min="10" max="45" value={sigWidthPct} onChange={(e) => setSigWidthPct(Number(e.target.value))} className="accent-brand-accent" />
+            <input type="range" min="10" max="45" value={sigWidthPct} onChange={(e) => { setSigWidthPct(Number(e.target.value)); setOutUrl('') }} className="w-20 accent-brand-accent" />
           </label>
-          <button type="button" onClick={() => void stampSignature()} disabled={busy} className={PRIMARY_BTN}>
+          <label className="flex items-center gap-1.5 text-xs text-neutral-400">
+            <span>X {Math.round(pos.xPct * 100)}%</span>
+            <input type="range" min="0" max="100" value={Math.round(pos.xPct * 100)} onChange={(e) => { setPos((p) => ({ ...p, xPct: Number(e.target.value) / 100 })); setOutUrl('') }} className="w-20 accent-brand-accent" />
+          </label>
+          <label className="flex items-center gap-1.5 text-xs text-neutral-400">
+            <span>Y {Math.round(pos.yPct * 100)}%</span>
+            <input type="range" min="0" max="100" value={Math.round(pos.yPct * 100)} onChange={(e) => { setPos((p) => ({ ...p, yPct: Number(e.target.value) / 100 })); setOutUrl('') }} className="w-20 accent-brand-accent" />
+          </label>
+          <button type="button" onClick={() => void stampSignature()} disabled={busy} className={`${PRIMARY_BTN} ml-auto`}>
             <span>{busy ? 'Signing...' : 'Apply signature & save'}</span>
           </button>
         </div>
@@ -582,22 +604,29 @@ export function SignPdfTool() {
 
         {thumbs[pageIdx] && (
           <div className="space-y-2">
-            <span className="block text-xs text-neutral-400">Click page to place signature</span>
+            <span className="block text-xs text-neutral-400">Click or drag on page to place signature</span>
             <div
               role="button"
               tabIndex={0}
-              onClick={(e) => {
-                const rect = e.currentTarget.getBoundingClientRect()
-                setPos({ xPct: (e.clientX - rect.left) / rect.width, yPct: (e.clientY - rect.top) / rect.height })
-                setOutUrl('')
+              onPointerDown={(e) => {
+                draggingPos.current = true
+                e.currentTarget.setPointerCapture(e.pointerId)
+                updatePreviewPos(e)
               }}
-              className="relative cursor-crosshair overflow-hidden rounded-xl border border-neutral-800 bg-white"
+              onPointerMove={(e) => {
+                if (draggingPos.current) updatePreviewPos(e)
+              }}
+              onPointerUp={() => { draggingPos.current = false }}
+              onPointerCancel={() => { draggingPos.current = false }}
+              className="relative touch-none cursor-crosshair overflow-hidden rounded-xl border border-neutral-800 bg-white"
             >
-              <img src={thumbs[pageIdx].url} alt={`Page ${pageIdx + 1} preview`} className="w-full select-none" />
+              <img src={thumbs[pageIdx].url} alt={`Page ${pageIdx + 1} preview`} className="pointer-events-none w-full select-none" />
               <div
                 style={{ left: `${pos.xPct * 100}%`, top: `${pos.yPct * 100}%`, width: `${sigWidthPct}%` }}
-                className="pointer-events-none absolute aspect-[420/160] -translate-x-1/2 -translate-y-1/2 rounded border-2 border-dashed border-sky-500 bg-sky-500/15"
-              />
+                className="pointer-events-none absolute aspect-[420/160] -translate-x-1/2 -translate-y-1/2 rounded border-2 border-dashed border-sky-500 bg-sky-500/10"
+              >
+                {sigPreview && <img src={sigPreview} alt="" className="h-full w-full object-contain" />}
+              </div>
             </div>
           </div>
         )}
