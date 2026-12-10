@@ -599,7 +599,7 @@ export function BwbHub() {
           />
 
           <div className="relative mx-auto w-full max-w-md">
-            <label className="flex w-full items-center gap-2.5 rounded-full border border-neutral-800/90 bg-converter-surface/65 px-4 py-2 text-neutral-400 transition-colors focus-within:border-neutral-600">
+            <label className="flex w-full items-center gap-2.5 rounded-full border border-neutral-700/60 bg-converter-surface/85 px-4 py-2 text-neutral-400 shadow-[0_2px_12px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.03)] backdrop-blur-md transition-colors focus-within:border-neutral-500/80 focus-within:bg-converter-surface">
               <Search className="size-3.5 shrink-0 text-neutral-500" aria-hidden="true" />
               <span className="sr-only">Search all tools</span>
               <input
