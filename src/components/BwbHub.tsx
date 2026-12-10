@@ -19,9 +19,31 @@ import {
   Shield,
   ShieldCheck,
   Spline,
+  X,
 } from 'lucide-react'
-import { Link } from '../lib/seo/router'
-import { CONVERSION_COUNT } from '../lib/converters/file-formats'
+import { Link, navigate } from '../lib/seo/router'
+import { CONVERSION_COUNT, formatLabel } from '../lib/converters/file-formats'
+import {
+  DEVICE_TOOLS_SEO,
+  DEV_TOOLS_SEO,
+  ID_TOOLS_SEO,
+  IMAGE_TOOLS_SEO,
+  LIVE_FORMATS,
+  MEDIA_TOOLS_SEO,
+  PAIRS,
+  PDF_TOOLS_SEO,
+  POPULAR,
+  PRIVACY_TOOLS_SEO,
+  deviceToolPath,
+  formatPath,
+  idToolPath,
+  imageToolPath,
+  mediaToolPath,
+  pairPath,
+  pdfToolPath,
+  privacyToolPath,
+  toolPath,
+} from '../lib/seo/pages'
 import './BwbHub.css'
 
 type ToolFilter = 'all' | 'pdf' | 'image' | 'video' | 'audio' | 'data' | 'hardware' | 'id' | 'privacy'
@@ -588,38 +610,135 @@ function RailCrosshairs() {
   )
 }
 
+interface SearchEntry {
+  id: string
+  title: string
+  category: string
+  to: string
+  keywords: string
+}
+
+function buildSearchIndex(): SearchEntry[] {
+  const byPath = new Map<string, SearchEntry>()
+  const add = (entry: SearchEntry) => {
+    if (!byPath.has(entry.to)) byPath.set(entry.to, entry)
+  }
+
+  for (const t of HUB_TOOLS) {
+    add({ id: t.id, title: t.title, category: t.category, to: t.to, keywords: `${t.description} ${t.keywords}` })
+  }
+  for (const t of PDF_TOOLS_SEO) add({ id: `pdf-${t.id}`, title: t.name, category: 'pdf', to: pdfToolPath(t.id), keywords: t.description })
+  for (const t of IMAGE_TOOLS_SEO) add({ id: `img-${t.id}`, title: t.name, category: 'image', to: imageToolPath(t.id), keywords: t.description })
+  for (const t of MEDIA_TOOLS_SEO) add({ id: `med-${t.id}`, title: t.name, category: 'media', to: mediaToolPath(t.id), keywords: t.description })
+  for (const t of DEV_TOOLS_SEO) add({ id: `dev-${t.id}`, title: t.name, category: 'dev', to: toolPath(t.id), keywords: t.description })
+  for (const t of ID_TOOLS_SEO) add({ id: `id-${t.id}`, title: t.name, category: 'id & exam', to: idToolPath(t.id), keywords: t.description })
+  for (const t of PRIVACY_TOOLS_SEO) add({ id: `priv-${t.id}`, title: t.name, category: 'privacy', to: privacyToolPath(t.id), keywords: t.description })
+  for (const t of DEVICE_TOOLS_SEO) add({ id: `hw-${t.id}`, title: t.name, category: 'device', to: deviceToolPath(t.id), keywords: t.description })
+  for (const [s, t] of POPULAR) {
+    const label = `${formatLabel(s)} to ${formatLabel(t)}`
+    add({ id: `pop-${s}-${t}`, title: label, category: 'convert', to: pairPath(s, t), keywords: `${s} ${t} convert ${s} to ${t}` })
+  }
+  for (const ext of LIVE_FORMATS) {
+    const label = `${formatLabel(ext)} Converter`
+    add({ id: `fmt-${ext}`, title: label, category: 'format', to: formatPath(ext), keywords: `${ext} format convert` })
+  }
+  return Array.from(byPath.values())
+}
+
+const ALL_SEARCH_ENTRIES = buildSearchIndex()
+
+function scoreSearchEntry(entry: SearchEntry, q: string, tokens: string[]): number {
+  const title = entry.title.toLowerCase()
+  const kw = entry.keywords.toLowerCase()
+  if (title === q) return 120
+  if (title.startsWith(q)) return 95
+  if (tokens.length > 1 && tokens.every((tok) => title.includes(tok))) return 85
+  if (title.includes(q)) return 70
+  if (tokens.every((tok) => title.includes(tok) || kw.includes(tok))) return 35
+  return 0
+}
+
 export function BwbHub() {
   const [query, setQuery] = useState('')
+  const [open, setOpen] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(0)
   const searchRef = useRef<HTMLInputElement>(null)
+  const boxRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
         searchRef.current?.focus()
+        setOpen(true)
         return
       }
       const target = event.target as HTMLElement | null
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
         if (event.key === 'Escape') {
           setQuery('')
+          setOpen(false)
           searchRef.current?.blur()
         }
       }
     }
+    function onPointerDown(event: PointerEvent) {
+      if (boxRef.current && !boxRef.current.contains(event.target as Node)) {
+        setOpen(false)
+      }
+    }
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    window.addEventListener('pointerdown', onPointerDown)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('pointerdown', onPointerDown)
+    }
   }, [])
 
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return []
-    return HUB_TOOLS.filter(
-      (tool) =>
-        tool.title.toLowerCase().includes(q) ||
-        tool.description.toLowerCase().includes(q) ||
-        tool.keywords.toLowerCase().includes(q),
-    ).slice(0, 6)
+    const tokens = q.split(/\s+/).filter(Boolean)
+    const pairMatch = /^([a-z0-9]+)\s*(?:to|->|>|\s)\s*([a-z0-9]+)$/.exec(q)
+    const directPairs: SearchEntry[] = []
+    if (pairMatch) {
+      const [, srcQ, dstQ] = pairMatch
+      const normalize = (s: string) => (s === 'jpg' ? 'jpeg' : s)
+      const sNorm = normalize(srcQ)
+      const dNorm = normalize(dstQ)
+      for (const p of PAIRS) {
+        if ((p.source === sNorm || p.source.startsWith(srcQ)) && (p.target === dNorm || p.target.startsWith(dstQ))) {
+          directPairs.push({
+            id: `pair-${p.slug}`,
+            title: `${formatLabel(p.source)} to ${formatLabel(p.target)}`,
+            category: 'convert',
+            to: pairPath(p.source, p.target),
+            keywords: '',
+          })
+          if (directPairs.length >= 4) break
+        }
+      }
+    }
+
+    const scored = ALL_SEARCH_ENTRIES
+      .map((entry) => ({ entry, score: scoreSearchEntry(entry, q, tokens) }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score || a.entry.title.length - b.entry.title.length)
+      .map((x) => x.entry)
+
+    const seen = new Set<string>()
+    const merged: SearchEntry[] = []
+    for (const item of [...directPairs, ...scored]) {
+      if (seen.has(item.to)) continue
+      seen.add(item.to)
+      merged.push(item)
+      if (merged.length >= 7) break
+    }
+    return merged
+  }, [query])
+
+  useEffect(() => {
+    setActiveIndex(0)
   }, [query])
 
   return (
@@ -699,7 +818,7 @@ export function BwbHub() {
             className="pointer-events-none absolute -bottom-px left-1/2 h-px w-screen -translate-x-1/2 bg-neutral-800/70"
           />
 
-          <div className="relative mx-auto w-full max-w-md">
+          <div ref={boxRef} className="relative mx-auto w-full max-w-md">
             <label className="flex w-full items-center gap-2.5 rounded-full border border-neutral-600/75 bg-neutral-900/95 px-4 py-2.5 text-neutral-300 backdrop-blur-md transition-colors focus-within:border-neutral-400 focus-within:bg-neutral-900">
               <Search className="size-4 shrink-0 text-neutral-300" aria-hidden="true" />
               <span className="sr-only">Search all tools</span>
@@ -707,33 +826,75 @@ export function BwbHub() {
                 ref={searchRef}
                 type="search"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={`Search all ${HUB_TOOLS.length} utilities...`}
+                onFocus={() => setOpen(true)}
+                onChange={(e) => {
+                  setQuery(e.target.value)
+                  setOpen(true)
+                }}
+                onKeyDown={(e) => {
+                  if (!searchResults.length) return
+                  if (e.key === 'ArrowDown') {
+                    e.preventDefault()
+                    setActiveIndex((i) => (i + 1) % searchResults.length)
+                  } else if (e.key === 'ArrowUp') {
+                    e.preventDefault()
+                    setActiveIndex((i) => (i - 1 + searchResults.length) % searchResults.length)
+                  } else if (e.key === 'Enter') {
+                    e.preventDefault()
+                    const target = searchResults[activeIndex] ?? searchResults[0]
+                    if (target) {
+                      setQuery('')
+                      setOpen(false)
+                      navigate(target.to)
+                    }
+                  }
+                }}
+                placeholder="Search tools, PDFs, or conversions (e.g. jpg to png)..."
                 aria-keyshortcuts="Meta+K Control+K"
-                className="w-full min-w-0 bg-transparent text-xs text-neutral-100 placeholder:text-neutral-400 focus-visible:outline-none sm:text-sm"
+                className="w-full min-w-0 bg-transparent text-xs text-neutral-100 placeholder:text-neutral-400 focus-visible:outline-none sm:text-sm [&::-webkit-search-cancel-button]:hidden"
               />
-              <kbd className="hidden shrink-0 rounded border border-neutral-700 bg-neutral-950/70 px-1.5 py-0.5 font-mono text-[10px] text-neutral-300 sm:inline-block">⌘K</kbd>
+              {query ? (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setQuery('')
+                    searchRef.current?.focus()
+                  }}
+                  className="rounded-full p-0.5 text-neutral-400 hover:text-white"
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                </button>
+              ) : (
+                <kbd className="hidden shrink-0 rounded border border-neutral-700 bg-neutral-950/70 px-1.5 py-0.5 font-mono text-[10px] text-neutral-300 sm:inline-block">⌘K</kbd>
+              )}
             </label>
 
-            {query.trim() !== '' && (
+            {open && query.trim() !== '' && (
               <div className="bwb-enter absolute bottom-full left-0 right-0 z-20 mb-2 overflow-hidden rounded-2xl border border-neutral-800 bg-converter-surface p-1.5 shadow-2xl">
                 {searchResults.length > 0 ? (
                   <ul className="divide-y divide-neutral-800/40">
-                    {searchResults.map((tool) => (
-                      <li key={tool.id}>
+                    {searchResults.map((tool, idx) => (
+                      <li key={tool.to}>
                         <Link
                           to={tool.to}
-                          onClick={() => setQuery('')}
-                          className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-xs transition-colors hover:bg-neutral-900/70"
+                          onMouseEnter={() => setActiveIndex(idx)}
+                          onClick={() => {
+                            setQuery('')
+                            setOpen(false)
+                          }}
+                          className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-xs transition-colors ${
+                            idx === activeIndex ? 'bg-neutral-900 text-white' : 'text-neutral-200 hover:bg-neutral-900/70'
+                          }`}
                         >
-                          <span className="font-medium text-neutral-100">{tool.title}</span>
-                          <span className="truncate text-neutral-500">{tool.category}</span>
+                          <span className="truncate font-medium">{tool.title}</span>
+                          <span className="shrink-0 text-[11px] text-neutral-500">{tool.category}</span>
                         </Link>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="px-3 py-2.5 text-xs text-neutral-400">No matching tools.</p>
+                  <p className="px-3 py-2.5 text-xs text-neutral-400">No matching tools or conversions.</p>
                 )}
               </div>
             )}
