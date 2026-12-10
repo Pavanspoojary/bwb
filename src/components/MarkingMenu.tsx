@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeftRight, ArrowUpRight, Calculator, Camera, Clock, Database, FileText, Film, Home, Image, Info, Monitor, Palette, Search, Shield, Sparkles, Type } from 'lucide-react'
+import { ArrowLeftRight, ArrowUpRight, Calculator, Camera, Clock, Database, Download, FileText, Film, Home, Image, Info, Monitor, Palette, Search, Shield, Sparkles, Type } from 'lucide-react'
 import { Link } from '../lib/seo/router'
 import { CONVERSION_COUNT } from '../lib/converters/file-formats'
 import { getRecentTools, type RecentTool } from '../lib/recent-tools'
@@ -34,6 +34,8 @@ interface MarkingMenuProps {
   currentPath: string
   onClose: () => void
   onNavigate?: (to: string) => void
+  canInstall?: boolean
+  onInstall?: () => void
 }
 
 const prefetched = new Set<string>()
@@ -55,7 +57,7 @@ function prefetchRoute(to: string) {
   else if (to.startsWith('/about')) void import('./SeoPageView')
 }
 
-export function MarkingMenu({ open, currentPath, onClose, onNavigate }: MarkingMenuProps) {
+export function MarkingMenu({ open, currentPath, onClose, onNavigate, canInstall, onInstall }: MarkingMenuProps) {
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const [recent, setRecent] = useState<RecentTool[]>([])
@@ -194,6 +196,22 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate }: MarkingM
                 </Link>
               ))}
             </div>
+          </div>
+        )}
+
+        {canInstall && onInstall && (
+          <div className="border-t border-neutral-800/80 px-3 py-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                onInstall()
+                onClose()
+              }}
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-accent px-3 py-2 text-xs font-semibold text-brand-ink transition-colors hover:bg-brand-hover"
+            >
+              <Download className="size-3.5" aria-hidden="true" />
+              <span>Install BuiltWhileBroke App (Offline)</span>
+            </button>
           </div>
         )}
       </div>

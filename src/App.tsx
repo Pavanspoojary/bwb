@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
-import { ChevronDown, LockKeyhole, Menu, Moon, Sun } from 'lucide-react'
+import { Check, ChevronDown, LockKeyhole, Menu, Moon, Share2, Sun } from 'lucide-react'
 import { BwbHub } from './components/BwbHub'
 import { applyHead, headFor } from './lib/seo/meta'
 import { usePathname, Link, navigate } from './lib/seo/router'
@@ -85,6 +85,8 @@ export function App() {
   const path = usePathname()
   const page = pageFor(path)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [copiedShare, setCopiedShare] = useState(false)
+  const [installPrompt, setInstallPrompt] = useState<{ prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> } | null>(null)
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     const saved = typeof window !== 'undefined' ? window.localStorage.getItem('bwb-theme') : null
     return saved === 'light' ? 'light' : 'dark'
@@ -100,6 +102,46 @@ export function App() {
   useEffect(() => {
     setMenuOpen(false)
   }, [path])
+
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault()
+      setInstallPrompt(e as unknown as { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> })
+    }
+    const onInstalled = () => setInstallPrompt(null)
+    window.addEventListener('beforeinstallprompt', onBeforeInstall)
+    window.addEventListener('appinstalled', onInstalled)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall)
+      window.removeEventListener('appinstalled', onInstalled)
+    }
+  }, [])
+
+  const handleInstall = async () => {
+    if (!installPrompt) return
+    await installPrompt.prompt()
+    const res = await installPrompt.userChoice
+    if (res.outcome === 'accepted') setInstallPrompt(null)
+  }
+
+  const handleShare = async () => {
+    const url = window.location.href
+    if (typeof navigator !== 'undefined' && 'share' in navigator) {
+      try {
+        await navigator.share({ title: page.h1, text: page.description, url })
+        return
+      } catch {
+        // user cancelled or unsupported; fallback to copy
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopiedShare(true)
+      window.setTimeout(() => setCopiedShare(false), 1500)
+    } catch {
+      // ignore clipboard restrictions
+    }
+  }
 
   useEffect(() => {
     const hasModelContext =
@@ -157,7 +199,18 @@ export function App() {
             <BwbMark />
             <span className="sr-only min-[360px]:not-sr-only">builtwhilebroke</span>
           </Link>
-          <nav aria-label="Site" className="flex items-center gap-4 text-[13px] text-neutral-400 sm:gap-6">
+          <nav aria-label="Site" className="flex items-center gap-3 text-[13px] text-neutral-400 sm:gap-4">
+            {!isHub && (
+              <button
+                type="button"
+                onClick={() => void handleShare()}
+                aria-label="Share this tool"
+                className="inline-flex touch-manipulation select-none items-center gap-1.5 rounded-full border border-neutral-800/80 bg-converter-surface/60 px-2.5 py-1 text-xs font-medium text-neutral-300 transition-colors hover:border-neutral-700 hover:bg-converter-surface hover:text-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+              >
+                {copiedShare ? <Check className="size-3.5 text-emerald-400" aria-hidden="true" /> : <Share2 className="size-3.5 text-neutral-400" aria-hidden="true" />}
+                <span className="hidden sm:inline">{copiedShare ? 'Copied' : 'Share'}</span>
+              </button>
+            )}
             <button
               type="button"
               aria-haspopup="dialog"
@@ -196,6 +249,8 @@ export function App() {
             currentPath={path}
             onClose={() => setMenuOpen(false)}
             onNavigate={navigate}
+            canInstall={Boolean(installPrompt)}
+            onInstall={() => void handleInstall()}
           />
         </Suspense>
       )}
