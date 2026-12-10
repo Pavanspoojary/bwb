@@ -8,8 +8,6 @@ function easeInOutCubic(t: number): number {
 
 export function FooterPixelWordmark() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const pointerRef = useRef<{ x: number; y: number; active: boolean }>({ x: -1, y: -1, active: false })
-  const wakeupRef = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -83,27 +81,14 @@ export function FooterPixelWordmark() {
 
       const curMask = masks[idx]
       const nextMask = masks[nextIdx]
-      const styles = getComputedStyle(document.documentElement)
-      const accent = styles.getPropertyValue('--color-brand-accent').trim() || '#f4f3ef'
-      const dim = styles.getPropertyValue('--color-neutral-700').trim() || '#404040'
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--color-brand-accent').trim() || '#f4f3ef'
 
       const offsetX = (viewW - cols * step) / 2
       const offsetY = (viewH - rows * step) / 2
-      const ptr = pointerRef.current
 
       ctx.clearRect(0, 0, viewW, viewH)
-
-      ctx.fillStyle = dim
-      for (let r = 0; r < rows; r++) {
-        const edgeY = Math.sin((r / (rows - 1)) * Math.PI)
-        ctx.globalAlpha = 0.08 + edgeY * 0.12
-        const y = offsetY + r * step + (step - dot) / 2
-        for (let c = 0; c < cols; c++) {
-          ctx.fillRect(offsetX + c * step + (step - dot) / 2, y, dot, dot)
-        }
-      }
-
       ctx.fillStyle = accent
+
       for (let r = 0; r < rows; r++) {
         const y = offsetY + r * step + (step - dot) / 2
         const rowNorm = r / rows
@@ -111,19 +96,7 @@ export function FooterPixelWordmark() {
           const i = r * cols + c
           const a = curMask?.[i] ?? 0
           const b = nextMask?.[i] ?? 0
-          const x = offsetX + c * step + (step - dot) / 2
-
-          let hoverBoost = 0
-          if (ptr.active) {
-            const dx = x - ptr.x
-            const dy = y - ptr.y
-            const distSq = dx * dx + dy * dy
-            if (distSq < 2600) {
-              hoverBoost = (1 - distSq / 2600) * 0.35
-            }
-          }
-
-          if (a === 0 && b === 0 && hoverBoost === 0) continue
+          if (a === 0 && b === 0) continue
 
           let alpha = a
           if (progress > 0) {
@@ -135,16 +108,15 @@ export function FooterPixelWordmark() {
             alpha = a * (1 - eased) + b * eased
           }
 
-          const finalAlpha = Math.min(1, alpha + hoverBoost)
-          if (finalAlpha <= 0.025) continue
-          ctx.globalAlpha = finalAlpha
-          ctx.fillRect(x, y, dot, dot)
+          if (alpha <= 0.025) continue
+          ctx.globalAlpha = alpha
+          ctx.fillRect(offsetX + c * step + (step - dot) / 2, y, dot, dot)
         }
       }
       ctx.globalAlpha = 1
 
       if (reducedMotion || !visible) return
-      if (progress > 0 || ptr.active) {
+      if (progress > 0) {
         raf = requestAnimationFrame(draw)
       } else {
         const waitMs = Math.max(16, holdMs - inCycle)
@@ -169,14 +141,6 @@ export function FooterPixelWordmark() {
       schedule()
     }
 
-    wakeupRef.current = () => {
-      if (timer) {
-        clearTimeout(timer)
-        timer = 0
-      }
-      schedule()
-    }
-
     rebuild()
     const ro = new ResizeObserver(rebuild)
     ro.observe(canvas)
@@ -196,7 +160,6 @@ export function FooterPixelWordmark() {
     io.observe(canvas)
 
     return () => {
-      wakeupRef.current = null
       if (raf) cancelAnimationFrame(raf)
       if (timer) clearTimeout(timer)
       ro.disconnect()
@@ -205,20 +168,8 @@ export function FooterPixelWordmark() {
   }, [])
 
   return (
-    <div className="border-t border-neutral-800/70 py-1.5" aria-hidden="true">
-      <canvas
-        ref={canvasRef}
-        onPointerMove={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect()
-          pointerRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top, active: true }
-          wakeupRef.current?.()
-        }}
-        onPointerLeave={() => {
-          pointerRef.current.active = false
-          wakeupRef.current?.()
-        }}
-        className="block h-28 w-full sm:h-40"
-      />
+    <div className="py-1.5" aria-hidden="true">
+      <canvas ref={canvasRef} className="block h-28 w-full sm:h-40" />
     </div>
   )
 }
