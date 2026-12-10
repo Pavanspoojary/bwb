@@ -116,6 +116,10 @@ select:not([multiple]):not([size]):not(:disabled) {
   animation: bwb-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.bwb-card-enter {
+  animation: bwb-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .bwb-draw-arrow path {
   stroke-dasharray: 48;
   animation: bwb-draw 650ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
@@ -160,6 +164,7 @@ html.bwb-theme-switching * {
     scroll-behavior: auto;
   }
   .bwb-enter,
+  .bwb-card-enter,
   .bwb-draw-arrow path,
   .bwb-dot-breathe {
     animation: none !important;

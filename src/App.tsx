@@ -255,7 +255,7 @@ export function App() {
         </Suspense>
       )}
 
-      <main id="main" className={isHub ? 'flex min-h-0 flex-1 flex-col' : 'mx-auto max-w-[52rem] px-5 sm:px-8'}>
+      <main id="main" key={isHub ? 'hub' : page.kind} className={isHub ? 'flex min-h-0 flex-1 flex-col' : 'bwb-enter mx-auto max-w-[52rem] px-5 sm:px-8'}>
         <Suspense
           fallback={
             isHub ? null : (

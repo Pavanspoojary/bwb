@@ -846,14 +846,17 @@ export function BwbHub() {
           />
           <div className="relative flex items-center justify-between px-4 py-2.5 text-[11px] tracking-[0.06em] text-neutral-400 sm:px-6">
             <span>Free tools. No subscriptions. Your files stay yours.</span>
-            <span className="hidden uppercase tracking-[0.14em] text-neutral-500 sm:inline">Client-side · Zero uploads</span>
+            <span className="hidden items-center gap-2 uppercase tracking-[0.14em] text-neutral-500 sm:inline-flex">
+              <span className="bwb-dot-breathe size-1.5 rounded-full bg-emerald-400/90" aria-hidden="true" />
+              <span>Client-side · Zero uploads</span>
+            </span>
           </div>
         </div>
 
         {/* Centered suite cards */}
         <div className="relative flex flex-1 flex-col items-center justify-center px-4 py-4 sm:px-8 sm:py-6">
           <RailCrosshairs />
-          <div className="mb-4 text-center sm:mb-6">
+          <div className="bwb-enter mb-4 text-center sm:mb-6">
             <h1 className="text-[clamp(1.6rem,3.2vw,2.45rem)] font-medium leading-[1.08] tracking-[-0.035em] text-neutral-100">
               Your browser. Your toolkit.
             </h1>
@@ -863,7 +866,7 @@ export function BwbHub() {
           </div>
 
           <div className="grid w-full max-w-4xl grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
-            {DIAL_SECTORS.map((sector) => {
+            {DIAL_SECTORS.map((sector, idx) => {
               const Icon = sector.icon
               return (
                 <Link
@@ -871,10 +874,11 @@ export function BwbHub() {
                   to={sector.to}
                   onMouseEnter={() => prefetchSuite(sector.to)}
                   onFocus={() => prefetchSuite(sector.to)}
-                  className="group flex flex-col items-center justify-center rounded-xl border border-neutral-800/80 bg-converter-surface/45 px-3 py-3 text-center transition-[border-color,background-color,transform] duration-150 hover:border-neutral-600/80 hover:bg-converter-surface active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal sm:px-4 sm:py-4"
+                  style={{ animationDelay: `${45 + idx * 22}ms` }}
+                  className="bwb-card-enter group flex flex-col items-center justify-center rounded-xl border border-neutral-800/80 bg-converter-surface/45 px-3 py-3 text-center transition-[border-color,background-color,transform] duration-150 hover:-translate-y-0.5 hover:border-neutral-600/80 hover:bg-converter-surface active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal sm:px-4 sm:py-4"
                 >
                   <Icon
-                    className="size-4 text-neutral-400 transition-colors group-hover:text-brand-signal"
+                    className="size-4 text-neutral-400 transition-[color,transform] duration-150 group-hover:-translate-y-0.5 group-hover:text-brand-signal"
                     strokeWidth={1.7}
                     aria-hidden="true"
                   />
