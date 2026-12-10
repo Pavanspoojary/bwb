@@ -75,7 +75,7 @@ function ConverterHome() {
         <summary className="flex cursor-pointer items-center justify-between gap-3 py-4 text-sm font-medium text-neutral-300 hover:text-white">
           Text, data, color and unit tools <ChevronDown className="size-4" aria-hidden="true" />
         </summary>
-        <Workbench />
+        {toolsOpen && <Workbench />}
       </details>
     </>
   )
