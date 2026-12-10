@@ -1,5 +1,18 @@
-const CACHE_NAME = 'bwb-offline-v1'
-const PRECACHE = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png']
+const CACHE_NAME = 'bwb-offline-v2'
+const PRECACHE = [
+  '/',
+  '/manifest.webmanifest',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/apple-touch-icon.png',
+  '/search-favicon.png',
+  '/bwb-mark.svg',
+  '/favicon.ico',
+  '/converter/',
+  '/pdf-tools/',
+  '/image-tools/',
+  '/tools/',
+]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -13,6 +26,10 @@ self.addEventListener('activate', (event) => {
       Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))),
     ).then(() => self.clients.claim()),
   )
+})
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting()
 })
 
 self.addEventListener('fetch', (event) => {

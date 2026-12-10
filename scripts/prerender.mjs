@@ -146,6 +146,9 @@ export function renderDocument(page, template, { compact = false } = {}) {
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#0a0a0a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="BuiltWhileBroke" />
     <script>try{if(localStorage.getItem('bwb-theme')==='light'){document.documentElement.setAttribute('data-theme','light');document.documentElement.classList.remove('dark')}}catch{}</script>
     ${headHtml(head, { minimal: compact })}
     <style>${CRITICAL_CSS}</style>
