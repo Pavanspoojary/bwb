@@ -85,6 +85,37 @@ function appCategoryFor(page: Page): { category: string; subCategory: string } {
   return { category: 'UtilitiesApplication', subCategory: 'File converter' }
 }
 
+function howToSchema(page: Page) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: `How to use ${page.h1.replace(/^./, (c) => c.toUpperCase())}`,
+    description: page.description,
+    totalTime: 'PT1M',
+    tool: [{ '@type': 'HowToTool', name: 'Web browser (runs locally, zero uploads)' }],
+    step: [
+      {
+        '@type': 'HowToStep',
+        position: 1,
+        name: 'Add your files or input',
+        text: 'Drop one or multiple files into the browser workspace, or enter your input directly.',
+      },
+      {
+        '@type': 'HowToStep',
+        position: 2,
+        name: 'Configure options',
+        text: 'Pick your target format, quality, or tool settings. Everything runs locally on your device.',
+      },
+      {
+        '@type': 'HowToStep',
+        position: 3,
+        name: 'Download or copy result',
+        text: 'Save the converted or processed output straight to your device with zero server uploads.',
+      },
+    ],
+  }
+}
+
 function appSchema(page: Page) {
   const { category, subCategory } = appCategoryFor(page)
   const schema: Record<string, unknown> = {
@@ -193,6 +224,7 @@ export function headFor(page: Page): Head {
   }
 
   if (page.kind === 'pair' || page.kind === 'format' || page.kind === 'category' || page.kind === 'devices' || page.kind === 'idTools' || page.kind === 'privacyTools' || page.kind === 'tools' || page.kind === 'pdfTools' || page.kind === 'imageTools' || page.kind === 'mediaTools' || page.kind === 'financeTools' || page.kind === 'textTools' || page.kind === 'designTools' || page.kind === 'dataTools' || page.kind === 'vectorizer') jsonLd.push(appSchema(page))
+  if (page.kind === 'pair' || page.kind === 'pdfTools' || page.kind === 'imageTools' || page.kind === 'mediaTools' || page.kind === 'idTools' || page.kind === 'privacyTools' || page.kind === 'tools' || page.kind === 'financeTools' || page.kind === 'textTools' || page.kind === 'designTools' || page.kind === 'dataTools' || page.kind === 'vectorizer') jsonLd.push(howToSchema(page))
   if (page.kind === 'index' || page.kind === 'category' || page.kind === 'format') {
     const list = itemList(page)
     if (list) jsonLd.push(list)
