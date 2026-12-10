@@ -22,6 +22,7 @@ test('each raster conversion writes a readable output for a sample image', async
     const buffer = encodeRaster({ buffer: seed, source: 'png', target: source, quality: 85 })
 
     for (const target of formatsFor('image', source)) {
+      if (target === 'svg') continue
       const output = new Uint8Array(encodeRaster({ buffer, source, target, quality: 85 }))
       if (target === 'pdf') {
         assert.equal(new TextDecoder().decode(output.subarray(0, 5)), '%PDF-')

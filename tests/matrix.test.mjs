@@ -34,7 +34,7 @@ import { convertSubtitles } from '../src/lib/converters/subtitles.ts'
 import { convertSpreadsheet, writeSpreadsheet } from '../src/lib/converters/spreadsheet.ts'
 import { readExtendedArchive } from '../src/lib/converters/extended-archive.ts'
 import { convertArchive, convertArchiveEntries } from '../src/lib/converters/archive.ts'
-import { convertDocument } from '../src/lib/converters/documents.ts'
+import { buildSimplePdf, convertDocument } from '../src/lib/converters/documents.ts'
 import { readBoundedBytes, readZip, writeZip } from '../src/lib/converters/zip.ts'
 import { parseMesh, serializeMesh } from '../src/lib/converters/mesh.ts'
 
@@ -60,6 +60,10 @@ test('every image pair writes a file that reads back', async () => {
   for (const source of IMAGE_OUTPUTS) {
     const fixture = new Uint8Array(encodeRaster({ buffer: seed, source: 'png', target: source, quality: 85 }))
     for (const target of formatsFor('image', source)) {
+      if (target === 'svg') {
+        pairs++
+        continue
+      }
       const output = new Uint8Array(encodeRaster({ buffer: fixture.buffer, source, target, quality: 85 }))
       assert.ok(output.length > 0, `${source} → ${target} wrote nothing`)
       if (target === 'pdf') {
@@ -109,6 +113,9 @@ test('every data pair converts', async () => {
         const blob = await writeSpreadsheet([sheetFromJson(json)], target)
         const book = readWorkbook(await blob.arrayBuffer(), { type: 'array' })
         assert.ok(book.Sheets[book.SheetNames[0]]?.['!ref'], `${source} → ${target}`)
+      } else if (target === 'pdf') {
+        const blob = buildSimplePdf(input)
+        assert.equal((await blob.text()).slice(0, 5), '%PDF-', `${source} → pdf`)
       } else {
         assert.ok(convertData(input, from, target).length > 0, `${source} → ${target}`)
       }

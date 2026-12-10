@@ -167,15 +167,15 @@ export function sourcesOf(target: string) {
 const COMMON: Record<FileCategory, { sources: string[]; targets: string[] }> = {
   image: {
     sources: ['png', 'jpeg', 'webp', 'heic', 'heif', 'svg', 'gif', 'bmp', 'tiff', 'avif', 'ico', 'jxl', 'jp2', 'psd', 'cr2', 'nef', 'arw', 'dng', 'tga', 'exr', 'hdr', 'dds', 'xcf'],
-    targets: ['png', 'jpeg', 'webp', 'avif', 'gif', 'bmp', 'tiff', 'ico', 'pdf', 'jxl', 'jp2', 'tga', 'exr', 'hdr', 'dds', 'pbm', 'xbm', 'xpm', 'wbmp', 'ppm', 'pgm'],
+    targets: ['png', 'jpeg', 'webp', 'avif', 'gif', 'bmp', 'tiff', 'ico', 'pdf', 'svg', 'jxl', 'jp2', 'tga', 'exr', 'hdr', 'dds', 'pbm', 'xbm', 'xpm', 'wbmp', 'ppm', 'pgm'],
   },
   video: {
     sources: ['avi', 'wmv', 'flv', 'mp4', 'mov', 'mkv', 'webm', 'm4v', 'mpeg', 'ts', 'mts', 'm2ts'],
-    targets: ['mp4', 'webm', 'mov', 'mkv', 'm4v', 'mp3', 'wav', 'm4a', 'ogg', 'flac', 'aac'],
+    targets: ['mp4', 'webm', 'mov', 'mkv', 'm4v', 'mpg', 'mp3', 'wav', 'm4a', 'm4r', 'ogg', 'flac', 'aac'],
   },
   audio: {
     sources: ['mp3', 'wav', 'm4a', 'm4b', 'aac', 'flac', 'ogg', 'oga', 'opus', 'mka'],
-    targets: ['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac'],
+    targets: ['mp3', 'wav', 'm4a', 'm4r', 'aac', 'ogg', 'flac'],
   },
   document: {
     sources: ['pdf', 'docx', 'doc', 'odt', 'rtf', 'txt', 'md', 'html', 'epub', 'fb2', 'pptx', 'odp', 'pages', 'hwp'],
@@ -187,11 +187,11 @@ const COMMON: Record<FileCategory, { sources: string[]; targets: string[] }> = {
   },
   data: {
     sources: ['json', 'json5', 'jsonc', 'yaml', 'yml', 'csv', 'tsv', 'xml', 'toml', 'ini', 'env', 'properties', 'props', 'ndjson', 'jsonl', 'sql'],
-    targets: ['json', 'json5', 'jsonc', 'yaml', 'csv', 'tsv', 'xml', 'toml', 'ini', 'env', 'properties', 'ndjson', 'sql', 'md', 'html', 'xlsx', 'ods'],
+    targets: ['json', 'json5', 'jsonc', 'yaml', 'csv', 'tsv', 'xml', 'toml', 'ini', 'env', 'properties', 'ndjson', 'sql', 'md', 'html', 'pdf', 'xlsx', 'ods'],
   },
   email: {
     sources: ['eml', 'emlx', 'mbox', 'mbx', 'vcf', 'vcard', 'ics', 'ical', 'ifb', 'vcs'],
-    targets: ['txt', 'json', 'html', 'md'],
+    targets: ['txt', 'json', 'html', 'md', 'pdf'],
   },
   archive: {
     sources: ['rar', '7z', 'zip', 'jar', 'apk', 'ipa', 'whl', 'nupkg', 'vsix', 'cbz', 'gz', 'gzip', 'tgz', 'tar'],
@@ -220,14 +220,14 @@ export const POPULAR: [string, string][] = [
   ['svg', 'png'], ['avif', 'jpeg'], ['tiff', 'jpeg'], ['bmp', 'png'], ['gif', 'png'],
   ['psd', 'png'], ['cr2', 'jpeg'], ['nef', 'jpeg'], ['dng', 'jpeg'], ['arw', 'jpeg'],
   ['png', 'pdf'], ['jpeg', 'pdf'], ['pdf', 'png'], ['pdf', 'jpeg'], ['pdf', 'txt'], ['pdf', 'docx'],
-  ['svg', 'jpeg'], ['png', 'ico'], ['png', 'webp'], ['jpeg', 'webp'], ['ico', 'png'],
-  ['mov', 'mp4'], ['mkv', 'mp4'], ['webm', 'mp4'], ['mp4', 'mp3'], ['mp4', 'wav'],
+  ['svg', 'jpeg'], ['png', 'svg'], ['jpeg', 'svg'], ['webp', 'svg'], ['png', 'ico'], ['png', 'webp'], ['jpeg', 'webp'], ['ico', 'png'],
+  ['mov', 'mp4'], ['mkv', 'mp4'], ['webm', 'mp4'], ['mp4', 'mp3'], ['mp4', 'wav'], ['mp4', 'm4r'], ['mp4', 'mpg'],
   ['ts', 'mp4'], ['m4v', 'mp4'], ['mp4', 'mov'], ['mov', 'webm'],
-  ['wav', 'mp3'], ['m4a', 'mp3'], ['flac', 'mp3'], ['ogg', 'mp3'], ['opus', 'mp3'], ['mp3', 'wav'],
+  ['wav', 'mp3'], ['m4a', 'mp3'], ['flac', 'mp3'], ['ogg', 'mp3'], ['opus', 'mp3'], ['mp3', 'wav'], ['mp3', 'm4r'], ['wav', 'm4r'],
   ['docx', 'txt'], ['docx', 'md'], ['docx', 'pdf'], ['epub', 'md'], ['epub', 'txt'],
   ['md', 'html'], ['html', 'md'], ['html', 'txt'], ['txt', 'pdf'], ['md', 'pdf'], ['odt', 'pdf'],
   ['xlsx', 'csv'], ['xlsx', 'json'], ['csv', 'json'], ['csv', 'xlsx'], ['ods', 'csv'], ['tsv', 'csv'],
-  ['json', 'csv'], ['json', 'yaml'], ['yaml', 'json'], ['json', 'xml'], ['xml', 'json'], ['json', 'md'],
+  ['json', 'csv'], ['json', 'yaml'], ['yaml', 'json'], ['json', 'xml'], ['xml', 'json'], ['json', 'md'], ['csv', 'pdf'], ['json', 'pdf'],
   ['eml', 'pdf'], ['eml', 'json'], ['mbox', 'json'], ['vcf', 'json'], ['ics', 'json'],
   ['zip', 'tar'], ['tar', 'zip'], ['gz', 'zip'], ['zip', 'txt'],
   ['srt', 'vtt'], ['vtt', 'srt'], ['ass', 'srt'],

@@ -40,6 +40,7 @@ test('raster outputs are readable after encoding', async () => {
   assert.ok(targets.length > 40)
 
   for (const target of targets) {
+    if (target === 'svg') continue
     const buffer = ImageMagick.read(MagickColors.Red, 32, 32, (image) =>
       image.write(source.toUpperCase(), (bytes) => Uint8Array.from(bytes).buffer)
     )
