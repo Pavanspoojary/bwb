@@ -803,7 +803,7 @@ export function BwbHub() {
 
         const cardCenter = rect.top + rect.height / 2
         const dist = Math.abs(cardCenter - viewCenter) / halfH
-        const rawT = Math.min(1, Math.max(0, (dist - 0.34) / 0.72))
+        const rawT = Math.min(1, Math.max(0, (dist - 0.44) / 0.62))
         const t = rawT * rawT * (3 - 2 * rawT)
         const side = i % 2 === 0 ? -1 : 1
 
@@ -813,7 +813,7 @@ export function BwbHub() {
           inner.style.transform = 'scale(1, 1)'
         } else {
           wrap.style.transform = `translate(${(side * 20 * t).toFixed(3)}%, 0%) translate3d(0px, 0px, ${(300 * t).toFixed(2)}px) rotate(${(side * t).toFixed(3)}deg) rotateX(${(-50 * t).toFixed(3)}deg) skew(${(-side * 10 * t).toFixed(3)}deg, 0deg)`
-          wrap.style.filter = `blur(${(4 * t).toFixed(2)}px) brightness(${(100 - 82 * t).toFixed(2)}%) contrast(${(100 + 280 * t).toFixed(2)}%)`
+          wrap.style.filter = `blur(${(4 * t).toFixed(2)}px) brightness(${(100 - 100 * t).toFixed(2)}%) contrast(${(100 + 400 * t).toFixed(2)}%)`
           inner.style.transform = `scale(1, ${(1 + 0.8 * t).toFixed(3)})`
         }
       }
@@ -957,7 +957,7 @@ export function BwbHub() {
                 key={copy}
                 ref={copy === 0 ? setRef : undefined}
                 aria-hidden={copy !== 1 ? true : undefined}
-                className="mx-auto grid w-full max-w-2xl grid-cols-2 gap-4 pb-4 sm:gap-6 sm:pb-6"
+                className="mx-auto grid w-full max-w-sm grid-cols-2 gap-6 pb-6 sm:max-w-md sm:gap-8 sm:pb-8"
               >
                 {DIAL_SECTORS.map((sector, idx) => {
                   const Icon = sector.icon
@@ -973,17 +973,15 @@ export function BwbHub() {
                           tabIndex={copy === 1 ? undefined : -1}
                           onMouseEnter={() => prefetchSuite(sector.to)}
                           onFocus={() => prefetchSuite(sector.to)}
-                          className="group block overflow-hidden rounded-2xl border border-neutral-800/80 bg-converter-surface/70 transition-[border-color,background-color] duration-150 hover:border-neutral-600/90 hover:bg-converter-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+                          className="group block overflow-hidden rounded border border-neutral-800/80 bg-converter-surface/75 transition-[border-color,background-color] duration-150 hover:border-neutral-600/90 hover:bg-converter-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
                         >
                           <div
                             ref={(el) => { innerRefs.current[flatIdx] = el }}
-                            className="flex aspect-[1/0.86] flex-col justify-between p-4 text-left will-change-transform sm:p-5"
+                            className="flex aspect-[1/1.2] flex-col justify-between p-4 text-left will-change-transform sm:p-5"
                           >
                             <div className="flex items-center justify-between">
-                              <span className="grid size-8 place-items-center rounded-xl border border-neutral-800/90 bg-neutral-900/70 text-neutral-300 transition-colors group-hover:border-neutral-700 group-hover:text-brand-signal">
-                                <Icon className="size-4" strokeWidth={1.65} aria-hidden="true" />
-                              </span>
                               <span className="font-mono text-[10px] tracking-[0.16em] text-neutral-600">{sector.index}</span>
+                              <Icon className="size-4 text-neutral-400 transition-colors group-hover:text-brand-signal" strokeWidth={1.65} aria-hidden="true" />
                             </div>
 
                             <div>
@@ -993,7 +991,7 @@ export function BwbHub() {
                               <div className="mt-0.5 text-[11px] font-medium text-neutral-400">
                                 {sector.suite}
                               </div>
-                              <p className="mt-1.5 hidden line-clamp-2 text-[11px] leading-relaxed text-neutral-500 sm:block">
+                              <p className="mt-2 hidden line-clamp-2 text-[11px] leading-relaxed text-neutral-500 sm:block">
                                 {sector.description}
                               </p>
                             </div>
