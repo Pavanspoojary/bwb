@@ -519,7 +519,7 @@ function homePage(): Page {
     intro: [SITE_TAGLINE],
     indexable: true,
     priority: 1,
-    updated: UPDATED,
+    updated: '2026-12-10',
     crumbs: [],
     links: [
       ...FILE_CATEGORIES.map((category) => ({ label: `${CATEGORY_COPY[category].label} converter`, href: categoryPath(category) })),
@@ -563,7 +563,7 @@ function indexPage(): Page {
     ],
     indexable: true,
     priority: 0.9,
-    updated: UPDATED,
+    updated: '2026-12-10',
     crumbs: [{ label: 'Converters', href: INDEX_PATH }],
     links: [
       ...FILE_CATEGORIES.map((category) => ({ label: `${CATEGORY_COPY[category].label} converter`, href: categoryPath(category) })),
