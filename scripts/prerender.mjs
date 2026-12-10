@@ -105,7 +105,7 @@ function linksHtml(page, limit) {
 export function renderBody(page, { compact = false } = {}) {
   if (page.kind === 'home') {
     const convLabel = `${CONVERSION_COUNT.toLocaleString('en-US')}+`
-    return `${staticHeader()}<main class="s-home"><div class="s-panel"><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.description)}</p><ul class="s-list"><li><a href="/converter/"><span>File Converter</span><span>${convLabel}</span></a></li><li><a href="/pdf-tools/"><span>PDF Toolkit</span><span>4 tools</span></a></li><li><a href="/tools/"><span>Developer &amp; Everyday Tools</span><span>13 tools</span></a></li><li><a href="/devices/"><span>Device Testing</span><span>10 tools</span></a></li><li><a href="/id-tools/"><span>ID &amp; Exam Prep</span><span>8 tools</span></a></li><li><a href="/privacy-tools/"><span>Privacy &amp; Security</span><span>10 tools</span></a></li></ul></div><details class="s-info"><summary>Info</summary>${faqHtml(page.faqs)}${linksHtml(page, 80)}</details></main>`
+    return `${staticHeader()}<main class="s-home"><div class="s-panel"><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.description)}</p><ul class="s-list"><li><a href="/converter/"><span>File Converter</span><span>${convLabel}</span></a></li><li><a href="/pdf-tools/"><span>PDF Toolkit</span><span>10 tools</span></a></li><li><a href="/image-tools/"><span>Image Toolkit</span><span>5 tools</span></a></li><li><a href="/media-tools/"><span>Media Toolkit</span><span>6 tools</span></a></li><li><a href="/devices/"><span>Device Testing</span><span>10 tools</span></a></li><li><a href="/id-tools/"><span>ID &amp; Exam Prep</span><span>8 tools</span></a></li><li><a href="/privacy-tools/"><span>Privacy &amp; Security</span><span>10 tools</span></a></li><li><a href="/tools/"><span>Developer &amp; Everyday Tools</span><span>18 tools</span></a></li><li><a href="/finance-tools/"><span>Finance &amp; Calculators</span><span>4 tools</span></a></li><li><a href="/text-tools/"><span>Text &amp; Writing</span><span>5 tools</span></a></li><li><a href="/design-tools/"><span>Design &amp; CSS Studio</span><span>5 tools</span></a></li><li><a href="/data-tools/"><span>Data &amp; Sheets Studio</span><span>4 tools</span></a></li></ul></div><details class="s-info"><summary>Info</summary>${faqHtml(page.faqs)}${linksHtml(page, 80)}</details></main>`
   }
 
   const heading = page.pair
@@ -137,6 +137,7 @@ function assetTags(template) {
 
 export function renderDocument(page, template, { compact = false } = {}) {
   const head = headFor(page)
+  const mdUrl = page.path === '/' ? `${SITE_URL}/index.md` : `${SITE_URL}${page.path}index.md`
   return `<!doctype html>
 <html lang="en" class="dark">
   <head>
@@ -145,6 +146,9 @@ export function renderDocument(page, template, { compact = false } = {}) {
     <link rel="icon" type="image/png" sizes="96x96" href="/search-favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="search" type="application/opensearchdescription+xml" title="BuiltWhileBroke" href="/opensearch.xml" />
+    <link rel="alternate" type="text/markdown" href="${escapeHtml(mdUrl)}" />
+    <link rel="alternate" type="text/plain" href="${SITE_URL}/llms.txt" title="LLMs.txt" />
     <meta name="theme-color" content="#0a0a0a" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -241,6 +245,27 @@ User-agent: Google-Extended
 Allow: /
 
 User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+User-agent: MistralAI-User
+Allow: /
+
+User-agent: YouBot
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Bingbot
 Allow: /
 
 # Long-tail converter pages use noindex,follow but remain crawlable.
