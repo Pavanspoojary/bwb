@@ -3,6 +3,7 @@ import { ArrowLeftRight, ChevronDown, Crop, Frame, LockKeyhole, Minimize2, Splin
 import { Link } from '../lib/seo/router'
 import { imageToolPath, type Page } from '../lib/seo/pages'
 import { FaqPillCloud } from './FaqPillCloud'
+import { SuiteToolNav } from './SuiteToolNav'
 import { BatchCompressImageTool, CropImageTool, ScreenshotMockupTool } from './image-tools/ImageToolkit'
 
 export type ImageToolId = 'compress-image' | 'crop-image' | 'screenshot-mockup'
@@ -80,41 +81,16 @@ export function ImageSuite({ page }: { page?: Page }) {
         </h1>
       </div>
 
-      <nav className="flex flex-wrap justify-center gap-1.5" aria-label="Image tools">
-        {TOOLS.map((tool) => {
-          const Icon = tool.icon
-          const selected = tool.id === activeTool
-          return (
-            <Link
-              key={tool.id}
-              to={imageToolPath(tool.id)}
-              aria-current={selected ? 'page' : undefined}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal ${
-                selected
-                  ? 'bg-brand-accent text-brand-ink'
-                  : 'border border-neutral-800/90 bg-neutral-900/40 text-neutral-400 hover:border-neutral-700 hover:text-neutral-100'
-              }`}
-            >
-              <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-              <span>{tool.short}</span>
-            </Link>
-          )
-        })}
-        <Link
-          to="/converter/images/"
-          className="inline-flex items-center gap-1.5 rounded-full border border-neutral-800/90 bg-neutral-900/40 px-3.5 py-1.5 text-xs font-medium text-neutral-400 transition-colors hover:border-neutral-700 hover:text-neutral-100"
-        >
-          <ArrowLeftRight className="size-3.5 shrink-0" aria-hidden="true" />
-          <span>Image Converter</span>
-        </Link>
-        <Link
-          to="/vectorizer/"
-          className="inline-flex items-center gap-1.5 rounded-full border border-neutral-800/90 bg-neutral-900/40 px-3.5 py-1.5 text-xs font-medium text-neutral-400 transition-colors hover:border-neutral-700 hover:text-neutral-100"
-        >
-          <Spline className="size-3.5 shrink-0" aria-hidden="true" />
-          <span>Vectorizer</span>
-        </Link>
-      </nav>
+      <SuiteToolNav
+        label="Image tools"
+        tools={TOOLS}
+        activeId={activeTool}
+        getHref={imageToolPath}
+        extraLinks={[
+          { to: '/converter/images/', label: 'Image Converter', icon: ArrowLeftRight },
+          { to: '/vectorizer/', label: 'Vectorizer', icon: Spline },
+        ]}
+      />
 
       <div key={activeTool} className="bwb-enter mt-5 rounded-2xl border border-neutral-800 bg-converter-surface p-4 sm:p-6">
         <div className="mb-5 border-b border-neutral-800 pb-4">

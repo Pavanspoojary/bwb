@@ -3,6 +3,7 @@ import { ChevronDown, Contrast, Layers, LockKeyhole, Palette, Type, Waves } from
 import { Link } from '../lib/seo/router'
 import { designToolPath, type Page } from '../lib/seo/pages'
 import { FaqPillCloud } from './FaqPillCloud'
+import { SuiteToolNav } from './SuiteToolNav'
 import { ContrastCheckerTool, CssGradientTool, FluidTypeTool, ShadowGlassTool, SvgWaveTool } from './design-tools/DesignToolkit'
 
 export type DesignToolId = 'css-gradient' | 'css-shadow-glass' | 'contrast-checker' | 'svg-wave' | 'fluid-type'
@@ -91,25 +92,12 @@ export function DesignSuite({ page }: { page?: Page }) {
         </h1>
       </div>
 
-      <nav className="flex flex-wrap justify-center gap-1.5" aria-label="Design tools">
-        {TOOLS.map((tool) => {
-          const Icon = tool.icon
-          const selected = tool.id === activeTool
-          return (
-            <Link
-              key={tool.id}
-              to={designToolPath(tool.id)}
-              aria-current={selected ? 'page' : undefined}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal ${
-                selected ? 'bg-brand-accent text-brand-ink' : 'border border-neutral-800/90 bg-neutral-900/40 text-neutral-400 hover:border-neutral-700 hover:text-neutral-100'
-              }`}
-            >
-              <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-              <span>{tool.short}</span>
-            </Link>
-          )
-        })}
-      </nav>
+      <SuiteToolNav
+        label="Design tools"
+        tools={TOOLS}
+        activeId={activeTool}
+        getHref={designToolPath}
+      />
 
       <div key={activeTool} className="bwb-enter mt-5 rounded-2xl border border-neutral-800 bg-converter-surface p-4 sm:p-6">
         <div className="mb-5 border-b border-neutral-800 pb-4">
