@@ -748,6 +748,64 @@ export function BwbHub() {
   const [activeIndex, setActiveIndex] = useState(0)
   const searchRef = useRef<HTMLInputElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const wrapRefs = useRef<(HTMLDivElement | null)[]>([])
+  const innerRefs = useRef<(HTMLDivElement | null)[]>([])
+
+  useEffect(() => {
+    const scroller = scrollRef.current
+    if (!scroller) return
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const cRect = scroller.getBoundingClientRect()
+      const viewCenter = cRect.top + cRect.height / 2
+      const halfH = Math.max(1, cRect.height / 2)
+
+      DIAL_SECTORS.forEach((_, idx) => {
+        const wrap = wrapRefs.current[idx]
+        const inner = innerRefs.current[idx]
+        if (!wrap || !inner) return
+        if (reducedMotion) {
+          wrap.style.transform = ''
+          wrap.style.filter = ''
+          inner.style.transform = ''
+          return
+        }
+        const rect = wrap.parentElement?.getBoundingClientRect() ?? wrap.getBoundingClientRect()
+        const cardCenter = rect.top + rect.height / 2
+        const dist = Math.abs(cardCenter - viewCenter) / halfH
+        const t = Math.min(1, Math.max(0, (dist - 0.38) / 0.68))
+        const side = idx % 2 === 0 ? -1 : 1
+
+        if (t <= 0.001) {
+          wrap.style.transform = 'translate(0%, 0%) translate3d(0px, 0px, 0px) rotate(0deg) rotateX(0deg) skew(0deg, 0deg)'
+          wrap.style.filter = 'none'
+          inner.style.transform = 'scale(1, 1)'
+        } else {
+          wrap.style.transform = `translate(${(side * 20 * t).toFixed(3)}%, 0%) translate3d(0px, 0px, ${(300 * t).toFixed(2)}px) rotate(${(side * t).toFixed(3)}deg) rotateX(${(-50 * t).toFixed(3)}deg) skew(${(-side * 10 * t).toFixed(3)}deg, 0deg)`
+          wrap.style.filter = `blur(${(4 * t).toFixed(2)}px) brightness(${(100 - 100 * t).toFixed(2)}%) contrast(${(100 + 400 * t).toFixed(2)}%)`
+          inner.style.transform = `scale(1, ${(1 + 0.8 * t).toFixed(3)})`
+        }
+      })
+    }
+
+    const schedule = () => {
+      if (!raf) raf = window.requestAnimationFrame(update)
+    }
+
+    update()
+    scroller.addEventListener('scroll', schedule, { passive: true })
+    const ro = new ResizeObserver(schedule)
+    ro.observe(scroller)
+    return () => {
+      scroller.removeEventListener('scroll', schedule)
+      ro.disconnect()
+      if (raf) window.cancelAnimationFrame(raf)
+    }
+  }, [])
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -832,7 +890,7 @@ export function BwbHub() {
       aria-label="Toolkit directory"
       className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-4 sm:px-8"
     >
-      <div className="relative flex flex-1 flex-col border-x border-neutral-800/70">
+      <div className="relative flex min-h-0 flex-1 flex-col border-x border-neutral-800/70">
         {/* Top architectural dot-matrix rail */}
         <div className="relative">
           <RailCrosshairs />
@@ -850,46 +908,62 @@ export function BwbHub() {
           </div>
         </div>
 
-        {/* Centered suite cards */}
-        <div className="relative flex flex-1 flex-col items-center justify-center px-4 py-4 sm:px-8 sm:py-6">
+        {/* Scrollable 3D reveal suite cards inside the 4-sided architectural frame */}
+        <div className="relative flex min-h-0 flex-1 flex-col">
           <RailCrosshairs />
-          <div className="bwb-enter mb-4 text-center sm:mb-6">
-            <h1 className="text-[clamp(1.6rem,3.2vw,2.45rem)] font-medium leading-[1.08] tracking-[-0.035em] text-neutral-100">
-              Your browser. Your toolkit.
-            </h1>
-            <p className="mt-1.5 text-xs text-neutral-400 sm:text-sm">
-              Zero uploads, zero accounts — pick a suite below.
-            </p>
-          </div>
+          <div
+            ref={scrollRef}
+            style={{ scrollbarWidth: 'none' }}
+            className="min-h-0 flex-1 overflow-y-auto px-4 py-8 sm:px-8 sm:py-12 [&::-webkit-scrollbar]:hidden"
+          >
+            <div className="bwb-enter mb-8 text-center sm:mb-10">
+              <h1 className="text-[clamp(1.6rem,3.2vw,2.45rem)] font-medium leading-[1.08] tracking-[-0.035em] text-neutral-100">
+                Your browser. Your toolkit.
+              </h1>
+              <p className="mt-1.5 text-xs text-neutral-400 sm:text-sm">
+                Zero uploads, zero accounts — scroll &amp; pick a suite below.
+              </p>
+            </div>
 
-          <div className="grid w-full max-w-4xl grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
-            {DIAL_SECTORS.map((sector, idx) => {
-              const Icon = sector.icon
-              return (
-                <Link
-                  key={sector.id}
-                  to={sector.to}
-                  onMouseEnter={() => prefetchSuite(sector.to)}
-                  onFocus={() => prefetchSuite(sector.to)}
-                  style={{ animationDelay: `${45 + idx * 22}ms` }}
-                  className="bwb-card-enter group flex flex-col items-center justify-center rounded-xl border border-neutral-800/80 bg-converter-surface/45 px-3 py-3 text-center transition-[border-color,background-color,transform] duration-150 hover:-translate-y-0.5 hover:border-neutral-600/80 hover:bg-converter-surface active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal sm:px-4 sm:py-4"
-                >
-                  <Icon
-                    className="size-4 text-neutral-400 transition-[color,transform] duration-150 group-hover:-translate-y-0.5 group-hover:text-brand-signal"
-                    strokeWidth={1.7}
-                    aria-hidden="true"
-                  />
-                  <div className="mt-2">
-                    <div className="text-sm font-medium tracking-[-0.015em] text-neutral-100">
-                      {sector.label}
-                    </div>
-                    <div className="mt-0.5 text-[11px] text-neutral-400">
-                      {sector.suite}
+            <div className="mx-auto grid w-full max-w-xl grid-cols-2 gap-5 pb-[18vh] sm:gap-7">
+              {DIAL_SECTORS.map((sector, idx) => {
+                const Icon = sector.icon
+                return (
+                  <div key={sector.id} style={{ perspective: '800px' }} className="relative">
+                    <div
+                      ref={(el) => { wrapRefs.current[idx] = el }}
+                      className="will-change-[transform,filter]"
+                    >
+                      <Link
+                        to={sector.to}
+                        onMouseEnter={() => prefetchSuite(sector.to)}
+                        onFocus={() => prefetchSuite(sector.to)}
+                        className="group block overflow-hidden rounded-2xl border border-neutral-800/80 bg-converter-surface/65 transition-[border-color,background-color] duration-150 hover:border-neutral-600/80 hover:bg-converter-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+                      >
+                        <div
+                          ref={(el) => { innerRefs.current[idx] = el }}
+                          className="flex aspect-[1/0.92] flex-col items-center justify-center p-4 text-center will-change-transform sm:p-6"
+                        >
+                          <Icon
+                            className="size-5 text-neutral-400 transition-colors duration-150 group-hover:text-brand-signal"
+                            strokeWidth={1.65}
+                            aria-hidden="true"
+                          />
+                          <div className="mt-3">
+                            <div className="text-sm font-medium tracking-[-0.015em] text-neutral-100 sm:text-base">
+                              {sector.label}
+                            </div>
+                            <div className="mt-0.5 text-[11px] text-neutral-400">
+                              {sector.suite}
+                            </div>
+                          </div>
+                        </div>
+                      </Link>
                     </div>
                   </div>
-                </Link>
-              )
-            })}
+                )
+              })}
+            </div>
           </div>
         </div>
 
