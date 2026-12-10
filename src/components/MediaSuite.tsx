@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowLeftRight, ChevronDown, Film, Image as ImageIcon, LockKeyhole, Music, Scissors } from 'lucide-react'
 import { Link } from '../lib/seo/router'
 import { mediaToolPath, type Page } from '../lib/seo/pages'
+import { FaqPillCloud } from './FaqPillCloud'
 import { ExtractAudioTool, TrimAudioTool, TrimVideoTool, VideoToGifTool } from './media-tools/MediaToolkit'
 
 export type MediaToolId = 'trim-video' | 'video-to-gif' | 'extract-audio' | 'trim-audio'
@@ -150,20 +151,7 @@ export function MediaSuite({ page }: { page?: Page }) {
               <p key={p} className="mb-4 max-w-prose text-sm leading-relaxed text-neutral-400">{p}</p>
             ))}
             {page.faqs.length > 0 && (
-              <section aria-labelledby="media-faq-heading" className="border-t border-neutral-800 pt-5">
-                <h2 id="media-faq-heading" className="text-base font-medium tracking-tight">Frequently asked questions</h2>
-                <div className="mt-3 divide-y divide-neutral-800 border-y border-neutral-800">
-                  {page.faqs.map((faq) => (
-                    <details key={faq.q} className="group/faq py-3">
-                      <summary className="flex cursor-pointer items-center justify-between gap-4 text-sm font-medium text-neutral-200">
-                        {faq.q}
-                        <ChevronDown className="size-4 shrink-0 text-neutral-500 transition-transform group-open/faq:rotate-180" aria-hidden="true" />
-                      </summary>
-                      <p className="mt-2 max-w-prose text-sm leading-relaxed text-neutral-400">{faq.a}</p>
-                    </details>
-                  ))}
-                </div>
-              </section>
+              <FaqPillCloud faqs={page.faqs} headingId="media-faq-heading" />
             )}
           </div>
         </details>
