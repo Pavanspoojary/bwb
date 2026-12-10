@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeftRight, ArrowUpRight, Camera, FileText, Home, Image, Info, Monitor, Palette, Search, Shield } from 'lucide-react'
+import { ArrowLeftRight, ArrowUpRight, Camera, Clock, FileText, Home, Image, Info, Monitor, Palette, Search, Shield } from 'lucide-react'
 import { Link } from '../lib/seo/router'
 import { CONVERSION_COUNT } from '../lib/converters/file-formats'
 import { getRecentTools, type RecentTool } from '../lib/recent-tools'
@@ -165,17 +165,21 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate }: MarkingM
         )}
 
         {query.trim() === '' && recent.length > 0 && (
-          <div className="border-t border-neutral-800/80 px-3 py-2.5">
-            <p className="mb-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-500">Recent</p>
-            <div className="flex flex-wrap gap-1.5">
-              {recent.map((item) => (
+          <div className="border-t border-neutral-800/80 px-2 pb-2.5 pt-2">
+            <p className="px-2 pb-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-500">Recent</p>
+            <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
+              {recent.slice(0, 4).map((item) => (
                 <Link
                   key={item.path}
                   to={item.path}
                   onClick={onClose}
-                  className="rounded-md border border-neutral-800 bg-neutral-900/60 px-2.5 py-1 text-[11px] text-neutral-300 transition-colors hover:border-neutral-700 hover:text-white"
+                  className="group flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs text-neutral-300 transition-colors hover:bg-neutral-900/70 hover:text-neutral-100"
                 >
-                  {item.label}
+                  <span className="flex min-w-0 items-center gap-2">
+                    <Clock className="size-3.5 shrink-0 text-neutral-500 group-hover:text-neutral-300" aria-hidden="true" />
+                    <span className="truncate font-medium tracking-[-0.01em]">{item.label}</span>
+                  </span>
+                  <ArrowUpRight className="size-3 shrink-0 text-neutral-600 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
                 </Link>
               ))}
             </div>
