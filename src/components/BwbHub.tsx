@@ -846,7 +846,6 @@ export function BwbHub() {
           />
           <div className="relative flex items-center justify-between px-4 py-2.5 text-[11px] tracking-[0.06em] text-neutral-400 sm:px-6">
             <span>Free tools. No subscriptions. Your files stay yours.</span>
-            <span className="hidden uppercase tracking-[0.14em] text-neutral-500 sm:inline">Client-side · Zero uploads</span>
           </div>
         </div>
 
