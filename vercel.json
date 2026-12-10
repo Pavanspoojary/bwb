@@ -62,7 +62,7 @@
       "continue": true
     },
     {
-      "src": "^/(?:favicon.*|apple-touch-icon\\.png|icon-.*\\.png|bwb-mark\\.svg|manifest\\.webmanifest)$",
+      "src": "^/(?:favicon.*|search-favicon\\.png|apple-touch-icon\\.png|icon-.*\\.png|bwb-mark\\.svg|manifest\\.webmanifest)$",
       "headers": {
         "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800"
       },
@@ -110,7 +110,7 @@
     {
       "src": "^/(?:index\\.html|.+\\.html|.*/)?$",
       "headers": {
-        "Cache-Control": "public, max-age=0, s-maxage=86400, stale-while-revalidate=604800",
+        "Cache-Control": "public, max-age=0, must-revalidate",
         "Link": "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </llms-full.txt>; rel=\"service-doc\"; type=\"text/markdown\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\"",
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "strict-origin-when-cross-origin",
