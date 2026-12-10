@@ -121,7 +121,7 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate, canInstall
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bwb-enter w-full max-w-md overflow-hidden rounded-2xl border border-neutral-800 bg-converter-surface shadow-[0_24px_64px_-12px_rgba(0,0,0,0.75)]"
+        className="bwb-enter w-full max-w-lg overflow-hidden rounded-2xl border border-neutral-800 bg-converter-surface shadow-[0_24px_64px_-12px_rgba(0,0,0,0.75)]"
       >
         <label className="flex items-center gap-2.5 border-b border-neutral-800/80 px-4 py-3 text-neutral-400">
           <Search className="size-3.5 shrink-0 text-neutral-500" aria-hidden="true" />
@@ -138,7 +138,7 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate, canInstall
         </label>
 
         {filtered.length > 0 ? (
-          <ul className="divide-y divide-neutral-800/40 p-1.5">
+          <ul className="grid grid-cols-1 gap-0.5 p-2 sm:grid-cols-2">
             {filtered.map((item, idx) => {
               const Icon = item.icon
               const isActive = idx === activeIndex
@@ -152,22 +152,19 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate, canInstall
                     }}
                     onFocus={() => prefetchRoute(item.to)}
                     onClick={onClose}
-                    className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors duration-100 ${
+                    className={`group flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs transition-colors duration-100 ${
                       isActive ? 'bg-neutral-900/80 text-neutral-100' : 'text-neutral-300 hover:bg-neutral-900/60'
                     }`}
                   >
-                    <span className="flex items-center gap-3">
+                    <span className="flex min-w-0 items-center gap-2.5">
                       <Icon
-                        className={`size-4 shrink-0 ${isActive ? 'text-neutral-100' : 'text-neutral-500'}`}
+                        className={`size-3.5 shrink-0 ${isActive ? 'text-neutral-100' : 'text-neutral-500'}`}
                         strokeWidth={1.65}
                         aria-hidden="true"
                       />
-                      <span className="font-medium tracking-[-0.01em]">{item.label}</span>
+                      <span className="truncate font-medium tracking-[-0.01em]">{item.label}</span>
                     </span>
-                    <span className="flex items-center gap-2 text-xs text-neutral-500">
-                      <span>{item.hint}</span>
-                      <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                    </span>
+                    <ArrowUpRight className={`size-3 shrink-0 text-neutral-500 transition-opacity ${isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`} aria-hidden="true" />
                   </Link>
                 </li>
               )
