@@ -144,7 +144,7 @@ export function App() {
   return (
     <div className={`relative z-10 min-h-screen overflow-x-clip text-neutral-100 ${theme === 'dark' ? 'scheme-dark' : 'scheme-light'}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-brand-accent focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-ink">Skip to content</a>
-      <header className={isHub ? 'relative z-30' : 'sticky top-0 z-30 border-b border-neutral-800/40 bg-converter-ground/80 backdrop-blur-md'}>
+      <header className="relative z-30">
         <div className={`mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 ${isHub ? 'px-4 sm:px-8' : 'px-5 sm:px-8'}`}>
           <div className={isHub ? 'flex h-full w-full items-center justify-between border-x border-neutral-800/70 px-4 sm:px-6' : 'flex h-full w-full items-center justify-between'}>
           <Link to="/" className="flex items-center gap-2.5 rounded text-[13.5px] font-medium tracking-[-0.02em] text-neutral-100">
