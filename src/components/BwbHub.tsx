@@ -303,6 +303,105 @@ const HUB_TOOLS: HubTool[] = [
     keywords: 'file encrypt decrypt aes checksum sha256 pdf password lock',
     icon: LockKeyhole,
   },
+  {
+    id: 'compress-pdf',
+    title: 'Compress PDF',
+    description: 'Shrink PDF file size locally with Low, Balanced, or High presets.',
+    to: '/pdf-tools/compress-pdf/',
+    category: 'pdf',
+    keywords: 'compress pdf shrink reduce size optimize',
+    icon: FileText,
+  },
+  {
+    id: 'watermark-pdf',
+    title: 'Watermark & Page Numbers PDF',
+    description: 'Stamp text watermarks or page numbers onto every PDF page.',
+    to: '/pdf-tools/watermark-pdf/',
+    category: 'pdf',
+    keywords: 'watermark pdf page numbers stamp footer header',
+    icon: FileText,
+  },
+  {
+    id: 'unlock-pdf',
+    title: 'Unlock PDF',
+    description: 'Remove a known open password from a protected PDF locally.',
+    to: '/pdf-tools/unlock-pdf/',
+    category: 'pdf',
+    keywords: 'unlock pdf decrypt remove password',
+    icon: LockKeyhole,
+  },
+  {
+    id: 'pdf-images-bridge',
+    title: 'PDF to JPG / Images to PDF',
+    description: 'Export PDF pages to JPG/PNG ZIP or combine images into one PDF.',
+    to: '/pdf-tools/pdf-to-jpg/',
+    category: 'pdf',
+    keywords: 'pdf to jpg png images to pdf',
+    icon: FileText,
+  },
+  {
+    id: 'image-toolkit',
+    title: 'Image Toolkit (Compress, Crop, Mockup)',
+    description: 'Batch compress images, crop aspect ratios, or frame screenshots.',
+    to: '/image-tools/',
+    category: 'image',
+    keywords: 'compress image crop screenshot mockup frame circle webp',
+    icon: ImageIcon,
+  },
+  {
+    id: 'media-toolkit',
+    title: 'Media Toolkit (Trim, GIF, Extract Audio)',
+    description: 'Trim video/audio, convert clips to GIF, and extract MP3/WAV.',
+    to: '/media-tools/',
+    category: 'video',
+    keywords: 'trim video cut mp4 gif extract audio trim audio fade',
+    icon: Film,
+  },
+  {
+    id: 'qr-scanner',
+    title: 'QR & Barcode Scanner',
+    description: 'Scan QR codes from uploaded images or live webcam locally.',
+    to: '/tools/qr-scanner/',
+    category: 'data',
+    keywords: 'qr scanner barcode reader webcam decode',
+    icon: ScanFace,
+  },
+  {
+    id: 'json-to-types',
+    title: 'JSON to TypeScript, Zod & SQL',
+    description: 'Generate TypeScript interfaces, Zod schemas, or SQL tables from JSON.',
+    to: '/tools/json-to-types/',
+    category: 'data',
+    keywords: 'json to typescript ts zod sql schema interface',
+    icon: FileCode2,
+  },
+  {
+    id: 'timestamp-cron',
+    title: 'Unix Timestamp & Cron Explainer',
+    description: 'Convert epoch timestamps to ISO/UTC/local and decode cron expressions.',
+    to: '/tools/timestamp-cron/',
+    category: 'data',
+    keywords: 'unix timestamp epoch cron schedule converter',
+    icon: FileCode2,
+  },
+  {
+    id: 'markdown-editor',
+    title: 'Markdown Live Editor',
+    description: 'Write Markdown with split-pane live preview and HTML/.md export.',
+    to: '/tools/markdown-editor/',
+    category: 'data',
+    keywords: 'markdown editor preview html export readme',
+    icon: FileText,
+  },
+  {
+    id: 'uuid-generator',
+    title: 'UUID, ULID & NanoID Generator',
+    description: 'Bulk generate UUID v4, ULID, and NanoID strings locally.',
+    to: '/tools/uuid-generator/',
+    category: 'data',
+    keywords: 'uuid ulid nanoid guid generator crypto',
+    icon: FileCode2,
+  },
 ]
 
 interface DialSector {
@@ -356,8 +455,8 @@ const DIAL_SECTORS: DialSector[] = [
     label: 'Images',
     suite: 'Raster & Vector',
     description: 'Batch-free browser image conversion for WebP, AVIF, PNG, JPG & SVG.',
-    to: '/converter/images/',
-    ctaLabel: 'Open Image Converter',
+    to: '/image-tools/',
+    ctaLabel: 'Open Image Toolkit',
     icon: ImageIcon,
     tools: [
       { label: 'HEIC to JPG', hint: 'Mobile', to: '/convert/heic-to-jpg/' },
@@ -373,8 +472,8 @@ const DIAL_SECTORS: DialSector[] = [
     label: 'Media',
     suite: 'Video & Audio',
     description: 'Transcode MP4, MOV, WebM, GIF, MP3, WAV, FLAC & Opus in-browser.',
-    to: '/converter/video/',
-    ctaLabel: 'Open Media Tools',
+    to: '/media-tools/',
+    ctaLabel: 'Open Media Toolkit',
     icon: Film,
     tools: [
       { label: 'MP4 to MP3', hint: 'Extract', to: '/convert/mp4-to-mp3/' },
@@ -458,6 +557,8 @@ function prefetchSuite(to: string) {
   else if (to.startsWith('/privacy-tools')) void import('./PrivacySuite')
   else if (to.startsWith('/tools')) void import('./ToolsSuite')
   else if (to.startsWith('/pdf-tools')) void import('./PdfSuite')
+  else if (to.startsWith('/image-tools')) void import('./ImageSuite')
+  else if (to.startsWith('/media-tools')) void import('./MediaSuite')
   else if (to.startsWith('/converter') || to.startsWith('/convert') || to.startsWith('/format')) {
     void import('./FileConverter')
     void import('./SeoPageView')

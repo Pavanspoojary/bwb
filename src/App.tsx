@@ -11,6 +11,8 @@ const DeviceSuite = lazy(() => import('./components/DeviceSuite').then((m) => ({
 const IdSuite = lazy(() => import('./components/IdSuite').then((m) => ({ default: m.IdSuite })))
 const MarkingMenu = lazy(() => import('./components/MarkingMenu').then((m) => ({ default: m.MarkingMenu })))
 const PdfSuite = lazy(() => import('./components/PdfSuite').then((m) => ({ default: m.PdfSuite })))
+const ImageSuite = lazy(() => import('./components/ImageSuite').then((m) => ({ default: m.ImageSuite })))
+const MediaSuite = lazy(() => import('./components/MediaSuite').then((m) => ({ default: m.MediaSuite })))
 const PrivacySuite = lazy(() => import('./components/PrivacySuite').then((m) => ({ default: m.PrivacySuite })))
 const ToolsSuite = lazy(() => import('./components/ToolsSuite').then((m) => ({ default: m.ToolsSuite })))
 const NotFoundPage = lazy(() => import('./components/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
@@ -221,6 +223,10 @@ export function App() {
             <ToolsSuite page={page} />
           ) : page.kind === 'pdfTools' ? (
             <PdfSuite page={page} />
+          ) : page.kind === 'imageTools' ? (
+            <ImageSuite page={page} />
+          ) : page.kind === 'mediaTools' ? (
+            <MediaSuite page={page} />
           ) : page.kind === 'notFound' ? (
             <NotFoundPage page={page} />
           ) : (
@@ -250,6 +256,8 @@ export function App() {
                   <li><Link to="/" className="hover:text-white">Home</Link></li>
                   <li><Link to="/converter/" className="hover:text-white">All converters</Link></li>
                   <li><Link to="/pdf-tools/" className="hover:text-white">PDF tools</Link></li>
+                  <li><Link to="/image-tools/" className="hover:text-white">Image tools</Link></li>
+                  <li><Link to="/media-tools/" className="hover:text-white">Media tools</Link></li>
                   <li><Link to="/tools/" className="hover:text-white">Dev tools</Link></li>
                   <li><Link to="/devices/" className="hover:text-white">Device tests</Link></li>
                   <li><Link to="/id-tools/" className="hover:text-white">ID & exam prep</Link></li>

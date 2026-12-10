@@ -252,8 +252,10 @@ export function llmsTxt(pages = allPages()) {
   const devices = indexable.filter((page) => page.kind === 'devices').slice(0, 12)
   const idTools = indexable.filter((page) => page.kind === 'idTools').slice(0, 10)
   const privacyTools = indexable.filter((page) => page.kind === 'privacyTools').slice(0, 10)
-  const devTools = indexable.filter((page) => page.kind === 'tools').slice(0, 15)
-  const pdfTools = indexable.filter((page) => page.kind === 'pdfTools').slice(0, 6)
+  const devTools = indexable.filter((page) => page.kind === 'tools').slice(0, 20)
+  const pdfTools = indexable.filter((page) => page.kind === 'pdfTools').slice(0, 12)
+  const imageTools = indexable.filter((page) => page.kind === 'imageTools').slice(0, 8)
+  const mediaTools = indexable.filter((page) => page.kind === 'mediaTools').slice(0, 8)
   const pairs = indexable.filter((page) => page.kind === 'pair' && page.priority >= 0.8).slice(0, 30)
   const formats = indexable.filter((page) => page.kind === 'format').slice(0, 20)
   const line = (page) => `- [${page.h1}](${SITE_URL}${page.path}): ${page.description.slice(0, 140)}`
@@ -268,6 +270,12 @@ ${categories.map(line).join('\n')}
 
 ## PDF Toolkit
 ${pdfTools.map(line).join('\n')}
+
+## Image Toolkit
+${imageTools.map(line).join('\n')}
+
+## Media Toolkit
+${mediaTools.map(line).join('\n')}
 
 ## Developer & Everyday Tools
 ${devTools.map(line).join('\n')}
@@ -303,6 +311,8 @@ export function llmsFullTxt(pages = allPages()) {
   const privacyTools = indexable.filter((page) => page.kind === 'privacyTools')
   const devTools = indexable.filter((page) => page.kind === 'tools')
   const pdfTools = indexable.filter((page) => page.kind === 'pdfTools')
+  const imageTools = indexable.filter((page) => page.kind === 'imageTools')
+  const mediaTools = indexable.filter((page) => page.kind === 'mediaTools')
   const pairs = indexable.filter((page) => page.kind === 'pair').slice(0, 120)
   const formats = indexable.filter((page) => page.kind === 'format')
   const detailLine = (page) => `- [${page.h1}](${SITE_URL}${page.path}): ${page.description}`
@@ -334,10 +344,18 @@ ${idTools.map(detailLine).join('\n')}
 ${privacyTools.map(detailLine).join('\n')}
 
 ## 5. PDF Toolkit (${SITE_URL}/pdf-tools/)
-4 lossless local-first PDF tools for merging, splitting, rotating/reordering, and signing PDFs:
+10 local-first PDF tools for merging, splitting, compressing, watermarking, numbering, unlocking, rotating/reordering, signing, and converting PDFs:
 ${pdfTools.map(detailLine).join('\n')}
 
-## 6. Developer & Everyday Tools (${SITE_URL}/tools/)
+## 6. Image Toolkit (${SITE_URL}/image-tools/)
+Client-side batch image compression, cropping, and screenshot mockup framing:
+${imageTools.map(detailLine).join('\n')}
+
+## 7. Media Toolkit (${SITE_URL}/media-tools/)
+Client-side video trimming, Video-to-GIF, audio extraction, and audio trimming:
+${mediaTools.map(detailLine).join('\n')}
+
+## 8. Developer & Everyday Tools (${SITE_URL}/tools/)
 13 browser-native developer and everyday tools (JSON/YAML, QR, Diff, Regex, Password, Word Counter, Image Resizer, Screen Recorder, Invoice PDF, Hash/JWT, OKLCH Color, Units, Favicon pack):
 ${devTools.map(detailLine).join('\n')}
 

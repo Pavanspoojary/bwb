@@ -37,7 +37,7 @@ export interface Fact {
   value: string
 }
 
-export type RouteKind = 'home' | 'index' | 'vectorizer' | 'devices' | 'idTools' | 'privacyTools' | 'tools' | 'pdfTools' | 'category' | 'format' | 'pair' | 'about' | 'privacy' | 'notFound'
+export type RouteKind = 'home' | 'index' | 'vectorizer' | 'devices' | 'idTools' | 'privacyTools' | 'tools' | 'pdfTools' | 'imageTools' | 'mediaTools' | 'category' | 'format' | 'pair' | 'about' | 'privacy' | 'notFound'
 
 export interface Page {
   kind: RouteKind
@@ -63,6 +63,8 @@ export interface Page {
   privacyTool?: string
   devTool?: string
   pdfTool?: string
+  imageTool?: string
+  mediaTool?: string
 }
 
 export interface Pair {
@@ -298,6 +300,8 @@ const ID_TOOLS_PATH = '/id-tools/'
 const PRIVACY_TOOLS_PATH = '/privacy-tools/'
 const TOOLS_PATH = '/tools/'
 const PDF_TOOLS_PATH = '/pdf-tools/'
+const IMAGE_TOOLS_PATH = '/image-tools/'
+const MEDIA_TOOLS_PATH = '/media-tools/'
 const ABOUT_PATH = '/about/'
 const PRIVACY_PATH = '/privacy/'
 
@@ -518,6 +522,8 @@ function homePage(): Page {
       { label: 'Privacy & security suite', href: PRIVACY_TOOLS_PATH },
       { label: 'Developer & everyday tools', href: TOOLS_PATH },
       { label: 'PDF toolkit', href: PDF_TOOLS_PATH },
+      { label: 'Image toolkit', href: IMAGE_TOOLS_PATH },
+      { label: 'Media toolkit', href: MEDIA_TOOLS_PATH },
       { label: 'About', href: ABOUT_PATH },
       { label: 'Privacy', href: PRIVACY_PATH },
     ],
@@ -1290,6 +1296,51 @@ export const DEV_TOOLS_SEO: SuiteToolSeo[] = [
     faqQ: 'Is my client or billing data saved anywhere?',
     faqA: 'No. Invoice PDFs are built locally in your browser with zero server storage.',
   },
+  {
+    id: 'qr-scanner',
+    name: 'QR & barcode scanner',
+    title: 'QR Code & Barcode Scanner Online — Camera & Image Upload',
+    description: 'Scan QR codes and barcodes from an uploaded image or live webcam directly in your browser.',
+    intro: 'Decode QR codes, EAN, UPC, and Code 128 barcodes locally using your camera or dropped images.',
+    faqQ: 'Are scanned images or camera frames uploaded?',
+    faqA: 'No. Barcode detection runs locally in your browser using the native BarcodeDetector API.',
+  },
+  {
+    id: 'json-to-types',
+    name: 'JSON to TypeScript, Zod & SQL',
+    title: 'JSON to TypeScript, Zod & SQL Generator — Free & Local',
+    description: 'Convert sample JSON into TypeScript interfaces, Zod schemas, or SQL CREATE TABLE statements instantly.',
+    intro: 'Paste any JSON payload and generate clean TypeScript types, Zod validators, or SQL tables offline.',
+    faqQ: 'Does this support nested JSON objects and arrays?',
+    faqA: 'Yes. Nested objects are extracted into named interfaces or nested Zod schemas automatically.',
+  },
+  {
+    id: 'timestamp-cron',
+    name: 'Unix timestamp & cron explainer',
+    title: 'Unix Timestamp Converter & Cron Expression Explainer',
+    description: 'Convert Unix epoch timestamps to UTC/ISO/local dates and inspect 5-field cron schedules locally.',
+    intro: 'Translate seconds or milliseconds to human dates and verify cron schedules in one tab.',
+    faqQ: 'Does the timestamp converter support both seconds and milliseconds?',
+    faqA: 'Yes. 10-digit seconds and 13-digit millisecond timestamps are detected automatically.',
+  },
+  {
+    id: 'markdown-editor',
+    name: 'Markdown live editor',
+    title: 'Markdown Live Editor & HTML Exporter — Local & Private',
+    description: 'Write Markdown with live preview and export clean HTML or .md files locally in your browser.',
+    intro: 'Draft documentation, READMEs, or notes with split-pane live preview and instant export.',
+    faqQ: 'Are my Markdown notes stored on a server?',
+    faqA: 'No. Your text stays in browser memory and exports directly to your device.',
+  },
+  {
+    id: 'uuid-generator',
+    name: 'UUID, ULID & NanoID generator',
+    title: 'Bulk UUID v4, ULID & NanoID Generator — Web Crypto',
+    description: 'Generate bulk cryptographically random UUID v4, sortable ULID, and NanoID strings locally.',
+    intro: 'Create 1 to 100 unique IDs at once using window.crypto.getRandomValues().',
+    faqQ: 'Are generated IDs cryptographically random?',
+    faqA: 'Yes. UUIDs use crypto.randomUUID() and ULID/NanoIDs use crypto.getRandomValues().',
+  },
 ]
 
 const DEV_TOOL_BY_ID = new Map(DEV_TOOLS_SEO.map((t) => [t.id, t]))
@@ -1404,6 +1455,60 @@ export const PDF_TOOLS_SEO: SuiteToolSeo[] = [
     faqQ: 'Is my signature or document uploaded?',
     faqA: 'No. Both the signature pad and PDF stamping run 100% locally in your browser.',
   },
+  {
+    id: 'compress-pdf',
+    name: 'Compress PDF',
+    title: 'Compress PDF Online Free — Reduce File Size Locally',
+    description: 'Shrink PDF file size directly in your browser with Low, Balanced, or High quality presets.',
+    intro: 'Reduce bloated PDF scans and reports locally with real before-and-after byte savings.',
+    faqQ: 'Does compressing a PDF upload my file?',
+    faqA: 'No. All page rendering and re-encoding happens locally in your browser.',
+  },
+  {
+    id: 'watermark-pdf',
+    name: 'Watermark PDF',
+    title: 'Add Watermark to PDF Online Free — Local & Private',
+    description: 'Stamp custom diagonal or horizontal text watermarks across every PDF page in your browser.',
+    intro: 'Customize watermark text, opacity, font size, and angle with zero server uploads.',
+    faqQ: 'Can I adjust watermark opacity and angle?',
+    faqA: 'Yes. Set opacity from 10% to 80% and toggle between diagonal and horizontal placement.',
+  },
+  {
+    id: 'page-numbers',
+    name: 'Add page numbers to PDF',
+    title: 'Add Page Numbers to PDF Online Free — Local Tool',
+    description: 'Insert formatted page numbers like 1 / N or Page 1 of N onto every PDF page locally.',
+    intro: 'Pick header or footer alignment, starting number, and numbering style in seconds.',
+    faqQ: 'Can I start page numbering from a number other than 1?',
+    faqA: 'Yes. Set any starting number before stamping the PDF.',
+  },
+  {
+    id: 'unlock-pdf',
+    name: 'Unlock PDF',
+    title: 'Unlock Password-Protected PDF Online — Local Decryption',
+    description: 'Remove a known open password from a protected PDF directly in your browser with zero uploads.',
+    intro: 'Enter the current PDF password to save an unlocked copy locally on your device.',
+    faqQ: 'Does this crack unknown PDF passwords?',
+    faqA: 'No. You must provide the current password to decrypt and save an unlocked copy locally.',
+  },
+  {
+    id: 'pdf-to-jpg',
+    name: 'PDF to JPG / PNG',
+    title: 'PDF to JPG & PNG Converter — Multi-Page ZIP Locally',
+    description: 'Convert every PDF page to crisp JPG or PNG images and download as a ZIP locally.',
+    intro: 'Choose JPG or PNG and resolution scale (1.5x, 2x, 3x) with zero file uploads.',
+    faqQ: 'How are multi-page PDFs downloaded?',
+    faqA: 'Single-page PDFs download as one image; multi-page PDFs download as a clean ZIP archive.',
+  },
+  {
+    id: 'jpg-to-pdf',
+    name: 'JPG / PNG to PDF',
+    title: 'Images to PDF Converter — Combine JPG & PNG Locally',
+    description: 'Combine multiple JPG, PNG, or WebP images into a single ordered PDF in your browser.',
+    intro: 'Reorder images, pick Fit, A4, or US Letter sizing, and export one PDF offline.',
+    faqQ: 'Can I reorder images before creating the PDF?',
+    faqA: 'Yes. Move images up or down in the queue before generating the PDF.',
+  },
 ]
 
 const PDF_TOOL_BY_ID = new Map(PDF_TOOLS_SEO.map((t) => [t.id, t]))
@@ -1478,6 +1583,226 @@ function pdfToolPage(tool: SuiteToolSeo): Page {
     steps: [`Use the ${tool.name.toLowerCase()} panel above.`, 'Download your PDF locally.'],
     benefits: ['Lossless PDF output', 'Zero uploads or watermarks'],
     pdfTool: tool.id,
+  }
+}
+
+export const IMAGE_TOOLS_SEO: SuiteToolSeo[] = [
+  {
+    id: 'compress-image',
+    name: 'Batch image compressor',
+    title: 'Compress Images Online Free — Batch WebP, JPG & PNG Locally',
+    description: 'Compress multiple PNG, JPG, WebP, or AVIF images locally in your browser and download as a ZIP.',
+    intro: 'Shrink image file sizes with a quality slider, per-file byte savings, and batch ZIP export.',
+    faqQ: 'Are my photos uploaded to compress them?',
+    faqA: 'No. Every image is re-encoded locally in your browser using HTML5 Canvas.',
+  },
+  {
+    id: 'crop-image',
+    name: 'Image cropper',
+    title: 'Crop Image Online Free — 1:1, 16:9, Circle & Freeform',
+    description: 'Crop PNG, JPG, and WebP photos to exact aspect ratios or circle cutouts locally in your browser.',
+    intro: 'Pick 1:1, 16:9, 4:5, 9:16, Circle, or freeform coordinates and export a crisp PNG.',
+    faqQ: 'Can I export a circular profile crop?',
+    faqA: 'Yes. Select the Circle preset to export a transparent circular PNG.',
+  },
+  {
+    id: 'screenshot-mockup',
+    name: 'Screenshot mockup beautifier',
+    title: 'Screenshot Mockup Generator — macOS Frames & Gradients',
+    description: 'Wrap screenshots in macOS frames with gradient backgrounds, padding, and drop shadows locally.',
+    intro: 'Turn raw screenshots into polished product visuals without Figma or uploading assets.',
+    faqQ: 'What resolution is the exported mockup?',
+    faqA: 'Mockups render at full native screenshot resolution plus your chosen padding.',
+  },
+]
+
+const IMAGE_TOOL_BY_ID = new Map(IMAGE_TOOLS_SEO.map((t) => [t.id, t]))
+
+export function imageToolPath(id: string) {
+  return `${IMAGE_TOOLS_PATH}${id}/`
+}
+
+function imageToolsPage(): Page {
+  return {
+    kind: 'imageTools',
+    path: IMAGE_TOOLS_PATH,
+    title: withBrand('Image Toolkit — Compress, Crop & Frame Screenshots Locally'),
+    description: 'Batch compress images, crop to aspect ratios or circles, beautify screenshots, convert formats, and trace to SVG locally.',
+    h1: 'Image toolkit',
+    intro: [
+      'Client-side image utilities: Batch Image Compressor, Image Cropper, Screenshot Mockup Beautifier, plus direct links to Image Converter and Vectorizer.',
+      'All processing runs locally in your browser with zero uploads.',
+    ],
+    indexable: true,
+    priority: 0.9,
+    updated: UPDATED,
+    crumbs: [{ label: 'Image toolkit', href: IMAGE_TOOLS_PATH }],
+    links: [
+      ...IMAGE_TOOLS_SEO.map((t) => ({ label: t.name, href: imageToolPath(t.id) })),
+      { label: 'Image converter', href: categoryPath('image') },
+      { label: 'Image vectorizer', href: VECTORIZER_PATH },
+      { label: 'Home', href: HOME_PATH },
+    ],
+    faqs: [
+      { q: 'Are my images uploaded to a server?', a: 'No. Compression, cropping, and mockup framing run 100% locally in your browser.' },
+    ],
+    facts: [
+      { label: 'Image tools', value: String(IMAGE_TOOLS_SEO.length) },
+      { label: 'Upload required', value: 'No' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: ['Pick Compress, Crop, or Mockup Frame.', 'Drop your images locally.', 'Download PNG, WebP, or ZIP.'],
+    benefits: ['Batch ZIP export', 'Zero server uploads', 'Full-resolution canvas output'],
+  }
+}
+
+function imageToolPage(tool: SuiteToolSeo): Page {
+  return {
+    kind: 'imageTools',
+    path: imageToolPath(tool.id),
+    title: withBrand(tool.title),
+    description: tool.description,
+    h1: tool.name,
+    intro: [tool.intro, 'Runs 100% locally in your browser with zero uploads.'],
+    indexable: true,
+    priority: 0.85,
+    updated: UPDATED,
+    crumbs: [
+      { label: 'Image toolkit', href: IMAGE_TOOLS_PATH },
+      { label: tool.name, href: imageToolPath(tool.id) },
+    ],
+    links: [
+      { label: 'All image tools', href: IMAGE_TOOLS_PATH },
+      ...IMAGE_TOOLS_SEO.filter((t) => t.id !== tool.id).map((t) => ({ label: t.name, href: imageToolPath(t.id) })),
+      { label: 'Image converter', href: categoryPath('image') },
+    ],
+    faqs: [
+      { q: tool.faqQ, a: tool.faqA },
+      { q: 'Are there daily limits?', a: 'No. Process as many images as your device memory allows.' },
+    ],
+    facts: [
+      { label: 'Execution', value: 'Browser-native' },
+      { label: 'Upload required', value: 'No' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: [`Drop your image in ${tool.name.toLowerCase()}.`, 'Download the output locally.'],
+    benefits: ['Zero uploads', 'Instant browser processing'],
+    imageTool: tool.id,
+  }
+}
+
+export const MEDIA_TOOLS_SEO: SuiteToolSeo[] = [
+  {
+    id: 'trim-video',
+    name: 'Trim & cut video',
+    title: 'Trim Video Online Free — Fast Local MP4 & MOV Cutter',
+    description: 'Cut MP4, MOV, WebM, and MKV video clips directly in your browser with lossless trim or re-encode.',
+    intro: 'Set start and end timestamps and export a trimmed clip without uploading large videos.',
+    faqQ: 'What does fast lossless cut do?',
+    faqA: 'It copies video and audio streams without re-encoding, finishing in seconds on supported clips.',
+  },
+  {
+    id: 'video-to-gif',
+    name: 'Video to GIF maker',
+    title: 'Video to GIF Converter Online — Custom FPS & Width Locally',
+    description: 'Turn MP4, MOV, or WebM clips into crisp animated GIFs locally in your browser using FFmpeg.',
+    intro: 'Pick clip start, duration, FPS (10–24), and width (360–720px) with palette optimization.',
+    faqQ: 'Are my videos uploaded to make a GIF?',
+    faqA: 'No. FFmpeg WebAssembly processes the clip entirely inside your browser.',
+  },
+  {
+    id: 'extract-audio',
+    name: 'Extract audio from video',
+    title: 'Extract Audio from Video Online — MP4 to MP3 & WAV Locally',
+    description: 'Pull the audio track out of MP4, MOV, WebM, or MKV videos as MP3, WAV, or M4A locally.',
+    intro: 'Convert any video into a clean audio file without uploading gigabytes to a server.',
+    faqQ: 'Which audio formats can I extract to?',
+    faqA: 'Export as 192 kbps MP3, lossless WAV, or M4A (AAC).',
+  },
+  {
+    id: 'trim-audio',
+    name: 'Trim audio & add fade',
+    title: 'Audio Trimmer & Cutter Online — MP3 & WAV with Fade Locally',
+    description: 'Trim MP3, WAV, M4A, OGG, or FLAC audio files with optional 1-second fade in and fade out locally.',
+    intro: 'Cut ringtones, podcasts, or voice clips in your browser with zero uploads.',
+    faqQ: 'Can I add fade-in and fade-out effects?',
+    faqA: 'Yes. Toggle the 1s fade in/out option before trimming.',
+  },
+]
+
+const MEDIA_TOOL_BY_ID = new Map(MEDIA_TOOLS_SEO.map((t) => [t.id, t]))
+
+export function mediaToolPath(id: string) {
+  return `${MEDIA_TOOLS_PATH}${id}/`
+}
+
+function mediaToolsPage(): Page {
+  return {
+    kind: 'mediaTools',
+    path: MEDIA_TOOLS_PATH,
+    title: withBrand('Media Toolkit — Trim Video, Video to GIF & Extract Audio Locally'),
+    description: 'Trim video clips, convert video to GIF, extract audio from video, trim audio, and convert video/audio formats locally.',
+    h1: 'Media toolkit',
+    intro: [
+      'Local-first video and audio utilities powered by browser WebAssembly: Trim Video, Video to GIF, Extract Audio, and Trim Audio.',
+      'All media processing runs locally on your device with zero uploads.',
+    ],
+    indexable: true,
+    priority: 0.9,
+    updated: UPDATED,
+    crumbs: [{ label: 'Media toolkit', href: MEDIA_TOOLS_PATH }],
+    links: [
+      ...MEDIA_TOOLS_SEO.map((t) => ({ label: t.name, href: mediaToolPath(t.id) })),
+      { label: 'Video converter', href: categoryPath('video') },
+      { label: 'Audio converter', href: categoryPath('audio') },
+      { label: 'Home', href: HOME_PATH },
+    ],
+    faqs: [
+      { q: 'Are my videos or audio files uploaded?', a: 'No. FFmpeg runs locally inside your browser tab.' },
+    ],
+    facts: [
+      { label: 'Media tools', value: String(MEDIA_TOOLS_SEO.length) },
+      { label: 'Upload required', value: 'No' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: ['Pick Trim Video, Video to GIF, Extract Audio, or Trim Audio.', 'Select a local media file.', 'Download the processed clip.'],
+    benefits: ['Zero upload wait times', 'Private local FFmpeg WebAssembly', 'No watermarks'],
+  }
+}
+
+function mediaToolPage(tool: SuiteToolSeo): Page {
+  return {
+    kind: 'mediaTools',
+    path: mediaToolPath(tool.id),
+    title: withBrand(tool.title),
+    description: tool.description,
+    h1: tool.name,
+    intro: [tool.intro, 'Runs 100% locally in your browser with zero uploads.'],
+    indexable: true,
+    priority: 0.85,
+    updated: UPDATED,
+    crumbs: [
+      { label: 'Media toolkit', href: MEDIA_TOOLS_PATH },
+      { label: tool.name, href: mediaToolPath(tool.id) },
+    ],
+    links: [
+      { label: 'All media tools', href: MEDIA_TOOLS_PATH },
+      ...MEDIA_TOOLS_SEO.filter((t) => t.id !== tool.id).map((t) => ({ label: t.name, href: mediaToolPath(t.id) })),
+      { label: 'Video converter', href: categoryPath('video') },
+      { label: 'Audio converter', href: categoryPath('audio') },
+    ],
+    faqs: [
+      { q: tool.faqQ, a: tool.faqA },
+      { q: 'What is the maximum file size?', a: 'Browser WebAssembly processing supports media files up to 128 MB.' },
+    ],
+    facts: [
+      { label: 'Execution', value: 'FFmpeg WASM' },
+      { label: 'Upload required', value: 'No' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: [`Drop your media file into ${tool.name.toLowerCase()}.`, 'Download the output locally.'],
+    benefits: ['Zero uploads', 'No watermarks'],
+    mediaTool: tool.id,
   }
 }
 
@@ -1599,6 +1924,8 @@ export function pageFor(path: string): Page {
   if (normalized === PRIVACY_TOOLS_PATH) return privacyToolsPage()
   if (normalized === TOOLS_PATH) return toolsPage()
   if (normalized === PDF_TOOLS_PATH) return pdfToolsPage()
+  if (normalized === IMAGE_TOOLS_PATH) return imageToolsPage()
+  if (normalized === MEDIA_TOOLS_PATH) return mediaToolsPage()
   if (normalized === ABOUT_PATH) return aboutPage()
   if (normalized === PRIVACY_PATH) return privacyPage()
 
@@ -1627,6 +1954,20 @@ export function pageFor(path: string): Page {
   if (pdfToolMatch) {
     const tool = PDF_TOOL_BY_ID.get(pdfToolMatch[1])
     if (tool) return pdfToolPage(tool)
+    return notFoundPage(normalized)
+  }
+
+  const imageToolMatch = /^\/image-tools\/([a-z0-9-]+)\/$/.exec(normalized)
+  if (imageToolMatch) {
+    const tool = IMAGE_TOOL_BY_ID.get(imageToolMatch[1])
+    if (tool) return imageToolPage(tool)
+    return notFoundPage(normalized)
+  }
+
+  const mediaToolMatch = /^\/media-tools\/([a-z0-9-]+)\/$/.exec(normalized)
+  if (mediaToolMatch) {
+    const tool = MEDIA_TOOL_BY_ID.get(mediaToolMatch[1])
+    if (tool) return mediaToolPage(tool)
     return notFoundPage(normalized)
   }
 
@@ -1681,6 +2022,10 @@ export function allPages(): Page[] {
     ...DEV_TOOLS_SEO.map(devToolPage),
     pdfToolsPage(),
     ...PDF_TOOLS_SEO.map(pdfToolPage),
+    imageToolsPage(),
+    ...IMAGE_TOOLS_SEO.map(imageToolPage),
+    mediaToolsPage(),
+    ...MEDIA_TOOLS_SEO.map(mediaToolPage),
     ...FILE_CATEGORIES.map(categoryHub),
     ...LIVE_FORMATS.map(formatPage),
     ...PAIRS.map(pairPage),

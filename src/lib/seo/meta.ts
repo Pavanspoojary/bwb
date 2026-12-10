@@ -75,7 +75,9 @@ function appCategoryFor(page: Page): { category: string; subCategory: string } {
   if (page.kind === 'vectorizer') return { category: 'MultimediaApplication', subCategory: 'Image vectorization' }
   if (page.kind === 'privacyTools') return { category: 'SecurityApplication', subCategory: 'Privacy, redaction and encryption' }
   if (page.kind === 'tools') return { category: 'DeveloperApplication', subCategory: 'Developer and everyday utilities' }
-  if (page.kind === 'pdfTools') return { category: 'UtilitiesApplication', subCategory: 'PDF merge, split, organize and sign' }
+  if (page.kind === 'pdfTools') return { category: 'UtilitiesApplication', subCategory: 'PDF merge, split, compress, organize and sign' }
+  if (page.kind === 'imageTools') return { category: 'MultimediaApplication', subCategory: 'Image compression, cropping and mockup framing' }
+  if (page.kind === 'mediaTools') return { category: 'MultimediaApplication', subCategory: 'Video and audio trimming and GIF conversion' }
   return { category: 'UtilitiesApplication', subCategory: 'File converter' }
 }
 
@@ -172,7 +174,7 @@ export function headFor(page: Page): Head {
     })
   }
 
-  if (page.kind === 'pair' || page.kind === 'format' || page.kind === 'category' || page.kind === 'devices' || page.kind === 'idTools' || page.kind === 'privacyTools' || page.kind === 'tools' || page.kind === 'pdfTools' || page.kind === 'vectorizer') jsonLd.push(appSchema(page))
+  if (page.kind === 'pair' || page.kind === 'format' || page.kind === 'category' || page.kind === 'devices' || page.kind === 'idTools' || page.kind === 'privacyTools' || page.kind === 'tools' || page.kind === 'pdfTools' || page.kind === 'imageTools' || page.kind === 'mediaTools' || page.kind === 'vectorizer') jsonLd.push(appSchema(page))
   if (page.kind === 'index' || page.kind === 'category' || page.kind === 'format') {
     const list = itemList(page)
     if (list) jsonLd.push(list)
