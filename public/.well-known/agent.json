@@ -1,0 +1,29 @@
+{
+  "name": "BuiltWhileBroke",
+  "url": "https://www.builtwhilebroke.tech",
+  "description": "Free, local-first browser toolkit for file conversion, PDF editing, image/media processing, device diagnostics, privacy redaction, and developer utilities. Zero uploads.",
+  "privacy": "client-side-only",
+  "capabilities": {
+    "webmcp": true,
+    "markdownNegotiation": true,
+    "llmsTxt": "https://www.builtwhilebroke.tech/llms.txt",
+    "llmsFullTxt": "https://www.builtwhilebroke.tech/llms-full.txt",
+    "sitemap": "https://www.builtwhilebroke.tech/sitemap.xml",
+    "robots": "https://www.builtwhilebroke.tech/robots.txt",
+    "opensearch": "https://www.builtwhilebroke.tech/opensearch.xml"
+  },
+  "suites": [
+    "/converter/",
+    "/pdf-tools/",
+    "/image-tools/",
+    "/media-tools/",
+    "/devices/",
+    "/id-tools/",
+    "/privacy-tools/",
+    "/tools/",
+    "/finance-tools/",
+    "/text-tools/",
+    "/design-tools/",
+    "/data-tools/"
+  ]
+}

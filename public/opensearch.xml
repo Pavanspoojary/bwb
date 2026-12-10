@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
+  <ShortName>BuiltWhileBroke</ShortName>
+  <Description>Search 8,700+ local-first file conversions, PDF tools, image tools, device tests, and developer utilities.</Description>
+  <InputEncoding>UTF-8</InputEncoding>
+  <Image width="48" height="48" type="image/png">https://www.builtwhilebroke.tech/favicon-48x48.png</Image>
+  <Url type="text/html" method="get" template="https://www.builtwhilebroke.tech/converter/?q={searchTerms}" />
+</OpenSearchDescription>
