@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { Check, CheckCircle2, Copy, Download, Lock, Unlock, Upload, XCircle } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Check, CheckCircle2, Copy, Download, Lock, Unlock, XCircle } from 'lucide-react'
+import { FileDropzone } from '../FileDropzone'
 import {
   computeChecksums,
   decryptFileWithPassword,
@@ -16,7 +17,6 @@ const PRIMARY_BTN =
   'inline-flex items-center gap-1.5 rounded-lg bg-brand-accent px-4 py-2 text-xs font-semibold text-brand-ink transition-colors hover:bg-brand-hover disabled:opacity-50'
 
 export function ImageMetadataViewer() {
-  const inputRef = useRef<HTMLInputElement>(null)
   const [entries, setEntries] = useState<MetadataEntry[] | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
 
@@ -37,15 +37,13 @@ export function ImageMetadataViewer() {
 
   return (
     <div className="space-y-4">
-      <input ref={inputRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void inspect(f); e.target.value = '' }} />
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-neutral-400">Inspect embedded EXIF camera tags, software, timestamps, GPS flags, and PNG text chunks.</p>
-        <button type="button" onClick={() => inputRef.current?.click()} className={PRIMARY_BTN}>
-          <Upload className="size-3.5" aria-hidden="true" />
-          <span>Inspect Image</span>
-        </button>
-      </div>
+      <FileDropzone
+        accept="image/*"
+        compact={!!entries}
+        label={entries ? 'Inspect another image' : 'Choose image'}
+        hint={entries ? 'Drop another image to inspect EXIF & PNG tags' : 'or drag and drop an image here to inspect EXIF & PNG tags'}
+        onFiles={(files) => { const f = files[0]; if (f) void inspect(f) }}
+      />
 
       {entries && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-[140px_1fr]">
@@ -65,7 +63,6 @@ export function ImageMetadataViewer() {
 }
 
 export function ImageMetadataRemover() {
-  const inputRef = useRef<HTMLInputElement>(null)
   const [format, setFormat] = useState<'image/jpeg' | 'image/png' | 'image/webp'>('image/jpeg')
   const [result, setResult] = useState<{ name: string; origSize: number; outSize: number; strippedTags: number; url: string } | null>(null)
 
@@ -105,18 +102,23 @@ export function ImageMetadataRemover() {
 
   return (
     <div className="space-y-4">
-      <input ref={inputRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void stripMetadata(f); e.target.value = '' }} />
+      <FileDropzone
+        accept="image/*"
+        compact={!!result}
+        label={result ? 'Scrub another image' : 'Choose image to scrub'}
+        hint={result ? result.name : 'or drag and drop an image here'}
+        onFiles={(files) => { const f = files[0]; if (f) void stripMetadata(f) }}
+      />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <select aria-label="Clean output format" value={format} onChange={(e) => setFormat(e.target.value as 'image/jpeg' | 'image/png' | 'image/webp')} className={CONTROL}>
-          <option value="image/jpeg">JPG (Clean EXIF)</option>
-          <option value="image/png">PNG (Clean Chunks)</option>
-          <option value="image/webp">WebP (Clean)</option>
-        </select>
-        <button type="button" onClick={() => inputRef.current?.click()} className={PRIMARY_BTN}>
-          <Upload className="size-3.5" aria-hidden="true" />
-          <span>Select Image to Scrub</span>
-        </button>
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="flex items-center gap-2 text-xs text-neutral-400">
+          <span>Output format</span>
+          <select aria-label="Clean output format" value={format} onChange={(e) => setFormat(e.target.value as 'image/jpeg' | 'image/png' | 'image/webp')} className={CONTROL}>
+            <option value="image/jpeg">JPG (Clean EXIF)</option>
+            <option value="image/png">PNG (Clean Chunks)</option>
+            <option value="image/webp">WebP (Clean)</option>
+          </select>
+        </label>
       </div>
 
       {result && (
@@ -138,7 +140,6 @@ export function ImageMetadataRemover() {
 }
 
 export function FileEncryptionTool() {
-  const inputRef = useRef<HTMLInputElement>(null)
   const [mode, setMode] = useState<'encrypt' | 'decrypt'>('encrypt')
   const [file, setFile] = useState<File | null>(null)
   const [password, setPassword] = useState('')
@@ -179,8 +180,6 @@ export function FileEncryptionTool() {
 
   return (
     <div className="space-y-4">
-      <input ref={inputRef} type="file" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) setFile(f); e.target.value = '' }} />
-
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -200,20 +199,21 @@ export function FileEncryptionTool() {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <button type="button" onClick={() => inputRef.current?.click()} className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-700 bg-neutral-950 p-4 text-xs font-medium text-neutral-200 hover:border-brand-accent/60">
-          <Upload className="size-4 text-brand-signal" aria-hidden="true" />
-          <span className="truncate">{file ? `${file.name} (${formatBytes(file.size)})` : 'Choose any file'}</span>
-        </button>
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Enter encryption password"
-          aria-label="Encryption password"
-          className={`${CONTROL} h-full`}
-        />
-      </div>
+      <FileDropzone
+        compact={!!file}
+        label={file ? 'Change file' : 'Choose any file'}
+        hint={file ? `${file.name} (${formatBytes(file.size)})` : 'or drag and drop any file here'}
+        onFiles={(files) => { const f = files[0]; if (f) setFile(f) }}
+      />
+
+      <input
+        type="password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        placeholder="Enter encryption password"
+        aria-label="Encryption password"
+        className={`${CONTROL} w-full`}
+      />
 
       <div className="flex items-center justify-between gap-3">
         <span className="text-xs text-neutral-400">AES-256-GCM · PBKDF2-SHA256 (250k iterations) via Web Crypto.</span>
@@ -238,7 +238,6 @@ export function FileEncryptionTool() {
 }
 
 export function ChecksumVerifier() {
-  const inputRef = useRef<HTMLInputElement>(null)
   const [fileInfo, setFileInfo] = useState<{ name: string; size: number } | null>(null)
   const [hashes, setHashes] = useState<ChecksumResult | null>(null)
   const [expected, setExpected] = useState('')
@@ -264,17 +263,12 @@ export function ChecksumVerifier() {
 
   return (
     <div className="space-y-4">
-      <input ref={inputRef} type="file" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void runHash(f); e.target.value = '' }} />
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="text-xs text-neutral-400">
-          {fileInfo ? `${fileInfo.name} (${formatBytes(fileInfo.size)})` : 'Compute SHA-256, SHA-384, SHA-512, and SHA-1 digests locally.'}
-        </span>
-        <button type="button" onClick={() => inputRef.current?.click()} className={PRIMARY_BTN}>
-          <Upload className="size-3.5" aria-hidden="true" />
-          <span>Select File</span>
-        </button>
-      </div>
+      <FileDropzone
+        compact={!!hashes}
+        label={hashes ? 'Hash another file' : 'Choose file'}
+        hint={fileInfo ? `${fileInfo.name} (${formatBytes(fileInfo.size)})` : 'or drag and drop any file to compute SHA-256 / SHA-512 locally'}
+        onFiles={(files) => { const f = files[0]; if (f) void runHash(f) }}
+      />
 
       {hashes && (
         <>

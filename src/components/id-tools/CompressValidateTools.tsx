@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { CheckCircle2, Download, Upload, XCircle } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { CheckCircle2, Download, XCircle } from 'lucide-react'
+import { FileDropzone } from '../FileDropzone'
 import { buildJpegPdf, canvasToBlob, compressCanvasToTargetKb, loadImage, type JpegPdfPage } from '../../lib/id-tools/image-engine'
 import { formatBytes } from '../../lib/converters/images'
 
@@ -8,7 +9,6 @@ const PRIMARY_BTN =
   'inline-flex items-center gap-1.5 rounded-lg bg-brand-accent px-4 py-2 text-xs font-semibold text-brand-ink transition-colors hover:bg-brand-hover disabled:opacity-50'
 
 export function ImageTargetCompressor() {
-  const inputRef = useRef<HTMLInputElement>(null)
   const [targetKb, setTargetKb] = useState(50)
   const [format, setFormat] = useState<'image/jpeg' | 'image/webp'>('image/jpeg')
   const [result, setResult] = useState<{
@@ -67,56 +67,46 @@ export function ImageTargetCompressor() {
 
   return (
     <div className="space-y-4">
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={(e) => {
-          const f = e.target.files?.[0]
-          if (f) void compressFile(f)
-          e.target.value = ''
-        }}
-      />
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          {[20, 50, 100, 200].map((kb) => (
-            <button
-              key={kb}
-              type="button"
-              onClick={() => setTargetKb(kb)}
-              className={`rounded-md px-3 py-1.5 font-mono text-xs font-medium ${
-                targetKb === kb
-                  ? 'bg-brand-accent font-semibold text-brand-ink'
-                  : 'border border-neutral-800 bg-neutral-950 text-neutral-300 hover:border-neutral-700'
-              }`}
-            >
-              {kb} KB
-            </button>
-          ))}
-          <label className="flex items-center gap-1.5 text-xs text-neutral-400">
-            <span>Custom KB</span>
-            <input
-              type="number"
-              min={5}
-              max={5000}
-              value={targetKb}
-              onChange={(e) => setTargetKb(Math.max(5, Number(e.target.value) || 50))}
-              className={`${CONTROL} w-20 font-mono`}
-            />
-          </label>
-          <select aria-label="Output format" value={format} onChange={(e) => setFormat(e.target.value as 'image/jpeg' | 'image/webp')} className={CONTROL}>
-            <option value="image/jpeg">JPG</option>
-            <option value="image/webp">WebP</option>
-          </select>
-        </div>
-
-        <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className={PRIMARY_BTN}>
-          <Upload className="size-3.5" aria-hidden="true" />
-          <span>{busy ? 'Compressing...' : 'Select Image'}</span>
-        </button>
+      <div className="flex flex-wrap items-center gap-2">
+        {[20, 50, 100, 200].map((kb) => (
+          <button
+            key={kb}
+            type="button"
+            onClick={() => setTargetKb(kb)}
+            className={`rounded-md px-3 py-1.5 font-mono text-xs font-medium ${
+              targetKb === kb
+                ? 'bg-brand-accent font-semibold text-brand-ink'
+                : 'border border-neutral-800 bg-neutral-950 text-neutral-300 hover:border-neutral-700'
+            }`}
+          >
+            {kb} KB
+          </button>
+        ))}
+        <label className="flex items-center gap-1.5 text-xs text-neutral-400">
+          <span>Custom KB</span>
+          <input
+            type="number"
+            min={5}
+            max={5000}
+            value={targetKb}
+            onChange={(e) => setTargetKb(Math.max(5, Number(e.target.value) || 50))}
+            className={`${CONTROL} w-20 font-mono`}
+          />
+        </label>
+        <select aria-label="Output format" value={format} onChange={(e) => setFormat(e.target.value as 'image/jpeg' | 'image/webp')} className={CONTROL}>
+          <option value="image/jpeg">JPG</option>
+          <option value="image/webp">WebP</option>
+        </select>
       </div>
+
+      <FileDropzone
+        accept="image/*"
+        disabled={busy}
+        compact={!!result}
+        label={busy ? 'Compressing...' : result ? 'Compress another image' : 'Choose Image'}
+        hint={result ? result.name : 'or drag and drop an image here'}
+        onFiles={(files) => { const f = files[0]; if (f) void compressFile(f) }}
+      />
 
       {error && <p role="alert" className="text-xs text-red-300">{error}</p>}
 
@@ -142,7 +132,6 @@ export function ImageTargetCompressor() {
 }
 
 export function PdfTargetCompressor() {
-  const inputRef = useRef<HTMLInputElement>(null)
   const [targetKb, setTargetKb] = useState(200)
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState('')
@@ -236,45 +225,35 @@ export function PdfTargetCompressor() {
 
   return (
     <div className="space-y-4">
-      <input
-        ref={inputRef}
-        type="file"
-        accept="application/pdf,.pdf"
-        hidden
-        onChange={(e) => {
-          const f = e.target.files?.[0]
-          if (f) void compressPdf(f)
-          e.target.value = ''
-        }}
-      />
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          {[100, 200, 500, 1024].map((kb) => (
-            <button
-              key={kb}
-              type="button"
-              onClick={() => setTargetKb(kb)}
-              className={`rounded-md px-3 py-1.5 font-mono text-xs font-medium ${
-                targetKb === kb
-                  ? 'bg-brand-accent font-semibold text-brand-ink'
-                  : 'border border-neutral-800 bg-neutral-950 text-neutral-300 hover:border-neutral-700'
-              }`}
-            >
-              {kb >= 1024 ? '1 MB' : `${kb} KB`}
-            </button>
-          ))}
-          <label className="flex items-center gap-1.5 text-xs text-neutral-400">
-            <span>Target KB</span>
-            <input type="number" min={30} max={20000} value={targetKb} onChange={(e) => setTargetKb(Math.max(30, Number(e.target.value) || 200))} className={`${CONTROL} w-22 font-mono`} />
-          </label>
-        </div>
-
-        <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className={PRIMARY_BTN}>
-          <Upload className="size-3.5" aria-hidden="true" />
-          <span>{busy ? progress || 'Working...' : 'Select PDF'}</span>
-        </button>
+      <div className="flex flex-wrap items-center gap-2">
+        {[100, 200, 500, 1024].map((kb) => (
+          <button
+            key={kb}
+            type="button"
+            onClick={() => setTargetKb(kb)}
+            className={`rounded-md px-3 py-1.5 font-mono text-xs font-medium ${
+              targetKb === kb
+                ? 'bg-brand-accent font-semibold text-brand-ink'
+                : 'border border-neutral-800 bg-neutral-950 text-neutral-300 hover:border-neutral-700'
+            }`}
+          >
+            {kb >= 1024 ? '1 MB' : `${kb} KB`}
+          </button>
+        ))}
+        <label className="flex items-center gap-1.5 text-xs text-neutral-400">
+          <span>Target KB</span>
+          <input type="number" min={30} max={20000} value={targetKb} onChange={(e) => setTargetKb(Math.max(30, Number(e.target.value) || 200))} className={`${CONTROL} w-22 font-mono`} />
+        </label>
       </div>
+
+      <FileDropzone
+        accept="application/pdf,.pdf"
+        disabled={busy}
+        compact={!!result}
+        label={busy ? progress || 'Working...' : result ? 'Compress another PDF' : 'Choose PDF'}
+        hint={result ? result.name : 'or drag and drop a PDF here'}
+        onFiles={(files) => { const f = files[0]; if (f) void compressPdf(f) }}
+      />
 
       <p className="text-xs text-neutral-400">
         Renders PDF pages locally and tunes DPI/JPEG compression to meet strict portal upload size limits.
@@ -317,7 +296,6 @@ const VISA_RULES: VisaRule[] = [
 ]
 
 export function VisaDimensionChecker() {
-  const inputRef = useRef<HTMLInputElement>(null)
   const [ruleId, setRuleId] = useState('us')
   const [checks, setChecks] = useState<{ label: string; pass: boolean; detail: string }[] | null>(null)
 
@@ -370,19 +348,19 @@ export function VisaDimensionChecker() {
 
   return (
     <div className="space-y-4">
-      <input ref={inputRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void inspectFile(f); e.target.value = '' }} />
+      <select aria-label="Visa standard" value={ruleId} onChange={(e) => setRuleId(e.target.value)} className={`${CONTROL} w-full`}>
+        {VISA_RULES.map((r) => (
+          <option key={r.id} value={r.id}>{r.label}</option>
+        ))}
+      </select>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <select aria-label="Visa standard" value={ruleId} onChange={(e) => setRuleId(e.target.value)} className={`${CONTROL} flex-1 min-w-60`}>
-          {VISA_RULES.map((r) => (
-            <option key={r.id} value={r.id}>{r.label}</option>
-          ))}
-        </select>
-        <button type="button" onClick={() => inputRef.current?.click()} className={PRIMARY_BTN}>
-          <Upload className="size-3.5" aria-hidden="true" />
-          <span>Check Photo</span>
-        </button>
-      </div>
+      <FileDropzone
+        accept="image/*"
+        compact={!!checks}
+        label={checks ? 'Check another photo' : 'Choose photo'}
+        hint={checks ? 'Drop another photo to verify dimensions' : 'or drag and drop a passport/visa photo here'}
+        onFiles={(files) => { const f = files[0]; if (f) void inspectFile(f) }}
+      />
 
       {checks && (
         <div className="divide-y divide-neutral-800 rounded-xl border border-neutral-800 bg-neutral-950">
@@ -409,7 +387,6 @@ const PORTAL_RULES = [
 ]
 
 export function UploadRequirementValidator() {
-  const inputRef = useRef<HTMLInputElement>(null)
   const [presetId, setPresetId] = useState('upsc-photo')
   const [minKb, setMinKb] = useState(20)
   const [maxKb, setMaxKb] = useState(300)
@@ -463,7 +440,12 @@ export function UploadRequirementValidator() {
 
   return (
     <div className="space-y-4">
-      <input ref={inputRef} type="file" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void validateFile(f); e.target.value = '' }} />
+      <FileDropzone
+        compact={!!results}
+        label={results ? 'Validate another file' : 'Choose file to validate'}
+        hint={results ? 'Drop another file to check portal rules' : 'or drag and drop any file here'}
+        onFiles={(files) => { const f = files[0]; if (f) void validateFile(f) }}
+      />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
         <label className="flex flex-col gap-1 text-xs text-neutral-400 sm:col-span-2">
@@ -486,11 +468,6 @@ export function UploadRequirementValidator() {
           <input type="text" value={allowedExt} onChange={(e) => setAllowedExt(e.target.value)} className={`${CONTROL} font-mono`} />
         </label>
       </div>
-
-      <button type="button" onClick={() => inputRef.current?.click()} className={PRIMARY_BTN}>
-        <Upload className="size-3.5" aria-hidden="true" />
-        <span>Validate File</span>
-      </button>
 
       {results && (
         <div className="divide-y divide-neutral-800 rounded-xl border border-neutral-800 bg-neutral-950">

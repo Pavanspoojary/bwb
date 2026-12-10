@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Download, Upload } from 'lucide-react'
+import { Download } from 'lucide-react'
+import { FileDropzone } from '../FileDropzone'
 import { buildJpegPdf, canvasToBlob, compressCanvasToTargetKb, loadImage } from '../../lib/id-tools/image-engine'
 import { formatBytes } from '../../lib/converters/images'
 
@@ -15,7 +16,6 @@ const PASSPORT_PRESETS = [
 ]
 
 export function PassportPhotoMaker() {
-  const inputRef = useRef<HTMLInputElement>(null)
   const previewRef = useRef<HTMLCanvasElement>(null)
   const [img, setImg] = useState<HTMLImageElement | null>(null)
   const [preset, setPreset] = useState('in-eu')
@@ -105,16 +105,12 @@ export function PassportPhotoMaker() {
 
   return (
     <div className="space-y-4">
-      <input
-        ref={inputRef}
-        type="file"
+      <FileDropzone
         accept="image/*"
-        hidden
-        onChange={(e) => {
-          const f = e.target.files?.[0]
-          if (f) void handleFile(f)
-          e.target.value = ''
-        }}
+        compact={!!img}
+        label={img ? 'Change Photo' : 'Choose Photo'}
+        hint={img ? 'Drop another photo to replace' : 'or drag and drop a portrait photo here'}
+        onFiles={(files) => { const f = files[0]; if (f) void handleFile(f) }}
       />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -155,10 +151,6 @@ export function PassportPhotoMaker() {
                 style={{ backgroundColor: c }}
               />
             ))}
-            <button type="button" onClick={() => inputRef.current?.click()} className={`${PRIMARY_BTN} ml-auto`}>
-              <Upload className="size-3.5" aria-hidden="true" />
-              <span>{img ? 'Change' : 'Upload Photo'}</span>
-            </button>
           </div>
         </div>
       </div>
@@ -233,7 +225,6 @@ const SIG_PRESETS = [
 ]
 
 export function SignatureResizer() {
-  const inputRef = useRef<HTMLInputElement>(null)
   const [img, setImg] = useState<HTMLImageElement | null>(null)
   const [preset, setPreset] = useState('upsc')
   const [width, setWidth] = useState(140)
@@ -300,20 +291,19 @@ export function SignatureResizer() {
 
   return (
     <div className="space-y-4">
-      <input
-        ref={inputRef}
-        type="file"
+      <FileDropzone
         accept="image/*"
-        hidden
-        onChange={(e) => {
-          const f = e.target.files?.[0]
+        compact={!!img}
+        label={img ? 'Replace Signature' : 'Choose Signature'}
+        hint={img ? 'Drop another signature image to replace' : 'or drag and drop a signature photo here'}
+        onFiles={(files) => {
+          const f = files[0]
           if (f) {
             void loadImage(f).then((loaded) => {
               setImg(loaded)
               void processSignature(loaded)
             })
           }
-          e.target.value = ''
         }}
       />
 
@@ -352,17 +342,11 @@ export function SignatureResizer() {
             </label>
           )}
         </div>
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={() => inputRef.current?.click()} className={PRIMARY_BTN}>
-            <Upload className="size-3.5" aria-hidden="true" />
-            <span>{img ? 'Replace Signature' : 'Upload Signature'}</span>
+        {img && (
+          <button type="button" onClick={() => void processSignature()} className="rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-xs font-medium text-neutral-200 hover:bg-neutral-800">
+            Apply
           </button>
-          {img && (
-            <button type="button" onClick={() => void processSignature()} className="rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-xs font-medium text-neutral-200 hover:bg-neutral-800">
-              Apply
-            </button>
-          )}
-        </div>
+        )}
       </div>
 
       {outputUrl && (
@@ -384,8 +368,6 @@ export function SignatureResizer() {
 }
 
 export function PhotoSignatureJoiner() {
-  const photoRef = useRef<HTMLInputElement>(null)
-  const sigRef = useRef<HTMLInputElement>(null)
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null)
   const [sig, setSig] = useState<HTMLImageElement | null>(null)
   const [layout, setLayout] = useState<'vertical' | 'horizontal'>('vertical')
@@ -441,18 +423,21 @@ export function PhotoSignatureJoiner() {
 
   return (
     <div className="space-y-4">
-      <input ref={photoRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void loadImage(f).then(setPhoto); e.target.value = '' }} />
-      <input ref={sigRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void loadImage(f).then(setSig); e.target.value = '' }} />
-
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <button type="button" onClick={() => photoRef.current?.click()} className="flex flex-col items-center justify-center rounded-xl border border-dashed border-neutral-700 bg-neutral-950 p-5 text-xs hover:border-brand-accent/60">
-          <Upload className="mb-2 size-4 text-brand-signal" aria-hidden="true" />
-          <span className="font-semibold text-neutral-100">{photo ? `Photo loaded (${photo.naturalWidth}x${photo.naturalHeight})` : '1. Upload Photo'}</span>
-        </button>
-        <button type="button" onClick={() => sigRef.current?.click()} className="flex flex-col items-center justify-center rounded-xl border border-dashed border-neutral-700 bg-neutral-950 p-5 text-xs hover:border-brand-accent/60">
-          <Upload className="mb-2 size-4 text-brand-signal" aria-hidden="true" />
-          <span className="font-semibold text-neutral-100">{sig ? `Signature loaded (${sig.naturalWidth}x${sig.naturalHeight})` : '2. Upload Signature'}</span>
-        </button>
+        <FileDropzone
+          accept="image/*"
+          compact={!!photo}
+          label={photo ? 'Replace Photo' : '1. Choose Photo'}
+          hint={photo ? `${photo.naturalWidth}x${photo.naturalHeight} px` : 'or drag and drop photo here'}
+          onFiles={(files) => { const f = files[0]; if (f) void loadImage(f).then(setPhoto) }}
+        />
+        <FileDropzone
+          accept="image/*"
+          compact={!!sig}
+          label={sig ? 'Replace Signature' : '2. Choose Signature'}
+          hint={sig ? `${sig.naturalWidth}x${sig.naturalHeight} px` : 'or drag and drop signature here'}
+          onFiles={(files) => { const f = files[0]; if (f) void loadImage(f).then(setSig) }}
+        />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -492,7 +477,6 @@ const PAPERS = [
 ]
 
 export function PrintSheetGenerator() {
-  const inputRef = useRef<HTMLInputElement>(null)
   const [img, setImg] = useState<HTMLImageElement | null>(null)
   const [paperId, setPaperId] = useState('4x6')
   const [photoSize, setPhotoSize] = useState<'35x45' | '2x2'>('35x45')
@@ -564,20 +548,19 @@ export function PrintSheetGenerator() {
 
   return (
     <div className="space-y-4">
-      <input
-        ref={inputRef}
-        type="file"
+      <FileDropzone
         accept="image/*"
-        hidden
-        onChange={(e) => {
-          const f = e.target.files?.[0]
+        compact={!!img}
+        label={img ? 'Change Photo' : 'Choose Photo'}
+        hint={img ? 'Drop another photo to rebuild print sheet' : 'or drag and drop a passport photo here'}
+        onFiles={(files) => {
+          const f = files[0]
           if (f) {
             void loadImage(f).then((loaded) => {
               setImg(loaded)
               void generateSheet(loaded)
             })
           }
-          e.target.value = ''
         }}
       />
 
@@ -597,17 +580,13 @@ export function PrintSheetGenerator() {
             <option value="2x2">2x2 in (US)</option>
           </select>
         </label>
-        <div className="flex items-end gap-2">
-          <button type="button" onClick={() => inputRef.current?.click()} className={PRIMARY_BTN}>
-            <Upload className="size-3.5" aria-hidden="true" />
-            <span>{img ? 'Change Photo' : 'Upload Photo'}</span>
-          </button>
-          {img && (
+        {img && (
+          <div className="flex items-end">
             <button type="button" onClick={() => void generateSheet()} className="rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-xs font-medium text-neutral-200 hover:bg-neutral-800">
               Rebuild
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {sheetUrl && (

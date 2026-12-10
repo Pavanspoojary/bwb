@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import QRCode from 'qrcode'
-import { ArrowLeftRight, Check, Copy, Download, QrCode, Upload } from 'lucide-react'
+import { ArrowLeftRight, Check, Copy, Download, QrCode } from 'lucide-react'
+import { FileDropzone } from '../FileDropzone'
 import { canvasToBlob, loadImage } from '../../lib/id-tools/image-engine'
 import { writeZip } from '../../lib/converters/zip'
 
@@ -450,7 +451,6 @@ function buildIcoFromPngs(entries: { size: number; png: Uint8Array }[]): Uint8Ar
 }
 
 export function FaviconGenerator() {
-  const inputRef = useRef<HTMLInputElement>(null)
   const [sourceUrl, setSourceUrl] = useState('')
   const [bgColor, setBgColor] = useState('#1c1c1b')
   const [rounded, setRounded] = useState(true)
@@ -556,21 +556,15 @@ export function FaviconGenerator() {
 
   return (
     <div className="space-y-4">
+      <FileDropzone
+        accept="image/*"
+        disabled={busy}
+        compact={!!zipUrl}
+        label={busy ? 'Generating...' : zipUrl ? 'Upload another logo' : 'Choose logo image'}
+        hint={zipUrl ? 'Drop a new logo to regenerate' : 'or drag and drop PNG, JPG, WebP, or SVG here'}
+        onFiles={(files) => { const file = files[0]; if (file) void generatePack(file) }}
+      />
       <div className="flex flex-wrap items-center gap-3">
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0]
-            if (file) void generatePack(file)
-          }}
-        />
-        <button type="button" onClick={() => inputRef.current?.click()} disabled={busy} className={PRIMARY_BTN}>
-          <Upload className="size-3.5" aria-hidden="true" />
-          <span>{busy ? 'Generating...' : 'Upload logo image'}</span>
-        </button>
         <label className="flex items-center gap-2 text-xs text-neutral-400">
           <span>Apple touch background</span>
           <input type="color" value={bgColor} onChange={(e) => setBgColor(e.target.value)} className="h-7 w-9 cursor-pointer rounded border border-neutral-800 bg-transparent" />

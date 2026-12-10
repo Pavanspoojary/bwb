@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, Copy, Download, RefreshCw, RotateCw, Upload } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Check, Copy, Download, RefreshCw, RotateCw } from 'lucide-react'
+import { FileDropzone } from '../FileDropzone'
 import { canvasToBlob, loadImage } from '../../lib/id-tools/image-engine'
 
 const CONTROL = 'rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-1.5 text-xs text-neutral-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-signal'
@@ -179,7 +180,6 @@ export function WordCounter() {
 /* ----------------------------------------------------- Image Crop & Resize -- */
 
 export function ImageResizerTool() {
-  const inputRef = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
   const [orig, setOrig] = useState<{ w: number; h: number }>({ w: 0, h: 0 })
   const [width, setWidth] = useState(1200)
@@ -228,24 +228,24 @@ export function ImageResizerTool() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void loadFile(f) }} />
-        <button type="button" onClick={() => inputRef.current?.click()} className={SECONDARY_BTN}>
-          <Upload className="size-3.5" aria-hidden="true" />
-          <span>{file ? 'Change image' : 'Choose image'}</span>
-        </button>
-        {file && (
-          <>
-            <button type="button" onClick={() => setRotation((r) => (r + 90) % 360)} className={SECONDARY_BTN}>
-              <RotateCw className="size-3.5" aria-hidden="true" />
-              <span>Rotate 90° ({rotation}°)</span>
-            </button>
-            <button type="button" onClick={() => void exportImage()} className={PRIMARY_BTN}>
-              <span>Export {ext.toUpperCase()}</span>
-            </button>
-          </>
-        )}
-      </div>
+      <FileDropzone
+        accept="image/*"
+        compact={!!file}
+        label={file ? 'Change image' : 'Choose image'}
+        hint={file ? file.name : 'or drag and drop an image here'}
+        onFiles={(files) => { const f = files[0]; if (f) void loadFile(f) }}
+      />
+      {file && (
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => setRotation((r) => (r + 90) % 360)} className={SECONDARY_BTN}>
+            <RotateCw className="size-3.5" aria-hidden="true" />
+            <span>Rotate 90° ({rotation}°)</span>
+          </button>
+          <button type="button" onClick={() => void exportImage()} className={PRIMARY_BTN}>
+            <span>Export {ext.toUpperCase()}</span>
+          </button>
+        </div>
+      )}
 
       {error && <p role="alert" className="text-xs text-rose-400">{error}</p>}
 

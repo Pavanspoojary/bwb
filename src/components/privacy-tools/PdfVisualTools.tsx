@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Download, RotateCcw, Upload } from 'lucide-react'
+import { Download, RotateCcw } from 'lucide-react'
+import { FileDropzone } from '../FileDropzone'
 import { buildJpegPdf, canvasToBlob, loadImage, type JpegPdfPage } from '../../lib/id-tools/image-engine'
 import { buildEncryptedJpegPdf } from '../../lib/privacy-tools/crypto-exif'
 import { formatBytes } from '../../lib/converters/images'
@@ -112,7 +113,6 @@ function applyBoxEffect(
 }
 
 export function PdfMetadataRemover() {
-  const inputRef = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<{ name: string; pages: number; size: number; url: string } | null>(null)
 
@@ -140,17 +140,14 @@ export function PdfMetadataRemover() {
 
   return (
     <div className="space-y-4">
-      <input ref={inputRef} type="file" accept="application/pdf,.pdf" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void scrub(f); e.target.value = '' }} />
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-neutral-400">
-          Rebuilds PDF pages into a clean document with /Author, /Creator, /Producer, and timestamps stripped.
-        </p>
-        <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className={PRIMARY_BTN}>
-          <Upload className="size-3.5" aria-hidden="true" />
-          <span>{busy ? 'Scrubbing...' : 'Select PDF'}</span>
-        </button>
-      </div>
+      <FileDropzone
+        accept="application/pdf,.pdf"
+        disabled={busy}
+        compact={!!result}
+        label={busy ? 'Scrubbing...' : result ? 'Scrub another PDF' : 'Choose PDF'}
+        hint={result ? result.name : 'or drag and drop a PDF here to strip /Author, /Creator & timestamps'}
+        onFiles={(files) => { const f = files[0]; if (f) void scrub(f) }}
+      />
 
       {result && (
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-neutral-800 bg-neutral-950 p-4">
@@ -168,7 +165,6 @@ export function PdfMetadataRemover() {
 }
 
 export function PdfPasswordProtector() {
-  const inputRef = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
@@ -199,13 +195,14 @@ export function PdfPasswordProtector() {
 
   return (
     <div className="space-y-4">
-      <input ref={inputRef} type="file" accept="application/pdf,.pdf" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) setFile(f); e.target.value = '' }} />
-
+      <FileDropzone
+        accept="application/pdf,.pdf"
+        compact={!!file}
+        label={file ? 'Change PDF' : 'Choose PDF'}
+        hint={file ? `${file.name} (${formatBytes(file.size)})` : 'or drag and drop a PDF here'}
+        onFiles={(files) => { const f = files[0]; if (f) setFile(f) }}
+      />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <button type="button" onClick={() => inputRef.current?.click()} className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-700 bg-neutral-950 p-4 text-xs font-medium text-neutral-200 hover:border-brand-accent/60">
-          <Upload className="size-4 text-brand-signal" aria-hidden="true" />
-          <span className="truncate">{file ? `${file.name} (${formatBytes(file.size)})` : 'Select PDF'}</span>
-        </button>
         <input
           type="password"
           value={password}
@@ -237,7 +234,6 @@ export function PdfPasswordProtector() {
 }
 
 export function PdfRedactionTool() {
-  const inputRef = useRef<HTMLInputElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [pages, setPages] = useState<{ canvas: HTMLCanvasElement; wPt: number; hPt: number }[]>([])
   const [pageIdx, setPageIdx] = useState(0)
@@ -318,14 +314,17 @@ export function PdfRedactionTool() {
 
   return (
     <div className="space-y-4">
-      <input ref={inputRef} type="file" accept="application/pdf,.pdf" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void loadPdf(f); e.target.value = '' }} />
+      <FileDropzone
+        accept="application/pdf,.pdf"
+        disabled={busy}
+        compact={pages.length > 0}
+        label={pages.length ? 'Change PDF' : 'Choose PDF'}
+        hint={pages.length ? `${pages.length} pages loaded` : 'or drag and drop a PDF here to redact'}
+        onFiles={(files) => { const f = files[0]; if (f) void loadPdf(f) }}
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className={PRIMARY_BTN}>
-            <Upload className="size-3.5" aria-hidden="true" />
-            <span>{pages.length ? 'Change PDF' : 'Load PDF'}</span>
-          </button>
           {pages.length > 1 && (
             <div className="flex items-center gap-1 text-xs font-mono text-neutral-300">
               <button type="button" disabled={pageIdx === 0} onClick={() => setPageIdx((i) => i - 1)} className={CONTROL}>Prev</button>
@@ -400,7 +399,6 @@ function ImageRegionEditor({
   buttonLabel: string
   downloadName: string
 }) {
-  const inputRef = useRef<HTMLInputElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [img, setImg] = useState<HTMLImageElement | null>(null)
   const [mode, setMode] = useState<'blur' | 'pixelate' | 'black'>(defaultMode)
@@ -470,14 +468,16 @@ function ImageRegionEditor({
 
   return (
     <div className="space-y-4">
-      <input ref={inputRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleLoad(f); e.target.value = '' }} />
+      <FileDropzone
+        accept="image/*"
+        compact={!!img}
+        label={img ? 'Change Image' : buttonLabel}
+        hint={img ? 'Drop another image to replace' : 'or drag and drop an image here'}
+        onFiles={(files) => { const f = files[0]; if (f) void handleLoad(f) }}
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => inputRef.current?.click()} className={PRIMARY_BTN}>
-            <Upload className="size-3.5" aria-hidden="true" />
-            <span>{img ? 'Change Image' : buttonLabel}</span>
-          </button>
           {allowModeSwitch && (
             <select aria-label="Censor mode" value={mode} onChange={(e) => setMode(e.target.value as 'blur' | 'pixelate' | 'black')} className={CONTROL}>
               <option value="blur">Blur</option>
@@ -565,7 +565,6 @@ export function ScreenshotCensorTool() {
 }
 
 export function DocumentWatermarkTool() {
-  const inputRef = useRef<HTMLInputElement>(null)
   const [text, setText] = useState('CONFIDENTIAL')
   const [opacity, setOpacity] = useState(25)
   const [tiled, setTiled] = useState(true)
@@ -642,7 +641,14 @@ export function DocumentWatermarkTool() {
 
   return (
     <div className="space-y-4">
-      <input ref={inputRef} type="file" accept="image/*,application/pdf,.pdf" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleFile(f); e.target.value = '' }} />
+      <FileDropzone
+        accept="image/*,application/pdf,.pdf"
+        disabled={busy || !text.trim()}
+        compact={!!out}
+        label={busy ? 'Stamping...' : out ? 'Watermark another file' : 'Choose Image / PDF'}
+        hint={out ? out.name : 'or drag and drop an image or PDF here'}
+        onFiles={(files) => { const f = files[0]; if (f) void handleFile(f) }}
+      />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label className="flex flex-col gap-1 text-xs text-neutral-400">
@@ -653,15 +659,11 @@ export function DocumentWatermarkTool() {
           <span className="flex justify-between"><span>Opacity</span><span className="font-mono text-neutral-200">{opacity}%</span></span>
           <input type="range" min={10} max={70} value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} className="mt-2 accent-brand-accent" />
         </label>
-        <div className="flex items-end justify-between gap-2">
-          <label className="flex items-center gap-2 pb-2 text-xs text-neutral-300">
+        <div className="flex items-end pb-2">
+          <label className="flex items-center gap-2 text-xs text-neutral-300">
             <input type="checkbox" checked={tiled} onChange={(e) => setTiled(e.target.checked)} className="accent-brand-accent" />
             <span>Tiled</span>
           </label>
-          <button type="button" disabled={busy || !text.trim()} onClick={() => inputRef.current?.click()} className={PRIMARY_BTN}>
-            <Upload className="size-3.5" aria-hidden="true" />
-            <span>{busy ? 'Stamping...' : 'Select Image / PDF'}</span>
-          </button>
         </div>
       </div>
 

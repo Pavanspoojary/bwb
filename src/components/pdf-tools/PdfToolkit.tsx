@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, Download, RotateCw, Trash2, Upload } from 'lucide-react'
+import { ArrowDown, ArrowUp, Download, RotateCw, Trash2 } from 'lucide-react'
+import { FileDropzone } from '../FileDropzone'
 import { formatBytes } from '../../lib/converters/images'
 import { writeZip } from '../../lib/converters/zip'
 
@@ -66,7 +67,6 @@ interface MergeItem {
 }
 
 export function MergePdfTool() {
-  const inputRef = useRef<HTMLInputElement>(null)
   const [items, setItems] = useState<MergeItem[]>([])
   const [busy, setBusy] = useState(false)
   const [outUrl, setOutUrl] = useState('')
@@ -132,18 +132,21 @@ export function MergePdfTool() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <input ref={inputRef} type="file" accept="application/pdf,.pdf" multiple className="hidden" onChange={(e) => void addFiles(e.target.files)} />
-        <button type="button" onClick={() => inputRef.current?.click()} className={SECONDARY_BTN}>
-          <Upload className="size-3.5" aria-hidden="true" />
-          <span>Add PDFs</span>
-        </button>
-        {items.length >= 2 && (
+      <FileDropzone
+        accept="application/pdf,.pdf"
+        multiple
+        compact={items.length > 0}
+        label={items.length > 0 ? 'Add more PDFs' : 'Choose PDFs'}
+        hint={items.length > 0 ? 'Drop more PDFs to append' : 'or drag and drop PDFs here'}
+        onFiles={(files) => void addFiles(files)}
+      />
+      {items.length >= 2 && (
+        <div className="flex justify-end">
           <button type="button" onClick={() => void merge()} disabled={busy} className={PRIMARY_BTN}>
             <span>{busy ? 'Merging...' : `Merge ${items.length} PDFs`}</span>
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {error && <p role="alert" className="text-xs text-rose-400">{error}</p>}
 
@@ -181,7 +184,6 @@ export function MergePdfTool() {
 /* ------------------------------------------------------------- Split PDF -- */
 
 export function SplitPdfTool() {
-  const inputRef = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
   const [thumbs, setThumbs] = useState<{ url: string }[]>([])
   const [selected, setSelected] = useState<Set<number>>(new Set())
@@ -264,33 +266,34 @@ export function SplitPdfTool() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <input ref={inputRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void loadPdf(f) }} />
-        <button type="button" onClick={() => inputRef.current?.click()} disabled={busy} className={SECONDARY_BTN}>
-          <Upload className="size-3.5" aria-hidden="true" />
-          <span>{file ? 'Change PDF' : 'Choose PDF'}</span>
-        </button>
-        {thumbs.length > 0 && (
-          <>
-            <input
-              value={rangeText}
-              onChange={(e) => {
-                setRangeText(e.target.value)
-                setSelected(new Set(parsePageRange(e.target.value, thumbs.length)))
-              }}
-              aria-label="Page range"
-              placeholder="e.g. 1-3, 5"
-              className={`${CONTROL} w-36`}
-            />
-            <button type="button" onClick={() => void extractSingle()} disabled={busy || selected.size === 0} className={PRIMARY_BTN}>
-              <span>Extract {selected.size} {selected.size === 1 ? 'page' : 'pages'}</span>
-            </button>
-            <button type="button" onClick={() => void splitToZip()} disabled={busy || selected.size === 0} className={SECONDARY_BTN}>
-              <span>Split to ZIP</span>
-            </button>
-          </>
-        )}
-      </div>
+      <FileDropzone
+        accept="application/pdf,.pdf"
+        disabled={busy}
+        compact={thumbs.length > 0}
+        label={file ? 'Change PDF' : 'Choose PDF'}
+        hint={file ? file.name : 'or drag and drop a PDF here'}
+        onFiles={(files) => { const f = files[0]; if (f) void loadPdf(f) }}
+      />
+      {thumbs.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            value={rangeText}
+            onChange={(e) => {
+              setRangeText(e.target.value)
+              setSelected(new Set(parsePageRange(e.target.value, thumbs.length)))
+            }}
+            aria-label="Page range"
+            placeholder="e.g. 1-3, 5"
+            className={`${CONTROL} w-36`}
+          />
+          <button type="button" onClick={() => void extractSingle()} disabled={busy || selected.size === 0} className={PRIMARY_BTN}>
+            <span>Extract {selected.size} {selected.size === 1 ? 'page' : 'pages'}</span>
+          </button>
+          <button type="button" onClick={() => void splitToZip()} disabled={busy || selected.size === 0} className={SECONDARY_BTN}>
+            <span>Split to ZIP</span>
+          </button>
+        </div>
+      )}
 
       {error && <p role="alert" className="text-xs text-rose-400">{error}</p>}
 
@@ -334,7 +337,6 @@ interface OrganizedPage {
 }
 
 export function OrganizePdfTool() {
-  const inputRef = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
   const [pages, setPages] = useState<OrganizedPage[]>([])
   const [busy, setBusy] = useState(false)
@@ -381,18 +383,21 @@ export function OrganizePdfTool() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <input ref={inputRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void loadPdf(f) }} />
-        <button type="button" onClick={() => inputRef.current?.click()} disabled={busy} className={SECONDARY_BTN}>
-          <Upload className="size-3.5" aria-hidden="true" />
-          <span>{file ? 'Change PDF' : 'Choose PDF'}</span>
-        </button>
-        {pages.length > 0 && (
+      <FileDropzone
+        accept="application/pdf,.pdf"
+        disabled={busy}
+        compact={pages.length > 0}
+        label={file ? 'Change PDF' : 'Choose PDF'}
+        hint={file ? file.name : 'or drag and drop a PDF here'}
+        onFiles={(files) => { const f = files[0]; if (f) void loadPdf(f) }}
+      />
+      {pages.length > 0 && (
+        <div className="flex justify-end">
           <button type="button" onClick={() => void saveOrganized()} disabled={busy} className={PRIMARY_BTN}>
             <span>{busy ? 'Saving...' : 'Export organized PDF'}</span>
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {error && <p role="alert" className="text-xs text-rose-400">{error}</p>}
 
@@ -432,7 +437,6 @@ export function OrganizePdfTool() {
 /* -------------------------------------------------------------- Sign PDF -- */
 
 export function SignPdfTool() {
-  const inputRef = useRef<HTMLInputElement>(null)
   const sigCanvasRef = useRef<HTMLCanvasElement>(null)
   const drawing = useRef(false)
   const [file, setFile] = useState<File | null>(null)
@@ -533,27 +537,28 @@ export function SignPdfTool() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <input ref={inputRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void loadPdf(f) }} />
-        <button type="button" onClick={() => inputRef.current?.click()} disabled={busy} className={SECONDARY_BTN}>
-          <Upload className="size-3.5" aria-hidden="true" />
-          <span>{file ? 'Change PDF' : 'Choose PDF'}</span>
-        </button>
-        {thumbs.length > 0 && (
-          <>
-            <select aria-label="Target page" value={pageIdx} onChange={(e) => setPageIdx(Number(e.target.value))} className={CONTROL}>
-              {thumbs.map((_, i) => <option key={i} value={i}>Page {i + 1}</option>)}
-            </select>
-            <label className="flex items-center gap-2 text-xs text-neutral-400">
-              <span>Size</span>
-              <input type="range" min="10" max="45" value={sigWidthPct} onChange={(e) => setSigWidthPct(Number(e.target.value))} className="accent-brand-accent" />
-            </label>
-            <button type="button" onClick={() => void stampSignature()} disabled={busy} className={PRIMARY_BTN}>
-              <span>{busy ? 'Signing...' : 'Apply signature & save'}</span>
-            </button>
-          </>
-        )}
-      </div>
+      <FileDropzone
+        accept="application/pdf,.pdf"
+        disabled={busy}
+        compact={thumbs.length > 0}
+        label={file ? 'Change PDF' : 'Choose PDF'}
+        hint={file ? file.name : 'or drag and drop a PDF here'}
+        onFiles={(files) => { const f = files[0]; if (f) void loadPdf(f) }}
+      />
+      {thumbs.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <select aria-label="Target page" value={pageIdx} onChange={(e) => setPageIdx(Number(e.target.value))} className={CONTROL}>
+            {thumbs.map((_, i) => <option key={i} value={i}>Page {i + 1}</option>)}
+          </select>
+          <label className="flex items-center gap-2 text-xs text-neutral-400">
+            <span>Size</span>
+            <input type="range" min="10" max="45" value={sigWidthPct} onChange={(e) => setSigWidthPct(Number(e.target.value))} className="accent-brand-accent" />
+          </label>
+          <button type="button" onClick={() => void stampSignature()} disabled={busy} className={PRIMARY_BTN}>
+            <span>{busy ? 'Signing...' : 'Apply signature & save'}</span>
+          </button>
+        </div>
+      )}
 
       {error && <p role="alert" className="text-xs text-rose-400">{error}</p>}
 
