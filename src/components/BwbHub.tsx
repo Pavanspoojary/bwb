@@ -742,6 +742,129 @@ function scoreSearchEntry(entry: SearchEntry, q: string, tokens: string[]): numb
   return 0
 }
 
+function SuiteVisual({ id }: { id: string }) {
+  switch (id) {
+    case 'converter':
+      return (
+        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full text-neutral-400" aria-hidden="true">
+          <rect x="18" y="24" width="48" height="62" rx="4" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.2" />
+          <rect x="94" y="24" width="48" height="62" rx="4" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.2" fill="currentColor" fillOpacity="0.06" />
+          <path d="M70 48H90M85 43L90 48L85 53" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M90 62H70M75 57L70 62L75 67" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M28 42H54M28 52H48M104 42H130M104 52H124" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.2" strokeLinecap="round" />
+        </svg>
+      )
+    case 'pdf':
+      return (
+        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full text-neutral-400" aria-hidden="true">
+          <rect x="44" y="16" width="60" height="74" rx="3" stroke="currentColor" strokeOpacity="0.28" strokeWidth="1.2" />
+          <rect x="54" y="22" width="60" height="74" rx="3" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.2" fill="#0e0e0e" />
+          <path d="M66 40H102M66 50H102M66 60H90" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.3" strokeLinecap="round" />
+          <path d="M66 76C74 70 82 82 94 74" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      )
+    case 'images':
+      return (
+        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full text-neutral-400" aria-hidden="true">
+          <rect x="28" y="18" width="104" height="74" rx="3" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.2" />
+          <path d="M40 78L66 50L84 68L100 54L122 78" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.4" strokeLinejoin="round" />
+          <circle cx="54" cy="38" r="7" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.3" />
+          <path d="M24 28V14H38M122 14H136V28M24 82V96H38M122 96H136V82" stroke="currentColor" strokeOpacity="0.75" strokeWidth="1.3" />
+        </svg>
+      )
+    case 'media':
+      return (
+        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full text-neutral-400" aria-hidden="true">
+          <rect x="22" y="22" width="116" height="66" rx="4" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.2" />
+          {[36, 46, 56, 66, 76, 86, 96, 106, 116, 124].map((x, idx) => {
+            const h = [14, 28, 40, 22, 46, 34, 18, 38, 24, 16][idx]
+            return <rect key={x} x={x} y={55 - h / 2} width="3.5" height={h} rx="1.75" fill="currentColor" fillOpacity={idx === 4 ? 0.95 : 0.45} />
+          })}
+        </svg>
+      )
+    case 'devices':
+      return (
+        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full text-neutral-400" aria-hidden="true">
+          {[0, 1, 2, 3].map((c) =>
+            [0, 1, 2].map((r) => (
+              <rect
+                key={`${c}-${r}`}
+                x={30 + c * 26}
+                y={22 + r * 24}
+                width="20"
+                height="18"
+                rx="3"
+                stroke="currentColor"
+                strokeOpacity={c === 1 && r === 1 ? 0.95 : 0.35}
+                fill="currentColor"
+                fillOpacity={c === 1 && r === 1 ? 0.2 : 0.03}
+                strokeWidth="1.2"
+              />
+            )),
+          )}
+        </svg>
+      )
+    case 'id-tools':
+      return (
+        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full text-neutral-400" aria-hidden="true">
+          <rect x="52" y="16" width="56" height="78" rx="4" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.2" />
+          <circle cx="80" cy="44" r="11" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.3" />
+          <path d="M62 76C65 65 95 65 98 76" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.3" strokeLinecap="round" />
+          <path d="M44 26H52M44 84H52M108 26H116M108 84H116" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.1" />
+        </svg>
+      )
+    case 'privacy':
+      return (
+        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full text-neutral-400" aria-hidden="true">
+          <path d="M80 16L116 30V56C116 76 100 90 80 96C60 90 44 76 44 56V30L80 16Z" stroke="currentColor" strokeOpacity="0.65" strokeWidth="1.3" fill="currentColor" fillOpacity="0.05" />
+          <rect x="66" y="48" width="28" height="20" rx="3" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.3" />
+          <path d="M72 48V42C72 37.6 75.6 34 80 34C84.4 34 88 37.6 88 42V48" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.3" />
+        </svg>
+      )
+    case 'workbench':
+      return (
+        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full text-neutral-400" aria-hidden="true">
+          <rect x="24" y="20" width="112" height="70" rx="4" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.2" />
+          <path d="M56 44L42 55L56 66M104 44L118 55L104 66M86 38L74 72" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )
+    case 'finance':
+      return (
+        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full text-neutral-400" aria-hidden="true">
+          <path d="M24 84H136" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.2" />
+          <path d="M28 78C56 76 74 62 96 42C110 30 122 24 134 22" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.7" strokeLinecap="round" />
+          <circle cx="96" cy="42" r="3.5" fill="currentColor" />
+          <circle cx="134" cy="22" r="3.5" fill="currentColor" />
+        </svg>
+      )
+    case 'text':
+      return (
+        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full text-neutral-400" aria-hidden="true">
+          <path d="M36 74L52 32L68 74M41 62H63" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M84 40H126M84 54H120M84 68H110" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.4" strokeLinecap="round" />
+        </svg>
+      )
+    case 'design':
+      return (
+        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full text-neutral-400" aria-hidden="true">
+          <circle cx="66" cy="55" r="24" stroke="currentColor" strokeOpacity="0.5" strokeWidth="1.3" />
+          <circle cx="94" cy="55" r="24" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.3" fill="currentColor" fillOpacity="0.06" />
+          <rect x="64" y="29" width="4" height="4" fill="currentColor" />
+          <rect x="92" y="77" width="4" height="4" fill="currentColor" />
+        </svg>
+      )
+    default:
+      return (
+        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full text-neutral-400" aria-hidden="true">
+          <rect x="28" y="64" width="16" height="24" rx="2" fill="currentColor" fillOpacity="0.3" />
+          <rect x="54" y="46" width="16" height="42" rx="2" fill="currentColor" fillOpacity="0.5" />
+          <rect x="80" y="30" width="16" height="58" rx="2" fill="currentColor" fillOpacity="0.85" />
+          <rect x="106" y="42" width="16" height="46" rx="2" fill="currentColor" fillOpacity="0.6" />
+        </svg>
+      )
+  }
+}
+
 export function BwbHub() {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
@@ -802,6 +925,7 @@ export function BwbHub() {
         if (rect.bottom < cRect.top - 200 || rect.top > cRect.bottom + 200) continue
 
         const cardCenter = rect.top + rect.height / 2
+        const dir = cardCenter < viewCenter ? -1 : 1
         const dist = Math.abs(cardCenter - viewCenter) / halfH
         const rawT = Math.min(1, Math.max(0, (dist - 0.44) / 0.62))
         const t = rawT * rawT * (3 - 2 * rawT)
@@ -812,9 +936,9 @@ export function BwbHub() {
           wrap.style.filter = 'none'
           inner.style.transform = 'scale(1, 1)'
         } else {
-          wrap.style.transform = `translate(${(side * 20 * t).toFixed(3)}%, 0%) translate3d(0px, 0px, ${(300 * t).toFixed(2)}px) rotate(${(side * t).toFixed(3)}deg) rotateX(${(-50 * t).toFixed(3)}deg) skew(${(-side * 10 * t).toFixed(3)}deg, 0deg)`
-          wrap.style.filter = `blur(${(4 * t).toFixed(2)}px) brightness(${(100 - 100 * t).toFixed(2)}%) contrast(${(100 + 400 * t).toFixed(2)}%)`
-          inner.style.transform = `scale(1, ${(1 + 0.8 * t).toFixed(3)})`
+          wrap.style.transform = `translate(${(side * 20 * t).toFixed(3)}%, 0%) translate3d(0px, 0px, ${(260 * t).toFixed(2)}px) rotate(${(side * dir * -1.2 * t).toFixed(3)}deg) rotateX(${(dir * 46 * t).toFixed(3)}deg) skew(${(side * dir * 9 * t).toFixed(3)}deg, 0deg)`
+          wrap.style.filter = `blur(${(3.5 * t).toFixed(2)}px) brightness(${(100 - 78 * t).toFixed(2)}%) contrast(${(100 + 260 * t).toFixed(2)}%)`
+          inner.style.transform = `scale(1, ${(1 + 0.65 * t).toFixed(3)})`
         }
       }
     }
@@ -977,11 +1101,15 @@ export function BwbHub() {
                         >
                           <div
                             ref={(el) => { innerRefs.current[flatIdx] = el }}
-                            className="flex aspect-[1/1.2] flex-col justify-between p-4 text-left will-change-transform sm:p-5"
+                            className="flex aspect-[1/1.2] flex-col justify-between p-3.5 text-left will-change-transform sm:p-4"
                           >
                             <div className="flex items-center justify-between">
-                              <span className="font-mono text-[10px] tracking-[0.16em] text-neutral-600">{sector.index}</span>
-                              <Icon className="size-4 text-neutral-400 transition-colors group-hover:text-brand-signal" strokeWidth={1.65} aria-hidden="true" />
+                              <span className="font-mono text-[10px] tracking-[0.16em] text-neutral-500">{sector.index}</span>
+                              <Icon className="size-3.5 text-neutral-500 transition-colors group-hover:text-brand-signal" strokeWidth={1.65} aria-hidden="true" />
+                            </div>
+
+                            <div className="my-auto flex h-24 items-center justify-center rounded border border-neutral-800/60 bg-neutral-950/60 p-2 transition-colors group-hover:border-neutral-700/80 sm:h-28">
+                              <SuiteVisual id={sector.id} />
                             </div>
 
                             <div>
@@ -991,9 +1119,6 @@ export function BwbHub() {
                               <div className="mt-0.5 text-[11px] font-medium text-neutral-400">
                                 {sector.suite}
                               </div>
-                              <p className="mt-2 hidden line-clamp-2 text-[11px] leading-relaxed text-neutral-500 sm:block">
-                                {sector.description}
-                              </p>
                             </div>
                           </div>
                         </Link>
