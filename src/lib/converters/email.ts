@@ -1,5 +1,5 @@
 export type EmailInput = 'eml' | 'emlx' | 'mbox' | 'mbx' | 'vcf' | 'vcard' | 'ics' | 'ical' | 'ifb' | 'vcs'
-export type EmailOutput = 'txt' | 'json' | 'html' | 'md'
+export type EmailOutput = 'txt' | 'json' | 'html' | 'md' | 'pdf'
 
 interface Message {
   from: string
@@ -282,6 +282,10 @@ export async function convertEmail(file: File, source: EmailInput, target: Email
   const parsed = parseEmail(await file.text(), source)
   if (target === 'json') {
     return new Blob([JSON.stringify({ type: parsed.kind, items: parsed.items }, null, 2)], { type: 'application/json;charset=utf-8' })
+  }
+  if (target === 'pdf') {
+    const { buildSimplePdf } = await import('./documents.ts')
+    return buildSimplePdf(toText(parsed))
   }
   const text = target === 'md' ? toMarkdown(parsed)
     : target === 'html' ? toHtml(parsed)

@@ -202,7 +202,7 @@ function markdownToHtml(md: string): string {
   return `<!doctype html>\n<html lang="en">\n<head><meta charset="utf-8"><title>Converted Document</title></head>\n<body>\n${out.join('\n')}\n</body>\n</html>`
 }
 
-function buildSimplePdf(text: string): Blob {
+export function buildSimplePdf(text: string): Blob {
   const clean = text.replace(/[^\x20-\x7E\n]/g, ' ')
   const wrapped: string[] = []
   for (const rawLine of clean.split(/\r?\n/)) {

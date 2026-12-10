@@ -17,11 +17,13 @@ const VIDEO: Partial<Record<MediaOutput, VideoEncoding>> = {
   ogv: { video: 'libtheora', audio: 'libvorbis', muxer: 'ogg' },
   ts: { video: 'libx264', audio: 'aac', muxer: 'mpegts' },
   '3gp': { video: 'mpeg4', audio: 'aac', muxer: '3gp' },
+  mpg: { video: 'mpeg2video', audio: 'mp2', muxer: 'mpeg' },
 }
 const AUDIO: Partial<Record<MediaOutput, { codec: string; muxer: string }>> = {
   mp3: { codec: 'libmp3lame', muxer: 'mp3' },
   wav: { codec: 'pcm_s16le', muxer: 'wav' },
   m4a: { codec: 'aac', muxer: 'mp4' },
+  m4r: { codec: 'aac', muxer: 'ipod' },
   aac: { codec: 'aac', muxer: 'adts' },
   ogg: { codec: 'libvorbis', muxer: 'ogg' },
   opus: { codec: 'opus', muxer: 'opus' },

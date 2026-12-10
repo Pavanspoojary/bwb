@@ -41,6 +41,10 @@ export async function convertFile(file: File, category: FileCategory, source: st
   if (!file.size) throw new Error('This file is empty.')
   if (category === 'data') {
     const input = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer())
+    if (target === 'pdf') {
+      const { buildSimplePdf } = await import('./documents')
+      return buildSimplePdf(input)
+    }
     if (isWorkbookOutput(target)) {
       const { sheetFromJson, writeSpreadsheet } = await import('./spreadsheet')
       return writeSpreadsheet([sheetFromJson(JSON.parse(convertData(input, source as DataFormat, 'json')))], target)
@@ -109,6 +113,7 @@ export async function convertFile(file: File, category: FileCategory, source: st
       const bytes = await readBoundedBytes(file.stream().pipeThrough(new DecompressionStream('gzip')), 20 * 1024 * 1024)
       return new Blob([bytes])
     })() : file
+    if (target === 'svg') return new Blob([await data.arrayBuffer()], { type: 'image/svg+xml' })
     const svg = new File([data], file.name, { type: 'image/svg+xml' })
     const nativeTargets = ['png', 'jpeg', 'webp']
     const nativeTarget = nativeTargets.includes(target) ? target as ImageTargetFormat : 'png'
@@ -119,6 +124,32 @@ export async function convertFile(file: File, category: FileCategory, source: st
     })
     if (nativeTargets.includes(target)) return blob
     return convertRaster({ ...options, buffer: await blob.arrayBuffer(), source: 'png', target: target as ImageOutput })
+  }
+
+  if (target === 'svg') {
+    const pngBlob = source === 'png'
+      ? file
+      : await convertRaster({ ...options, buffer: await file.arrayBuffer(), source: source as RasterFormat, target: 'png' })
+    const bmp = await createImageBitmap(pngBlob)
+    try {
+      const maxDim = Math.min(1024, Math.max(bmp.width, bmp.height))
+      const scale = Math.min(1, maxDim / Math.max(1, Math.max(bmp.width, bmp.height)))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(bmp.width * scale))
+      canvas.height = Math.max(1, Math.round(bmp.height * scale))
+      const ctx = canvas.getContext('2d')
+      if (!ctx) throw new Error('Canvas 2D unavailable.')
+      ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height)
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height)
+      const { toVectorSvg, tracePixels } = await import('./vector-trace')
+      const trace = tracePixels(
+        { width: canvas.width, height: canvas.height, data: new Uint8ClampedArray(imgData.data.buffer) },
+        { mode: 'color', colors: 16, curve: 1, detail: 8, threshold: 128 },
+      )
+      return toVectorSvg(trace)
+    } finally {
+      bmp.close()
+    }
   }
 
   return convertRaster({ ...options, buffer: await file.arrayBuffer(), source: source as RasterFormat, target: target as ImageOutput })

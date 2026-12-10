@@ -29,14 +29,14 @@ const IMAGE_INPUTS_EXTRA = [
 
 export const IMAGE_INPUTS = [...IMAGE_OUTPUTS, ...IMAGE_INPUTS_EXTRA] as const
 export type RasterFormat = typeof IMAGE_INPUTS[number]
-export type ImageOutput = typeof IMAGE_OUTPUTS[number] | 'pdf'
+export type ImageOutput = typeof IMAGE_OUTPUTS[number] | 'pdf' | 'svg'
 
 export const VIDEO_INPUTS = ['mp4', 'm4v', 'mov', 'mkv', 'webm', 'mpeg', 'ts', 'mts', 'm2ts', 'm2t', 'avi', 'flv', 'wmv', 'asf', 'vob', 'ogv', '3gp', '3g2', 'mxf'] as const
 /** Video containers also write audio-only files, so a clip can be stripped to its soundtrack. */
-export const VIDEO_CONTAINERS = ['mp4', 'webm', 'mov', 'mkv', 'm4v', 'avi', 'flv', 'wmv', 'ogv', 'ts', '3gp', 'gif'] as const
+export const VIDEO_CONTAINERS = ['mp4', 'webm', 'mov', 'mkv', 'm4v', 'avi', 'flv', 'wmv', 'ogv', 'ts', '3gp', 'mpg', 'gif'] as const
 
 export const AUDIO_INPUTS = ['mp3', 'wav', 'm4a', 'm4b', 'aac', 'adts', 'flac', 'ogg', 'oga', 'opus', 'mka', 'aiff', 'aifc', 'caf', 'wma', 'ac3', 'eac3', 'dts', 'amr', 'au', 'snd', 'mp2', 'mpa'] as const
-export const AUDIO_OUTPUTS = ['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac', 'opus', 'aiff', 'caf', 'wma', 'ac3', 'au', 'mp2'] as const
+export const AUDIO_OUTPUTS = ['mp3', 'wav', 'm4a', 'm4r', 'aac', 'ogg', 'flac', 'opus', 'aiff', 'caf', 'wma', 'ac3', 'au', 'mp2'] as const
 export const VIDEO_OUTPUTS = [...VIDEO_CONTAINERS, ...AUDIO_OUTPUTS] as const
 
 export type MediaOutput = typeof VIDEO_OUTPUTS[number] | typeof AUDIO_OUTPUTS[number]
@@ -66,11 +66,11 @@ export const DATA_INPUTS = [
 ] as const
 export const DATA_OUTPUTS = [
   'json', 'json5', 'jsonc', 'csv', 'tsv', 'yaml', 'xml', 'env', 'toml', 'ini',
-  'properties', 'ndjson', 'sql', 'md', 'html', ...WORKBOOK_OUTPUTS,
+  'properties', 'ndjson', 'sql', 'md', 'html', 'pdf', ...WORKBOOK_OUTPUTS,
 ] as const
 
 export const EMAIL_INPUTS = ['eml', 'emlx', 'mbox', 'mbx', 'vcf', 'vcard', 'ics', 'ical', 'ifb', 'vcs'] as const
-export const EMAIL_OUTPUTS = ['txt', 'json', 'html', 'md'] as const
+export const EMAIL_OUTPUTS = ['txt', 'json', 'html', 'md', 'pdf'] as const
 
 export const EXTENDED_ARCHIVE_INPUTS = ['7z', 'rar', 'cbr', 'cb7', 'tbz', 'tbz2', 'txz', 'cpio', 'ar', 'deb', 'cab', 'iso'] as const
 
@@ -92,7 +92,7 @@ export const FILE_GROUPS = {
     label: 'Images',
     engine: 'ImageMagick (WebAssembly)',
     inputs: IMAGE_INPUTS,
-    outputs: [...IMAGE_OUTPUTS, 'pdf'],
+    outputs: [...IMAGE_OUTPUTS, 'pdf', 'svg'],
     default: 'webp',
   },
   video: {
