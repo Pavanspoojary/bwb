@@ -951,7 +951,10 @@ export function BwbHub() {
                   <X className="size-3.5" aria-hidden="true" />
                 </button>
               ) : (
-                <kbd className="hidden shrink-0 rounded border border-neutral-700 bg-neutral-950/70 px-1.5 py-0.5 font-mono text-[10px] text-neutral-300 sm:inline-block">⌘K</kbd>
+                <span className="hidden shrink-0 items-center gap-1 sm:inline-flex" aria-hidden="true">
+                  <kbd className="grid size-5 place-items-center rounded-md border border-neutral-700/75 bg-neutral-800/90 font-mono text-[10px] text-neutral-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_0_#09090b,0_3px_4px_rgba(0,0,0,0.45)]">⌘</kbd>
+                  <kbd className="grid size-5 place-items-center rounded-md border border-neutral-700/75 bg-neutral-800/90 font-mono text-[10px] text-neutral-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_0_#09090b,0_3px_4px_rgba(0,0,0,0.45)]">K</kbd>
+                </span>
               )}
             </label>
 

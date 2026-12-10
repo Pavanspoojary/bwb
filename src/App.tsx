@@ -220,7 +220,7 @@ export function App() {
             >
               <Menu className="size-3.5 text-neutral-400 transition-transform duration-200" aria-hidden="true" />
               <span>Menu</span>
-              <kbd className="hidden rounded border border-neutral-700/80 px-1 font-mono text-[9.5px] text-neutral-500 sm:inline">M</kbd>
+              <kbd className="hidden size-4.5 place-items-center rounded border border-neutral-700/75 bg-neutral-800/90 font-mono text-[9.5px] text-neutral-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_1.5px_0_#09090b] sm:grid">M</kbd>
             </button>
 
             <button

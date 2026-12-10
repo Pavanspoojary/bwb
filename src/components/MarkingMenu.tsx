@@ -134,7 +134,7 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate, canInstall
             placeholder="Jump to..."
             className="w-full min-w-0 bg-transparent text-sm text-neutral-100 placeholder:text-neutral-500 focus-visible:outline-none"
           />
-          <kbd className="shrink-0 text-[10px] text-neutral-500">ESC</kbd>
+          <kbd className="shrink-0 rounded-md border border-neutral-700/75 bg-neutral-800/90 px-1.5 py-0.5 font-mono text-[10px] text-neutral-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_0_#09090b]">ESC</kbd>
         </label>
 
         {filtered.length > 0 ? (
