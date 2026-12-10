@@ -13,6 +13,10 @@ const MarkingMenu = lazy(() => import('./components/MarkingMenu').then((m) => ({
 const PdfSuite = lazy(() => import('./components/PdfSuite').then((m) => ({ default: m.PdfSuite })))
 const ImageSuite = lazy(() => import('./components/ImageSuite').then((m) => ({ default: m.ImageSuite })))
 const MediaSuite = lazy(() => import('./components/MediaSuite').then((m) => ({ default: m.MediaSuite })))
+const FinanceSuite = lazy(() => import('./components/FinanceSuite').then((m) => ({ default: m.FinanceSuite })))
+const TextSuite = lazy(() => import('./components/TextSuite').then((m) => ({ default: m.TextSuite })))
+const DesignSuite = lazy(() => import('./components/DesignSuite').then((m) => ({ default: m.DesignSuite })))
+const DataSuite = lazy(() => import('./components/DataSuite').then((m) => ({ default: m.DataSuite })))
 const PrivacySuite = lazy(() => import('./components/PrivacySuite').then((m) => ({ default: m.PrivacySuite })))
 const ToolsSuite = lazy(() => import('./components/ToolsSuite').then((m) => ({ default: m.ToolsSuite })))
 const NotFoundPage = lazy(() => import('./components/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
@@ -227,6 +231,14 @@ export function App() {
             <ImageSuite page={page} />
           ) : page.kind === 'mediaTools' ? (
             <MediaSuite page={page} />
+          ) : page.kind === 'financeTools' ? (
+            <FinanceSuite page={page} />
+          ) : page.kind === 'textTools' ? (
+            <TextSuite page={page} />
+          ) : page.kind === 'designTools' ? (
+            <DesignSuite page={page} />
+          ) : page.kind === 'dataTools' ? (
+            <DataSuite page={page} />
           ) : page.kind === 'notFound' ? (
             <NotFoundPage page={page} />
           ) : (
@@ -258,6 +270,10 @@ export function App() {
                   <li><Link to="/pdf-tools/" className="hover:text-white">PDF tools</Link></li>
                   <li><Link to="/image-tools/" className="hover:text-white">Image tools</Link></li>
                   <li><Link to="/media-tools/" className="hover:text-white">Media tools</Link></li>
+                  <li><Link to="/finance-tools/" className="hover:text-white">Finance tools</Link></li>
+                  <li><Link to="/text-tools/" className="hover:text-white">Text tools</Link></li>
+                  <li><Link to="/design-tools/" className="hover:text-white">Design tools</Link></li>
+                  <li><Link to="/data-tools/" className="hover:text-white">Data tools</Link></li>
                   <li><Link to="/tools/" className="hover:text-white">Dev tools</Link></li>
                   <li><Link to="/devices/" className="hover:text-white">Device tests</Link></li>
                   <li><Link to="/id-tools/" className="hover:text-white">ID & exam prep</Link></li>

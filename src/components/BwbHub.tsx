@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeftRight,
+  Calculator,
   Camera,
+  Database,
   Gamepad2,
   Keyboard,
   LockKeyhole,
@@ -18,14 +20,19 @@ import {
   Search,
   Shield,
   ShieldCheck,
+  Sparkles,
   Spline,
+  Type,
   X,
 } from 'lucide-react'
 import { Link, navigate } from '../lib/seo/router'
 import { CONVERSION_COUNT, formatLabel } from '../lib/converters/file-formats'
 import {
+  DATA_TOOLS_SEO,
+  DESIGN_TOOLS_SEO,
   DEVICE_TOOLS_SEO,
   DEV_TOOLS_SEO,
+  FINANCE_TOOLS_SEO,
   ID_TOOLS_SEO,
   IMAGE_TOOLS_SEO,
   LIVE_FORMATS,
@@ -34,7 +41,11 @@ import {
   PDF_TOOLS_SEO,
   POPULAR,
   PRIVACY_TOOLS_SEO,
+  TEXT_TOOLS_SEO,
+  dataToolPath,
+  designToolPath,
   deviceToolPath,
+  financeToolPath,
   formatPath,
   idToolPath,
   imageToolPath,
@@ -42,6 +53,7 @@ import {
   pairPath,
   pdfToolPath,
   privacyToolPath,
+  textToolPath,
   toolPath,
 } from '../lib/seo/pages'
 import './BwbHub.css'
@@ -568,6 +580,70 @@ const DIAL_SECTORS: DialSector[] = [
       { label: 'Favicon Generator', hint: 'ICO / PWA', to: '/tools/favicon-generator/' },
     ],
   },
+  {
+    id: 'finance',
+    index: '09',
+    label: 'Finance',
+    suite: 'Calculators & Tax',
+    description: 'Loan EMI, SIP & compound interest, GST/tax, and freelance hourly rates.',
+    to: '/finance-tools/',
+    ctaLabel: 'Open Finance Suite',
+    icon: Calculator,
+    tools: [
+      { label: 'EMI & Loan', hint: 'Monthly', to: '/finance-tools/emi-calculator/' },
+      { label: 'SIP & Returns', hint: 'Compound', to: '/finance-tools/sip-calculator/' },
+      { label: 'GST & Tax', hint: 'Slabs', to: '/finance-tools/gst-calculator/' },
+      { label: 'Freelance Rate', hint: 'Hourly', to: '/finance-tools/freelance-calculator/' },
+    ],
+  },
+  {
+    id: 'text',
+    index: '10',
+    label: 'Text',
+    suite: 'Writing & Cleanup',
+    description: 'Remove duplicates, convert case & URL slugs, Lorem Ipsum & find/replace.',
+    to: '/text-tools/',
+    ctaLabel: 'Open Text Tools',
+    icon: Type,
+    tools: [
+      { label: 'Text Cleaner', hint: 'Dedupe / Sort', to: '/text-tools/text-cleaner/' },
+      { label: 'Case & Slug', hint: 'kebab / camel', to: '/text-tools/case-converter/' },
+      { label: 'Lorem Ipsum', hint: 'Placeholder', to: '/text-tools/lorem-generator/' },
+      { label: 'Find & Replace', hint: 'Regex', to: '/text-tools/find-replace/' },
+    ],
+  },
+  {
+    id: 'design',
+    index: '11',
+    label: 'Design',
+    suite: 'CSS & SVG',
+    description: 'CSS gradients, glassmorphism, WCAG contrast, SVG waves & fluid clamp().',
+    to: '/design-tools/',
+    ctaLabel: 'Open Design Studio',
+    icon: Sparkles,
+    tools: [
+      { label: 'CSS Gradients', hint: 'Linear / Conic', to: '/design-tools/css-gradient/' },
+      { label: 'Glass & Shadow', hint: 'Blur CSS', to: '/design-tools/css-shadow-glass/' },
+      { label: 'Contrast Check', hint: 'WCAG AA/AAA', to: '/design-tools/contrast-checker/' },
+      { label: 'SVG Waves', hint: 'Export SVG', to: '/design-tools/svg-wave/' },
+    ],
+  },
+  {
+    id: 'data',
+    index: '12',
+    label: 'Data',
+    suite: 'Tables & Charts',
+    description: 'Filterable CSV/JSON table viewer, instant SVG chart maker & SQL formatter.',
+    to: '/data-tools/',
+    ctaLabel: 'Open Data Studio',
+    icon: Database,
+    tools: [
+      { label: 'Table Viewer', hint: 'CSV / JSON', to: '/data-tools/table-viewer/' },
+      { label: 'Chart Maker', hint: 'Bar / Line SVG', to: '/data-tools/chart-maker/' },
+      { label: 'SQL Formatter', hint: 'Prettify', to: '/data-tools/sql-formatter/' },
+      { label: 'Data Converter', hint: 'JSON / YAML', to: '/converter/data/' },
+    ],
+  },
 ]
 
 const prefetched = new Set<string>()
@@ -581,6 +657,10 @@ function prefetchSuite(to: string) {
   else if (to.startsWith('/pdf-tools')) void import('./PdfSuite')
   else if (to.startsWith('/image-tools')) void import('./ImageSuite')
   else if (to.startsWith('/media-tools')) void import('./MediaSuite')
+  else if (to.startsWith('/finance-tools')) void import('./FinanceSuite')
+  else if (to.startsWith('/text-tools')) void import('./TextSuite')
+  else if (to.startsWith('/design-tools')) void import('./DesignSuite')
+  else if (to.startsWith('/data-tools')) void import('./DataSuite')
   else if (to.startsWith('/converter') || to.startsWith('/convert') || to.startsWith('/format')) {
     void import('./FileConverter')
     void import('./SeoPageView')
@@ -634,6 +714,10 @@ function buildSearchIndex(): SearchEntry[] {
   for (const t of ID_TOOLS_SEO) add({ id: `id-${t.id}`, title: t.name, category: 'id & exam', to: idToolPath(t.id), keywords: t.description })
   for (const t of PRIVACY_TOOLS_SEO) add({ id: `priv-${t.id}`, title: t.name, category: 'privacy', to: privacyToolPath(t.id), keywords: t.description })
   for (const t of DEVICE_TOOLS_SEO) add({ id: `hw-${t.id}`, title: t.name, category: 'device', to: deviceToolPath(t.id), keywords: t.description })
+  for (const t of FINANCE_TOOLS_SEO) add({ id: `fin-${t.id}`, title: t.name, category: 'finance', to: financeToolPath(t.id), keywords: t.description })
+  for (const t of TEXT_TOOLS_SEO) add({ id: `txt-${t.id}`, title: t.name, category: 'text', to: textToolPath(t.id), keywords: t.description })
+  for (const t of DESIGN_TOOLS_SEO) add({ id: `des-${t.id}`, title: t.name, category: 'design', to: designToolPath(t.id), keywords: t.description })
+  for (const t of DATA_TOOLS_SEO) add({ id: `dat-${t.id}`, title: t.name, category: 'data', to: dataToolPath(t.id), keywords: t.description })
   for (const [s, t] of POPULAR) {
     const label = `${formatLabel(s)} to ${formatLabel(t)}`
     add({ id: `pop-${s}-${t}`, title: label, category: 'convert', to: pairPath(s, t), keywords: `${s} ${t} convert ${s} to ${t}` })
@@ -767,18 +851,18 @@ export function BwbHub() {
         </div>
 
         {/* Centered suite cards */}
-        <div className="relative flex flex-1 flex-col items-center justify-center px-4 py-8 sm:px-8 sm:py-10">
+        <div className="relative flex flex-1 flex-col items-center justify-center px-4 py-4 sm:px-8 sm:py-6">
           <RailCrosshairs />
-          <div className="mb-7 text-center sm:mb-9">
-            <h1 className="text-[clamp(1.75rem,3.5vw,2.65rem)] font-medium leading-[1.08] tracking-[-0.035em] text-neutral-100">
+          <div className="mb-4 text-center sm:mb-6">
+            <h1 className="text-[clamp(1.6rem,3.2vw,2.45rem)] font-medium leading-[1.08] tracking-[-0.035em] text-neutral-100">
               Your browser. Your toolkit.
             </h1>
-            <p className="mt-2 text-xs text-neutral-400 sm:text-sm">
+            <p className="mt-1.5 text-xs text-neutral-400 sm:text-sm">
               Zero uploads, zero accounts — pick a suite below.
             </p>
           </div>
 
-          <div className="grid w-full max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-3.5">
+          <div className="grid w-full max-w-4xl grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
             {DIAL_SECTORS.map((sector) => {
               const Icon = sector.icon
               return (
@@ -787,14 +871,14 @@ export function BwbHub() {
                   to={sector.to}
                   onMouseEnter={() => prefetchSuite(sector.to)}
                   onFocus={() => prefetchSuite(sector.to)}
-                  className="group flex flex-col items-center justify-center rounded-xl border border-neutral-800/80 bg-converter-surface/45 px-3.5 py-5 text-center transition-[border-color,background-color,transform] duration-150 hover:border-neutral-600/80 hover:bg-converter-surface active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal sm:px-4 sm:py-6"
+                  className="group flex flex-col items-center justify-center rounded-xl border border-neutral-800/80 bg-converter-surface/45 px-3 py-3 text-center transition-[border-color,background-color,transform] duration-150 hover:border-neutral-600/80 hover:bg-converter-surface active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal sm:px-4 sm:py-4"
                 >
                   <Icon
                     className="size-4 text-neutral-400 transition-colors group-hover:text-brand-signal"
                     strokeWidth={1.7}
                     aria-hidden="true"
                   />
-                  <div className="mt-3">
+                  <div className="mt-2">
                     <div className="text-sm font-medium tracking-[-0.015em] text-neutral-100">
                       {sector.label}
                     </div>

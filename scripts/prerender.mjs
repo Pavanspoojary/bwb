@@ -256,6 +256,10 @@ export function llmsTxt(pages = allPages()) {
   const pdfTools = indexable.filter((page) => page.kind === 'pdfTools').slice(0, 12)
   const imageTools = indexable.filter((page) => page.kind === 'imageTools').slice(0, 8)
   const mediaTools = indexable.filter((page) => page.kind === 'mediaTools').slice(0, 8)
+  const financeTools = indexable.filter((page) => page.kind === 'financeTools').slice(0, 8)
+  const textTools = indexable.filter((page) => page.kind === 'textTools').slice(0, 8)
+  const designTools = indexable.filter((page) => page.kind === 'designTools').slice(0, 8)
+  const dataTools = indexable.filter((page) => page.kind === 'dataTools').slice(0, 8)
   const pairs = indexable.filter((page) => page.kind === 'pair' && page.priority >= 0.8).slice(0, 30)
   const formats = indexable.filter((page) => page.kind === 'format').slice(0, 20)
   const line = (page) => `- [${page.h1}](${SITE_URL}${page.path}): ${page.description.slice(0, 140)}`
@@ -276,6 +280,18 @@ ${imageTools.map(line).join('\n')}
 
 ## Media Toolkit
 ${mediaTools.map(line).join('\n')}
+
+## Finance & Calculators
+${financeTools.map(line).join('\n')}
+
+## Text & Writing Tools
+${textTools.map(line).join('\n')}
+
+## Design & CSS Studio
+${designTools.map(line).join('\n')}
+
+## Data & Sheets Studio
+${dataTools.map(line).join('\n')}
 
 ## Developer & Everyday Tools
 ${devTools.map(line).join('\n')}
@@ -313,6 +329,10 @@ export function llmsFullTxt(pages = allPages()) {
   const pdfTools = indexable.filter((page) => page.kind === 'pdfTools')
   const imageTools = indexable.filter((page) => page.kind === 'imageTools')
   const mediaTools = indexable.filter((page) => page.kind === 'mediaTools')
+  const financeTools = indexable.filter((page) => page.kind === 'financeTools')
+  const textTools = indexable.filter((page) => page.kind === 'textTools')
+  const designTools = indexable.filter((page) => page.kind === 'designTools')
+  const dataTools = indexable.filter((page) => page.kind === 'dataTools')
   const pairs = indexable.filter((page) => page.kind === 'pair').slice(0, 120)
   const formats = indexable.filter((page) => page.kind === 'format')
   const detailLine = (page) => `- [${page.h1}](${SITE_URL}${page.path}): ${page.description}`
@@ -354,6 +374,18 @@ ${imageTools.map(detailLine).join('\n')}
 ## 7. Media Toolkit (${SITE_URL}/media-tools/)
 Client-side video trimming, Video-to-GIF, audio extraction, and audio trimming:
 ${mediaTools.map(detailLine).join('\n')}
+
+## 8. Finance & Calculators (${SITE_URL}/finance-tools/)
+${financeTools.map(detailLine).join('\n')}
+
+## 9. Text & Writing Tools (${SITE_URL}/text-tools/)
+${textTools.map(detailLine).join('\n')}
+
+## 10. Design & CSS Studio (${SITE_URL}/design-tools/)
+${designTools.map(detailLine).join('\n')}
+
+## 11. Data & Sheets Studio (${SITE_URL}/data-tools/)
+${dataTools.map(detailLine).join('\n')}
 
 ## 8. Developer & Everyday Tools (${SITE_URL}/tools/)
 13 browser-native developer and everyday tools (JSON/YAML, QR, Diff, Regex, Password, Word Counter, Image Resizer, Screen Recorder, Invoice PDF, Hash/JWT, OKLCH Color, Units, Favicon pack):

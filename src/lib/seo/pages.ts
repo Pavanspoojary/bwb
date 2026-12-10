@@ -37,7 +37,7 @@ export interface Fact {
   value: string
 }
 
-export type RouteKind = 'home' | 'index' | 'vectorizer' | 'devices' | 'idTools' | 'privacyTools' | 'tools' | 'pdfTools' | 'imageTools' | 'mediaTools' | 'category' | 'format' | 'pair' | 'about' | 'privacy' | 'notFound'
+export type RouteKind = 'home' | 'index' | 'vectorizer' | 'devices' | 'idTools' | 'privacyTools' | 'tools' | 'pdfTools' | 'imageTools' | 'mediaTools' | 'financeTools' | 'textTools' | 'designTools' | 'dataTools' | 'category' | 'format' | 'pair' | 'about' | 'privacy' | 'notFound'
 
 export interface Page {
   kind: RouteKind
@@ -65,6 +65,10 @@ export interface Page {
   pdfTool?: string
   imageTool?: string
   mediaTool?: string
+  financeTool?: string
+  textTool?: string
+  designTool?: string
+  dataTool?: string
 }
 
 export interface Pair {
@@ -302,6 +306,10 @@ const TOOLS_PATH = '/tools/'
 const PDF_TOOLS_PATH = '/pdf-tools/'
 const IMAGE_TOOLS_PATH = '/image-tools/'
 const MEDIA_TOOLS_PATH = '/media-tools/'
+const FINANCE_TOOLS_PATH = '/finance-tools/'
+const TEXT_TOOLS_PATH = '/text-tools/'
+const DESIGN_TOOLS_PATH = '/design-tools/'
+const DATA_TOOLS_PATH = '/data-tools/'
 const ABOUT_PATH = '/about/'
 const PRIVACY_PATH = '/privacy/'
 
@@ -524,6 +532,10 @@ function homePage(): Page {
       { label: 'PDF toolkit', href: PDF_TOOLS_PATH },
       { label: 'Image toolkit', href: IMAGE_TOOLS_PATH },
       { label: 'Media toolkit', href: MEDIA_TOOLS_PATH },
+      { label: 'Finance & calculators', href: FINANCE_TOOLS_PATH },
+      { label: 'Text & writing tools', href: TEXT_TOOLS_PATH },
+      { label: 'Design & CSS studio', href: DESIGN_TOOLS_PATH },
+      { label: 'Data & sheets studio', href: DATA_TOOLS_PATH },
       { label: 'About', href: ABOUT_PATH },
       { label: 'Privacy', href: PRIVACY_PATH },
     ],
@@ -1806,6 +1818,441 @@ function mediaToolPage(tool: SuiteToolSeo): Page {
   }
 }
 
+export const FINANCE_TOOLS_SEO: SuiteToolSeo[] = [
+  {
+    id: 'emi-calculator',
+    name: 'Loan & EMI calculator',
+    title: 'EMI & Loan Calculator Online — Monthly Payment & Interest',
+    description: 'Calculate monthly EMI, total interest payable, and principal breakdown locally in your browser.',
+    intro: 'Adjust loan amount, annual interest rate, and tenure to inspect monthly payments offline.',
+    faqQ: 'Are my loan numbers saved or tracked?',
+    faqA: 'No. All calculations run locally inside your browser tab.',
+  },
+  {
+    id: 'sip-calculator',
+    name: 'SIP & compound interest calculator',
+    title: 'SIP & Compound Interest Calculator — Mutual Fund Returns',
+    description: 'Project monthly SIP and lump-sum compound returns over any investment horizon.',
+    intro: 'Compare invested capital against estimated compound returns in seconds.',
+    faqQ: 'Can I combine monthly SIP with an initial lump sum?',
+    faqA: 'Yes. Enter both monthly SIP and optional lump sum to project total maturity value.',
+  },
+  {
+    id: 'gst-calculator',
+    name: 'GST, tax & discount calculator',
+    title: 'GST & Sales Tax Calculator — Add or Remove Tax Locally',
+    description: 'Add or reverse-calculate GST / VAT tax slabs (5%, 12%, 18%, 28%) and percentage discounts.',
+    intro: 'Compute net price, tax amount, and gross total for invoices or shopping instantly.',
+    faqQ: 'Can I extract tax from a tax-inclusive price?',
+    faqA: 'Yes. Switch the mode to Remove tax (-GST) to calculate the net base amount.',
+  },
+  {
+    id: 'freelance-calculator',
+    name: 'Freelance hourly & day rate calculator',
+    title: 'Freelance Hourly & Day Rate Calculator — Free & Private',
+    description: 'Calculate your ideal freelance hourly and day rate from target income, expenses, and tax buffer.',
+    intro: 'Price client projects accurately based on billable hours, weeks off, and overhead.',
+    faqQ: 'Does it factor in non-billable weeks and taxes?',
+    faqA: 'Yes. Configure weeks off per year and your tax buffer percentage.',
+  },
+]
+
+const FINANCE_TOOL_BY_ID = new Map(FINANCE_TOOLS_SEO.map((t) => [t.id, t]))
+
+export function financeToolPath(id: string) {
+  return `${FINANCE_TOOLS_PATH}${id}/`
+}
+
+function financeToolsPage(): Page {
+  return {
+    kind: 'financeTools',
+    path: FINANCE_TOOLS_PATH,
+    title: withBrand('Finance & Calculators — EMI, SIP, GST & Freelance Rate'),
+    description: 'Local-first financial calculators: Loan EMI, SIP & compound interest, GST/tax, and freelance hourly rate.',
+    h1: 'Finance & calculators',
+    intro: [
+      'Private, zero-tracking financial calculators: EMI & Loan, SIP & Compound Interest, GST / Tax & Discount, and Freelance Rate.',
+      'All calculations run locally in your browser.',
+    ],
+    indexable: true,
+    priority: 0.9,
+    updated: UPDATED,
+    crumbs: [{ label: 'Finance & calculators', href: FINANCE_TOOLS_PATH }],
+    links: [
+      ...FINANCE_TOOLS_SEO.map((t) => ({ label: t.name, href: financeToolPath(t.id) })),
+      { label: 'Invoice PDF generator', href: toolPath('invoice-generator') },
+      { label: 'Home', href: HOME_PATH },
+    ],
+    faqs: [
+      { q: 'Is any financial data uploaded or logged?', a: 'No. Every calculator runs 100% client-side with zero tracking.' },
+    ],
+    facts: [
+      { label: 'Calculators', value: String(FINANCE_TOOLS_SEO.length) },
+      { label: 'Tracking', value: 'None' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: ['Pick EMI, SIP, GST, or Freelance Rate.', 'Enter your numbers locally.', 'Inspect instant results.'],
+    benefits: ['Zero telemetry', 'Instant recalculation', 'Multi-currency support'],
+  }
+}
+
+function financeToolPage(tool: SuiteToolSeo): Page {
+  return {
+    kind: 'financeTools',
+    path: financeToolPath(tool.id),
+    title: withBrand(tool.title),
+    description: tool.description,
+    h1: tool.name,
+    intro: [tool.intro, 'Runs 100% locally in your browser with zero tracking.'],
+    indexable: true,
+    priority: 0.85,
+    updated: UPDATED,
+    crumbs: [
+      { label: 'Finance & calculators', href: FINANCE_TOOLS_PATH },
+      { label: tool.name, href: financeToolPath(tool.id) },
+    ],
+    links: [
+      { label: 'All finance calculators', href: FINANCE_TOOLS_PATH },
+      ...FINANCE_TOOLS_SEO.filter((t) => t.id !== tool.id).map((t) => ({ label: t.name, href: financeToolPath(t.id) })),
+    ],
+    faqs: [{ q: tool.faqQ, a: tool.faqA }],
+    facts: [
+      { label: 'Execution', value: 'Browser-native' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: [`Enter values in ${tool.name.toLowerCase()}.`, 'Review the instant breakdown.'],
+    benefits: ['Private calculations', 'Zero ads or signups'],
+    financeTool: tool.id,
+  }
+}
+
+export const TEXT_TOOLS_SEO: SuiteToolSeo[] = [
+  {
+    id: 'text-cleaner',
+    name: 'Text cleaner & line sorter',
+    title: 'Text Cleaner Online — Remove Duplicate Lines, Empty Lines & Sort',
+    description: 'Remove duplicate lines, strip empty lines, trim whitespace, and sort lines A–Z locally in your browser.',
+    intro: 'Clean up messy lists, logs, and copy-pasted text with one-click line transforms.',
+    faqQ: 'Is my text uploaded to clean it?',
+    faqA: 'No. All line deduplication, sorting, and trimming happen locally in browser memory.',
+  },
+  {
+    id: 'case-converter',
+    name: 'Case & URL slug converter',
+    title: 'Case & URL Slug Converter — Local Text Tool',
+    description: 'Convert text between kebab-case slugs, snake_case, camelCase, PascalCase, CONSTANT_CASE, and Title Case.',
+    intro: 'Paste any heading or identifier and copy all 8 case formats at once.',
+    faqQ: 'Does it create SEO-friendly URL slugs?',
+    faqA: 'Yes. The URL Slug / kebab-case output strips punctuation and joins lowercase words with hyphens.',
+  },
+  {
+    id: 'lorem-generator',
+    name: 'Lorem ipsum generator',
+    title: 'Lorem Ipsum Generator — Paragraphs, Sentences & Words Locally',
+    description: 'Generate clean placeholder paragraphs, sentences, or word counts instantly in your browser.',
+    intro: 'Pick paragraphs, sentences, or words and copy clean placeholder text offline.',
+    faqQ: 'Can I generate an exact number of words or paragraphs?',
+    faqA: 'Yes. Choose the unit and enter any count from 1 to 50.',
+  },
+  {
+    id: 'find-replace',
+    name: 'Find & replace text',
+    title: 'Find & Replace Text Online — Plain Text & Regex Locally',
+    description: 'Search and replace across large text blocks with live match counts and optional regular expressions.',
+    intro: 'Preview replacements side-by-side before applying or copying the cleaned text.',
+    faqQ: 'Does Find & Replace support regular expressions?',
+    faqA: 'Yes. Check the Regex option to match and replace using JavaScript regex patterns.',
+  },
+]
+
+const TEXT_TOOL_BY_ID = new Map(TEXT_TOOLS_SEO.map((t) => [t.id, t]))
+
+export function textToolPath(id: string) {
+  return `${TEXT_TOOLS_PATH}${id}/`
+}
+
+function textToolsPage(): Page {
+  return {
+    kind: 'textTools',
+    path: TEXT_TOOLS_PATH,
+    title: withBrand('Text & Writing Tools — Cleaner, Case Converter, Slug & Find/Replace'),
+    description: 'Local-first writing utilities: text cleaner, duplicate line remover, case & slug converter, Lorem Ipsum, and find/replace.',
+    h1: 'Text & writing tools',
+    intro: [
+      'Fast browser text utilities: Text Cleaner, Case & Slug Converter, Lorem Ipsum Generator, and Find & Replace.',
+      'Your text never leaves your browser tab.',
+    ],
+    indexable: true,
+    priority: 0.9,
+    updated: UPDATED,
+    crumbs: [{ label: 'Text & writing tools', href: TEXT_TOOLS_PATH }],
+    links: [
+      ...TEXT_TOOLS_SEO.map((t) => ({ label: t.name, href: textToolPath(t.id) })),
+      { label: 'Word counter', href: toolPath('word-counter') },
+      { label: 'Diff checker', href: toolPath('diff-checker') },
+      { label: 'Home', href: HOME_PATH },
+    ],
+    faqs: [
+      { q: 'Are my documents or drafts uploaded?', a: 'No. Every text utility executes locally in browser memory.' },
+    ],
+    facts: [
+      { label: 'Text tools', value: String(TEXT_TOOLS_SEO.length) },
+      { label: 'Upload required', value: 'No' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: ['Pick a text tool above.', 'Paste or type your text.', 'Copy the transformed output.'],
+    benefits: ['Instant local transforms', 'Zero server logging'],
+  }
+}
+
+function textToolPage(tool: SuiteToolSeo): Page {
+  return {
+    kind: 'textTools',
+    path: textToolPath(tool.id),
+    title: withBrand(tool.title),
+    description: tool.description,
+    h1: tool.name,
+    intro: [tool.intro, 'Runs 100% locally in your browser with zero uploads.'],
+    indexable: true,
+    priority: 0.85,
+    updated: UPDATED,
+    crumbs: [
+      { label: 'Text & writing tools', href: TEXT_TOOLS_PATH },
+      { label: tool.name, href: textToolPath(tool.id) },
+    ],
+    links: [
+      { label: 'All text tools', href: TEXT_TOOLS_PATH },
+      ...TEXT_TOOLS_SEO.filter((t) => t.id !== tool.id).map((t) => ({ label: t.name, href: textToolPath(t.id) })),
+      { label: 'Word counter', href: toolPath('word-counter') },
+    ],
+    faqs: [{ q: tool.faqQ, a: tool.faqA }],
+    facts: [
+      { label: 'Execution', value: 'Browser-native' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: [`Paste text into ${tool.name.toLowerCase()}.`, 'Copy the result locally.'],
+    benefits: ['Zero uploads', 'Instant output'],
+    textTool: tool.id,
+  }
+}
+
+export const DESIGN_TOOLS_SEO: SuiteToolSeo[] = [
+  {
+    id: 'css-gradient',
+    name: 'CSS gradient builder',
+    title: 'CSS Gradient Generator — Linear, Radial & Conic',
+    description: 'Create linear, radial, and conic CSS gradients with live color stops and one-click CSS copy.',
+    intro: 'Pick colors, angle, and gradient mode to copy clean production CSS.',
+    faqQ: 'Which CSS gradient types are supported?',
+    faqA: 'Linear, radial, and conic gradients with 2 or 3 color stops.',
+  },
+  {
+    id: 'css-shadow-glass',
+    name: 'Shadow & glassmorphism generator',
+    title: 'Glassmorphism & Box Shadow CSS Generator — Live Preview',
+    description: 'Tune backdrop blur, translucency, border radius, and shadow depth for frosted glass CSS cards.',
+    intro: 'Adjust sliders visually and copy the full backdrop-filter and box-shadow CSS block.',
+    faqQ: 'Does the generated CSS include Safari prefix support?',
+    faqA: 'Yes. Both backdrop-filter and -webkit-backdrop-filter are included.',
+  },
+  {
+    id: 'contrast-checker',
+    name: 'WCAG color contrast checker',
+    title: 'WCAG Color Contrast Checker — AA & AAA Accessibility Ratio',
+    description: 'Test text and background color combinations against WCAG AA and AAA contrast requirements.',
+    intro: 'Inspect exact contrast ratios and pass/fail badges for normal and large text.',
+    faqQ: 'What ratio is needed for WCAG AA normal text?',
+    faqA: 'WCAG AA requires at least 4.5:1 for normal text and 3.0:1 for large text.',
+  },
+  {
+    id: 'svg-wave',
+    name: 'SVG wave generator',
+    title: 'SVG Wave Divider Generator — Download Clean SVG',
+    description: 'Generate smooth SVG section divider waves with custom height, wave cycles, and color.',
+    intro: 'Tweak wave parameters visually and copy or download the lightweight SVG file.',
+    faqQ: 'Can I use the exported SVG commercially?',
+    faqA: 'Yes. Generated SVGs are royalty-free procedural paths with no attribution required.',
+  },
+  {
+    id: 'fluid-type',
+    name: 'Fluid CSS clamp() calculator',
+    title: 'CSS clamp() Fluid Typography Calculator — Responsive Font Scale',
+    description: 'Calculate responsive CSS clamp() font-size rules between mobile and desktop viewports.',
+    intro: 'Enter minimum/maximum font sizes and viewport widths to copy exact clamp() CSS.',
+    faqQ: 'Why use clamp() for typography?',
+    faqA: 'clamp() scales font sizes smoothly between viewports without writing multiple media queries.',
+  },
+]
+
+const DESIGN_TOOL_BY_ID = new Map(DESIGN_TOOLS_SEO.map((t) => [t.id, t]))
+
+export function designToolPath(id: string) {
+  return `${DESIGN_TOOLS_PATH}${id}/`
+}
+
+function designToolsPage(): Page {
+  return {
+    kind: 'designTools',
+    path: DESIGN_TOOLS_PATH,
+    title: withBrand('Design & CSS Studio — Gradients, Glassmorphism, Contrast & SVG Waves'),
+    description: 'Local-first CSS and SVG generators: gradients, glassmorphism, WCAG contrast checker, SVG waves, and fluid clamp().',
+    h1: 'Design & CSS studio',
+    intro: [
+      'Visual CSS and SVG generators: Gradient Builder, Glassmorphism & Shadow, WCAG Contrast Checker, SVG Wave Maker, and Fluid clamp().',
+      'Runs 100% locally in your browser.',
+    ],
+    indexable: true,
+    priority: 0.9,
+    updated: UPDATED,
+    crumbs: [{ label: 'Design & CSS studio', href: DESIGN_TOOLS_PATH }],
+    links: [
+      ...DESIGN_TOOLS_SEO.map((t) => ({ label: t.name, href: designToolPath(t.id) })),
+      { label: 'Color & OKLCH converter', href: toolPath('color-converter') },
+      { label: 'Home', href: HOME_PATH },
+    ],
+    faqs: [
+      { q: 'Do these generators require an account or attribution?', a: 'No. Copy CSS or download SVGs freely with zero accounts.' },
+    ],
+    facts: [
+      { label: 'Design tools', value: String(DESIGN_TOOLS_SEO.length) },
+      { label: 'Output', value: 'CSS / SVG' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: ['Pick a CSS or SVG tool above.', 'Adjust sliders and colors.', 'Copy CSS or download SVG.'],
+    benefits: ['Production-ready CSS', 'Clean SVG markup', 'Zero uploads'],
+  }
+}
+
+function designToolPage(tool: SuiteToolSeo): Page {
+  return {
+    kind: 'designTools',
+    path: designToolPath(tool.id),
+    title: withBrand(tool.title),
+    description: tool.description,
+    h1: tool.name,
+    intro: [tool.intro, 'Runs 100% locally in your browser.'],
+    indexable: true,
+    priority: 0.85,
+    updated: UPDATED,
+    crumbs: [
+      { label: 'Design & CSS studio', href: DESIGN_TOOLS_PATH },
+      { label: tool.name, href: designToolPath(tool.id) },
+    ],
+    links: [
+      { label: 'All design tools', href: DESIGN_TOOLS_PATH },
+      ...DESIGN_TOOLS_SEO.filter((t) => t.id !== tool.id).map((t) => ({ label: t.name, href: designToolPath(t.id) })),
+    ],
+    faqs: [{ q: tool.faqQ, a: tool.faqA }],
+    facts: [
+      { label: 'Execution', value: 'Browser-native' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: [`Customize settings in ${tool.name.toLowerCase()}.`, 'Copy the CSS or SVG output.'],
+    benefits: ['Instant visual preview', 'Copy-paste ready'],
+    designTool: tool.id,
+  }
+}
+
+export const DATA_TOOLS_SEO: SuiteToolSeo[] = [
+  {
+    id: 'table-viewer',
+    name: 'CSV & JSON table viewer',
+    title: 'CSV & JSON Table Viewer Online — Filter & Sort Locally',
+    description: 'Inspect, search, filter, and sort CSV, TSV, and JSON tables directly in your browser without uploading data.',
+    intro: 'Drop or paste sensitive CSV/JSON datasets to explore rows and sort columns offline.',
+    faqQ: 'Is my CSV or JSON file uploaded?',
+    faqA: 'No. Files are parsed and sorted strictly in browser memory.',
+  },
+  {
+    id: 'chart-maker',
+    name: 'Instant SVG chart maker',
+    title: 'Chart Maker Online — CSV to Bar & Line SVG Locally',
+    description: 'Turn CSV rows or label-value pairs into clean Bar or Line SVG charts directly in your browser.',
+    intro: 'Paste data, pick Bar or Line chart, customize color, and download a crisp SVG.',
+    faqQ: 'What format does the chart export?',
+    faqA: 'Clean, scalable SVG ready for docs, slides, or web pages.',
+  },
+  {
+    id: 'sql-formatter',
+    name: 'SQL formatter & minifier',
+    title: 'SQL Formatter & Minifier Online — Local & Private',
+    description: 'Format, prettify, or minify SQL queries directly in your browser without exposing schema names.',
+    intro: 'Clean up messy SELECT, JOIN, WHERE, and GROUP BY queries offline.',
+    faqQ: 'Does formatting SQL send queries to a server?',
+    faqA: 'No. SQL formatting runs locally in JavaScript with zero network calls.',
+  },
+]
+
+const DATA_TOOL_BY_ID = new Map(DATA_TOOLS_SEO.map((t) => [t.id, t]))
+
+export function dataToolPath(id: string) {
+  return `${DATA_TOOLS_PATH}${id}/`
+}
+
+function dataToolsPage(): Page {
+  return {
+    kind: 'dataTools',
+    path: DATA_TOOLS_PATH,
+    title: withBrand('Data & Sheets Studio — CSV Table Viewer, Chart Maker & SQL Formatter'),
+    description: 'Local-first data utilities: interactive CSV/JSON table viewer, instant SVG chart maker, and SQL formatter.',
+    h1: 'Data & sheets studio',
+    intro: [
+      'Private browser data tools: CSV/JSON Table Viewer, Instant SVG Chart Maker, and SQL Formatter.',
+      'Explore sensitive spreadsheets and queries locally with zero uploads.',
+    ],
+    indexable: true,
+    priority: 0.9,
+    updated: UPDATED,
+    crumbs: [{ label: 'Data & sheets studio', href: DATA_TOOLS_PATH }],
+    links: [
+      ...DATA_TOOLS_SEO.map((t) => ({ label: t.name, href: dataToolPath(t.id) })),
+      { label: 'Data converter', href: categoryPath('data') },
+      { label: 'Home', href: HOME_PATH },
+    ],
+    faqs: [
+      { q: 'Are my datasets or SQL queries uploaded?', a: 'No. Everything parses and renders locally inside your browser.' },
+    ],
+    facts: [
+      { label: 'Data tools', value: String(DATA_TOOLS_SEO.length) },
+      { label: 'Upload required', value: 'No' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: ['Pick Table Viewer, Chart Maker, or SQL Formatter.', 'Drop or paste data locally.', 'Filter, sort, or export SVG.'],
+    benefits: ['Safe for private CSVs', 'Zero server uploads'],
+  }
+}
+
+function dataToolPage(tool: SuiteToolSeo): Page {
+  return {
+    kind: 'dataTools',
+    path: dataToolPath(tool.id),
+    title: withBrand(tool.title),
+    description: tool.description,
+    h1: tool.name,
+    intro: [tool.intro, 'Runs 100% locally in your browser with zero uploads.'],
+    indexable: true,
+    priority: 0.85,
+    updated: UPDATED,
+    crumbs: [
+      { label: 'Data & sheets studio', href: DATA_TOOLS_PATH },
+      { label: tool.name, href: dataToolPath(tool.id) },
+    ],
+    links: [
+      { label: 'All data tools', href: DATA_TOOLS_PATH },
+      ...DATA_TOOLS_SEO.filter((t) => t.id !== tool.id).map((t) => ({ label: t.name, href: dataToolPath(t.id) })),
+      { label: 'Data converter', href: categoryPath('data') },
+    ],
+    faqs: [{ q: tool.faqQ, a: tool.faqA }],
+    facts: [
+      { label: 'Execution', value: 'Browser-native' },
+      { label: 'Price', value: 'Free' },
+    ],
+    steps: [`Load your data into ${tool.name.toLowerCase()}.`, 'Inspect or export locally.'],
+    benefits: ['Zero uploads', 'Instant client-side processing'],
+    dataTool: tool.id,
+  }
+}
+
 function aboutPage(): Page {
   return {
     kind: 'about',
@@ -1926,6 +2373,10 @@ export function pageFor(path: string): Page {
   if (normalized === PDF_TOOLS_PATH) return pdfToolsPage()
   if (normalized === IMAGE_TOOLS_PATH) return imageToolsPage()
   if (normalized === MEDIA_TOOLS_PATH) return mediaToolsPage()
+  if (normalized === FINANCE_TOOLS_PATH) return financeToolsPage()
+  if (normalized === TEXT_TOOLS_PATH) return textToolsPage()
+  if (normalized === DESIGN_TOOLS_PATH) return designToolsPage()
+  if (normalized === DATA_TOOLS_PATH) return dataToolsPage()
   if (normalized === ABOUT_PATH) return aboutPage()
   if (normalized === PRIVACY_PATH) return privacyPage()
 
@@ -1968,6 +2419,34 @@ export function pageFor(path: string): Page {
   if (mediaToolMatch) {
     const tool = MEDIA_TOOL_BY_ID.get(mediaToolMatch[1])
     if (tool) return mediaToolPage(tool)
+    return notFoundPage(normalized)
+  }
+
+  const financeToolMatch = /^\/finance-tools\/([a-z0-9-]+)\/$/.exec(normalized)
+  if (financeToolMatch) {
+    const tool = FINANCE_TOOL_BY_ID.get(financeToolMatch[1])
+    if (tool) return financeToolPage(tool)
+    return notFoundPage(normalized)
+  }
+
+  const textToolMatch = /^\/text-tools\/([a-z0-9-]+)\/$/.exec(normalized)
+  if (textToolMatch) {
+    const tool = TEXT_TOOL_BY_ID.get(textToolMatch[1])
+    if (tool) return textToolPage(tool)
+    return notFoundPage(normalized)
+  }
+
+  const designToolMatch = /^\/design-tools\/([a-z0-9-]+)\/$/.exec(normalized)
+  if (designToolMatch) {
+    const tool = DESIGN_TOOL_BY_ID.get(designToolMatch[1])
+    if (tool) return designToolPage(tool)
+    return notFoundPage(normalized)
+  }
+
+  const dataToolMatch = /^\/data-tools\/([a-z0-9-]+)\/$/.exec(normalized)
+  if (dataToolMatch) {
+    const tool = DATA_TOOL_BY_ID.get(dataToolMatch[1])
+    if (tool) return dataToolPage(tool)
     return notFoundPage(normalized)
   }
 
@@ -2026,6 +2505,14 @@ export function allPages(): Page[] {
     ...IMAGE_TOOLS_SEO.map(imageToolPage),
     mediaToolsPage(),
     ...MEDIA_TOOLS_SEO.map(mediaToolPage),
+    financeToolsPage(),
+    ...FINANCE_TOOLS_SEO.map(financeToolPage),
+    textToolsPage(),
+    ...TEXT_TOOLS_SEO.map(textToolPage),
+    designToolsPage(),
+    ...DESIGN_TOOLS_SEO.map(designToolPage),
+    dataToolsPage(),
+    ...DATA_TOOLS_SEO.map(dataToolPage),
     ...FILE_CATEGORIES.map(categoryHub),
     ...LIVE_FORMATS.map(formatPage),
     ...PAIRS.map(pairPage),

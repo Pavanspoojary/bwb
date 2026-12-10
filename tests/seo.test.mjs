@@ -11,13 +11,17 @@ import { test } from 'node:test'
 import { readFile } from 'node:fs/promises'
 import {
   CATEGORY_SLUGS,
+  DATA_TOOLS_SEO,
+  DESIGN_TOOLS_SEO,
   DEVICE_TOOLS_SEO,
   DEV_TOOLS_SEO,
+  FINANCE_TOOLS_SEO,
   ID_TOOLS_SEO,
   IMAGE_TOOLS_SEO,
   MEDIA_TOOLS_SEO,
   PDF_TOOLS_SEO,
   PRIVACY_TOOLS_SEO,
+  TEXT_TOOLS_SEO,
   LIVE_FORMATS,
   PAIRS,
   PAIRS_BY_CATEGORY,
@@ -39,10 +43,10 @@ const INDEXABLE = PAGES.filter((page) => page.indexable)
 
 test('the page graph covers home, index, vectorizer, devices, idTools, privacyTools, categories, formats, pairs, about and privacy', () => {
   const kinds = new Set(PAGES.map((page) => page.kind))
-  for (const kind of ['home', 'index', 'vectorizer', 'devices', 'idTools', 'privacyTools', 'tools', 'pdfTools', 'imageTools', 'mediaTools', 'category', 'format', 'pair', 'about', 'privacy']) {
+  for (const kind of ['home', 'index', 'vectorizer', 'devices', 'idTools', 'privacyTools', 'tools', 'pdfTools', 'imageTools', 'mediaTools', 'financeTools', 'textTools', 'designTools', 'dataTools', 'category', 'format', 'pair', 'about', 'privacy']) {
     assert.ok(kinds.has(kind), `missing ${kind} page kind`)
   }
-  assert.equal(PAGES.length, 1 + 1 + 1 + 1 + DEVICE_TOOLS_SEO.length + 1 + ID_TOOLS_SEO.length + 1 + PRIVACY_TOOLS_SEO.length + 1 + DEV_TOOLS_SEO.length + 1 + PDF_TOOLS_SEO.length + 1 + IMAGE_TOOLS_SEO.length + 1 + MEDIA_TOOLS_SEO.length + FILE_CATEGORIES.length + LIVE_FORMATS.length + PAIRS.length + 2)
+  assert.equal(PAGES.length, 1 + 1 + 1 + 1 + DEVICE_TOOLS_SEO.length + 1 + ID_TOOLS_SEO.length + 1 + PRIVACY_TOOLS_SEO.length + 1 + DEV_TOOLS_SEO.length + 1 + PDF_TOOLS_SEO.length + 1 + IMAGE_TOOLS_SEO.length + 1 + MEDIA_TOOLS_SEO.length + 1 + FINANCE_TOOLS_SEO.length + 1 + TEXT_TOOLS_SEO.length + 1 + DESIGN_TOOLS_SEO.length + 1 + DATA_TOOLS_SEO.length + FILE_CATEGORIES.length + LIVE_FORMATS.length + PAIRS.length + 2)
   assert.equal(new Set(PAGES.map((page) => page.path)).size, PAGES.length, 'duplicate page paths')
   assert.equal(new Set(PAGES.map((page) => outputPathFor(page.path))).size, PAGES.length, 'two routes write the same file')
   for (const category of FILE_CATEGORIES) {

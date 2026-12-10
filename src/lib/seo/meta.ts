@@ -78,6 +78,10 @@ function appCategoryFor(page: Page): { category: string; subCategory: string } {
   if (page.kind === 'pdfTools') return { category: 'UtilitiesApplication', subCategory: 'PDF merge, split, compress, organize and sign' }
   if (page.kind === 'imageTools') return { category: 'MultimediaApplication', subCategory: 'Image compression, cropping and mockup framing' }
   if (page.kind === 'mediaTools') return { category: 'MultimediaApplication', subCategory: 'Video and audio trimming and GIF conversion' }
+  if (page.kind === 'financeTools') return { category: 'FinanceApplication', subCategory: 'EMI, SIP, GST and freelance rate calculators' }
+  if (page.kind === 'textTools') return { category: 'UtilitiesApplication', subCategory: 'Text cleaner, case converter and find/replace' }
+  if (page.kind === 'designTools') return { category: 'DesignApplication', subCategory: 'CSS gradients, glassmorphism, contrast and SVG waves' }
+  if (page.kind === 'dataTools') return { category: 'DeveloperApplication', subCategory: 'CSV table viewer, chart maker and SQL formatter' }
   return { category: 'UtilitiesApplication', subCategory: 'File converter' }
 }
 
@@ -174,7 +178,7 @@ export function headFor(page: Page): Head {
     })
   }
 
-  if (page.kind === 'pair' || page.kind === 'format' || page.kind === 'category' || page.kind === 'devices' || page.kind === 'idTools' || page.kind === 'privacyTools' || page.kind === 'tools' || page.kind === 'pdfTools' || page.kind === 'imageTools' || page.kind === 'mediaTools' || page.kind === 'vectorizer') jsonLd.push(appSchema(page))
+  if (page.kind === 'pair' || page.kind === 'format' || page.kind === 'category' || page.kind === 'devices' || page.kind === 'idTools' || page.kind === 'privacyTools' || page.kind === 'tools' || page.kind === 'pdfTools' || page.kind === 'imageTools' || page.kind === 'mediaTools' || page.kind === 'financeTools' || page.kind === 'textTools' || page.kind === 'designTools' || page.kind === 'dataTools' || page.kind === 'vectorizer') jsonLd.push(appSchema(page))
   if (page.kind === 'index' || page.kind === 'category' || page.kind === 'format') {
     const list = itemList(page)
     if (list) jsonLd.push(list)

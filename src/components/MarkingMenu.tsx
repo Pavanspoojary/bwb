@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeftRight, ArrowUpRight, Camera, Clock, FileText, Film, Home, Image, Info, Monitor, Palette, Search, Shield } from 'lucide-react'
+import { ArrowLeftRight, ArrowUpRight, Calculator, Camera, Clock, Database, FileText, Film, Home, Image, Info, Monitor, Palette, Search, Shield, Sparkles, Type } from 'lucide-react'
 import { Link } from '../lib/seo/router'
 import { CONVERSION_COUNT } from '../lib/converters/file-formats'
 import { getRecentTools, type RecentTool } from '../lib/recent-tools'
@@ -21,6 +21,10 @@ const ITEMS: NavItem[] = [
   { id: 'pdf-tools', label: 'PDF Toolkit', hint: '10 PDF tools', to: '/pdf-tools/', icon: FileText },
   { id: 'image-tools', label: 'Image Toolkit', hint: 'Compress / Crop / Mockup', to: '/image-tools/', icon: Image },
   { id: 'media-tools', label: 'Media Toolkit', hint: 'Trim / GIF / Audio', to: '/media-tools/', icon: Film },
+  { id: 'finance-tools', label: 'Finance & Calculators', hint: 'EMI / SIP / GST', to: '/finance-tools/', icon: Calculator },
+  { id: 'text-tools', label: 'Text & Writing', hint: 'Clean / Case / Slug', to: '/text-tools/', icon: Type },
+  { id: 'design-tools', label: 'Design & CSS', hint: 'Gradients / SVG', to: '/design-tools/', icon: Sparkles },
+  { id: 'data-tools', label: 'Data & Sheets', hint: 'Table / Chart / SQL', to: '/data-tools/', icon: Database },
   { id: 'tools', label: 'Developer Tools', hint: '18 utilities', to: '/tools/', icon: Palette },
   { id: 'about', label: 'About', hint: 'Local-first', to: '/about/', icon: Info },
 ]
@@ -43,6 +47,10 @@ function prefetchRoute(to: string) {
   else if (to.startsWith('/pdf-tools')) void import('./PdfSuite')
   else if (to.startsWith('/image-tools')) void import('./ImageSuite')
   else if (to.startsWith('/media-tools')) void import('./MediaSuite')
+  else if (to.startsWith('/finance-tools')) void import('./FinanceSuite')
+  else if (to.startsWith('/text-tools')) void import('./TextSuite')
+  else if (to.startsWith('/design-tools')) void import('./DesignSuite')
+  else if (to.startsWith('/data-tools')) void import('./DataSuite')
   else if (to.startsWith('/converter')) void import('./FileConverter')
   else if (to.startsWith('/about')) void import('./SeoPageView')
 }
