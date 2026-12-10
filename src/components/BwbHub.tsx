@@ -526,7 +526,7 @@ export function BwbHub() {
       id="tool-directory"
       tabIndex={-1}
       aria-label="Toolkit directory"
-      className="mx-auto flex min-h-[calc(100dvh-4.5rem)] w-full max-w-6xl flex-col px-4 sm:px-8"
+      className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col overflow-y-auto px-4 pb-4 sm:px-8 sm:pb-6 md:overflow-hidden"
     >
       <div className="relative flex flex-1 flex-col border-x border-neutral-800/70">
         {/* Top architectural dot-matrix rail */}

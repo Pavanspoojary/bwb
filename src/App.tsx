@@ -142,7 +142,7 @@ export function App() {
   const isHub = page.kind === 'home'
 
   return (
-    <div className={`relative z-10 min-h-screen overflow-x-clip text-neutral-100 ${theme === 'dark' ? 'scheme-dark' : 'scheme-light'}`}>
+    <div className={`relative z-10 text-neutral-100 ${isHub ? 'flex h-dvh flex-col overflow-hidden' : 'min-h-screen overflow-x-clip'} ${theme === 'dark' ? 'scheme-dark' : 'scheme-light'}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-brand-accent focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-ink">Skip to content</a>
       <header className="relative z-30">
         <div className={`mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 ${isHub ? 'px-4 sm:px-8' : 'px-5 sm:px-8'}`}>
@@ -194,7 +194,7 @@ export function App() {
         </Suspense>
       )}
 
-      <main id="main" className={isHub ? undefined : 'mx-auto max-w-[52rem] px-5 sm:px-8'}>
+      <main id="main" className={isHub ? 'flex min-h-0 flex-1 flex-col' : 'mx-auto max-w-[52rem] px-5 sm:px-8'}>
         <Suspense
           fallback={
             isHub ? null : (
@@ -229,9 +229,10 @@ export function App() {
         </Suspense>
       </main>
 
-      <footer className={`mx-auto text-xs text-neutral-400 ${isHub ? 'w-full max-w-6xl px-4 pb-8 sm:px-8' : 'max-w-[52rem] px-5 pb-8 pt-6 sm:px-8'}`}>
-        <div className={isHub ? 'border-x border-b border-neutral-800/70' : 'border-t border-neutral-800/70'}>
-          <div className={`grid gap-10 pb-8 pt-8 md:grid-cols-[minmax(0,1fr)_auto] ${isHub ? 'px-4 sm:px-6' : ''}`}>
+      {!isHub && (
+      <footer className="mx-auto max-w-[52rem] px-5 pb-8 pt-6 text-xs text-neutral-400 sm:px-8">
+        <div className="border-t border-neutral-800/70">
+          <div className="grid gap-10 pb-8 pt-8 md:grid-cols-[minmax(0,1fr)_auto]">
             <div className="max-w-xs space-y-2.5">
               <Link to="/" className="inline-flex items-center gap-2 text-sm font-medium tracking-[-0.02em] text-neutral-100">
                 <BwbMark />
@@ -281,6 +282,7 @@ export function App() {
           </Suspense>
         </div>
       </footer>
+      )}
     </div>
   )
 }
