@@ -1,9 +1,12 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import {
   Binary,
+  Braces,
   ChevronDown,
+  Clock,
   FileCode2,
   FileText,
+  Fingerprint,
   GitCompare,
   ImagePlus,
   KeyRound,
@@ -13,6 +16,7 @@ import {
   Regex,
   Scale,
   Scaling,
+  ScanLine,
   Text,
   Video,
 } from 'lucide-react'
@@ -29,6 +33,11 @@ const WordCounter = lazy(() => import('./tools/ProductivityTools').then((m) => (
 const ImageResizerTool = lazy(() => import('./tools/ProductivityTools').then((m) => ({ default: m.ImageResizerTool })))
 const ScreenRecorderTool = lazy(() => import('./tools/CreatorTools').then((m) => ({ default: m.ScreenRecorderTool })))
 const InvoiceGeneratorTool = lazy(() => import('./tools/CreatorTools').then((m) => ({ default: m.InvoiceGeneratorTool })))
+const QrScannerTool = lazy(() => import('./tools/ExtraDevTools').then((m) => ({ default: m.QrScannerTool })))
+const JsonToTypesTool = lazy(() => import('./tools/ExtraDevTools').then((m) => ({ default: m.JsonToTypesTool })))
+const TimestampCronTool = lazy(() => import('./tools/ExtraDevTools').then((m) => ({ default: m.TimestampCronTool })))
+const MarkdownEditorTool = lazy(() => import('./tools/ExtraDevTools').then((m) => ({ default: m.MarkdownEditorTool })))
+const UuidGeneratorTool = lazy(() => import('./tools/ExtraDevTools').then((m) => ({ default: m.UuidGeneratorTool })))
 
 export type DevToolId =
   | 'json-formatter'
@@ -36,6 +45,7 @@ export type DevToolId =
   | 'color-converter'
   | 'unit-converter'
   | 'qr-code-generator'
+  | 'qr-scanner'
   | 'diff-checker'
   | 'regex-tester'
   | 'favicon-generator'
@@ -44,6 +54,10 @@ export type DevToolId =
   | 'image-resizer'
   | 'screen-recorder'
   | 'invoice-generator'
+  | 'json-to-types'
+  | 'timestamp-cron'
+  | 'markdown-editor'
+  | 'uuid-generator'
 
 const TOOLS: {
   id: DevToolId
@@ -143,6 +157,41 @@ const TOOLS: {
     description: 'Build itemized invoices with tax and currency and download a clean PDF locally.',
     icon: FileText,
   },
+  {
+    id: 'qr-scanner',
+    label: 'QR & Barcode Scanner',
+    short: 'QR Scanner',
+    description: 'Scan QR codes and barcodes from an uploaded image or live webcam locally.',
+    icon: ScanLine,
+  },
+  {
+    id: 'json-to-types',
+    label: 'JSON to TypeScript, Zod & SQL',
+    short: 'JSON → TS',
+    description: 'Generate TypeScript interfaces, Zod schemas, or SQL tables from sample JSON.',
+    icon: Braces,
+  },
+  {
+    id: 'timestamp-cron',
+    label: 'Unix Timestamp & Cron Explainer',
+    short: 'Epoch / Cron',
+    description: 'Convert Unix timestamps to UTC/ISO/local dates and inspect 5-field cron schedules.',
+    icon: Clock,
+  },
+  {
+    id: 'markdown-editor',
+    label: 'Markdown Live Editor',
+    short: 'Markdown',
+    description: 'Write Markdown with live preview and export clean HTML or .md files.',
+    icon: FileText,
+  },
+  {
+    id: 'uuid-generator',
+    label: 'UUID, ULID & NanoID Generator',
+    short: 'UUID / ULID',
+    description: 'Generate bulk v4 UUIDs, sortable ULIDs, and NanoIDs using Web Crypto.',
+    icon: Fingerprint,
+  },
 ]
 
 const VALID_IDS = new Set<DevToolId>(TOOLS.map((t) => t.id))
@@ -230,6 +279,11 @@ export function ToolsSuite({ page }: { page?: Page }) {
           {activeTool === 'image-resizer' && <ImageResizerTool />}
           {activeTool === 'screen-recorder' && <ScreenRecorderTool />}
           {activeTool === 'invoice-generator' && <InvoiceGeneratorTool />}
+          {activeTool === 'qr-scanner' && <QrScannerTool />}
+          {activeTool === 'json-to-types' && <JsonToTypesTool />}
+          {activeTool === 'timestamp-cron' && <TimestampCronTool />}
+          {activeTool === 'markdown-editor' && <MarkdownEditorTool />}
+          {activeTool === 'uuid-generator' && <UuidGeneratorTool />}
         </Suspense>
       </div>
 
