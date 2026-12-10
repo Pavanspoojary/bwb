@@ -64,39 +64,44 @@ export function ImageMetadataViewer() {
 
 export function ImageMetadataRemover() {
   const [format, setFormat] = useState<'image/jpeg' | 'image/png' | 'image/webp'>('image/jpeg')
-  const [result, setResult] = useState<{ name: string; origSize: number; outSize: number; strippedTags: number; url: string } | null>(null)
+  const [results, setResults] = useState<Array<{ name: string; origSize: number; outSize: number; strippedTags: number; url: string }>>([])
 
   useEffect(() => {
     return () => {
-      if (result) URL.revokeObjectURL(result.url)
+      results.forEach((entry) => URL.revokeObjectURL(entry.url))
     }
-  }, [result])
+  }, [results])
 
-  const stripMetadata = async (file: File) => {
-    const meta = await inspectImageMetadata(file)
-    const img = await loadImage(file)
-    const canvas = document.createElement('canvas')
-    canvas.width = img.naturalWidth
-    canvas.height = img.naturalHeight
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    if (format === 'image/jpeg') {
-      ctx.fillStyle = '#ffffff'
-      ctx.fillRect(0, 0, canvas.width, canvas.height)
-    }
-    ctx.drawImage(img, 0, 0)
-    const blob = await canvasToBlob(canvas, format, 0.94)
-    const ext = format === 'image/png' ? 'png' : format === 'image/webp' ? 'webp' : 'jpg'
-    const base = file.name.replace(/\.[^.]+$/, '')
-    setResult((prev) => {
-      if (prev) URL.revokeObjectURL(prev.url)
-      return {
+  const stripMetadataBatch = async (files: FileList) => {
+    const list = Array.from(files)
+    const next: Array<{ name: string; origSize: number; outSize: number; strippedTags: number; url: string }> = []
+    for (const file of list) {
+      const meta = await inspectImageMetadata(file)
+      const img = await loadImage(file)
+      const canvas = document.createElement('canvas')
+      canvas.width = img.naturalWidth
+      canvas.height = img.naturalHeight
+      const ctx = canvas.getContext('2d')
+      if (!ctx) continue
+      if (format === 'image/jpeg') {
+        ctx.fillStyle = '#ffffff'
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+      }
+      ctx.drawImage(img, 0, 0)
+      const blob = await canvasToBlob(canvas, format, 0.94)
+      const ext = format === 'image/png' ? 'png' : format === 'image/webp' ? 'webp' : 'jpg'
+      const base = file.name.replace(/\.[^.]+$/, '')
+      next.push({
         name: `${base}-clean.${ext}`,
         origSize: file.size,
         outSize: blob.size,
         strippedTags: Math.max(0, meta.length - 3),
         url: URL.createObjectURL(blob),
-      }
+      })
+    }
+    setResults((prev) => {
+      prev.forEach((entry) => URL.revokeObjectURL(entry.url))
+      return next
     })
   }
 
@@ -104,10 +109,11 @@ export function ImageMetadataRemover() {
     <div className="space-y-4">
       <FileDropzone
         accept="image/*"
-        compact={!!result}
-        label={result ? 'Scrub another image' : 'Choose image to scrub'}
-        hint={result ? result.name : 'or drag and drop an image here'}
-        onFiles={(files) => { const f = files[0]; if (f) void stripMetadata(f) }}
+        multiple
+        compact={results.length > 0}
+        label={results.length > 0 ? 'Scrub more images' : 'browse'}
+        hint="Drop one or multiple images to strip EXIF & PNG metadata"
+        onFiles={(files) => void stripMetadataBatch(files)}
       />
 
       <div className="flex flex-wrap items-center gap-3">
@@ -121,18 +127,22 @@ export function ImageMetadataRemover() {
         </label>
       </div>
 
-      {result && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-neutral-800 bg-neutral-950 p-4">
-          <div>
-            <p className="text-sm font-semibold text-neutral-100">{result.name}</p>
-            <p className="font-mono text-xs text-neutral-400">
-              {formatBytes(result.origSize)} to {formatBytes(result.outSize)} · {result.strippedTags} EXIF/text tags stripped
-            </p>
-          </div>
-          <a href={result.url} download={result.name} className={PRIMARY_BTN}>
-            <Download className="size-3.5" aria-hidden="true" />
-            <span>Download Clean Image</span>
-          </a>
+      {results.length > 0 && (
+        <div className="divide-y divide-neutral-800 rounded-xl border border-neutral-800 bg-neutral-950">
+          {results.map((result, idx) => (
+            <div key={`${result.name}-${idx}`} className="flex flex-wrap items-center justify-between gap-4 p-4">
+              <div>
+                <p className="text-sm font-semibold text-neutral-100">{result.name}</p>
+                <p className="font-mono text-xs text-neutral-400">
+                  {formatBytes(result.origSize)} to {formatBytes(result.outSize)} · {result.strippedTags} EXIF/text tags stripped
+                </p>
+              </div>
+              <a href={result.url} download={result.name} className={PRIMARY_BTN}>
+                <Download className="size-3.5" aria-hidden="true" />
+                <span>Download Clean Image</span>
+              </a>
+            </div>
+          ))}
         </div>
       )}
     </div>

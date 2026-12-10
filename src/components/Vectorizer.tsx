@@ -3,6 +3,7 @@ import { Download, ImagePlus, LockKeyhole } from 'lucide-react'
 import type { TraceOptions, VectorFormat } from '../lib/converters/vector-trace'
 import type { VectorRequest } from '../lib/converters/vector.worker'
 import type { Page } from '../lib/seo/pages'
+import { BatchDropCallout } from './FileDropzone'
 
 const PRESETS = {
   General: { mode: 'color', colors: 8, curve: 1, detail: 8, threshold: 128 },
@@ -195,6 +196,7 @@ export function Vectorizer({ page }: { page: Page }) {
 
       <form onSubmit={traceBatch} className="rounded-2xl border border-neutral-700 bg-converter-surface p-4 sm:p-6">
         <fieldset disabled={busy || zipping} className="min-w-0 space-y-5 disabled:opacity-75">
+          {files.length === 0 && <BatchDropCallout text="Drop up to 20 images at once" />}
           <div
             className={`rounded-xl border border-dashed p-5 text-center sm:p-7 ${dragging ? 'border-brand-accent bg-neutral-800' : 'border-neutral-600 bg-converter-ground'}`}
             onDragOver={(event) => { event.preventDefault(); if (!busy && !zipping) setDragging(true) }}
