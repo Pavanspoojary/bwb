@@ -584,7 +584,7 @@ export function SignPdfTool() {
 
       {error && <p role="alert" className="text-xs text-rose-400">{error}</p>}
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className={thumbs[pageIdx] ? 'grid gap-4 md:grid-cols-2' : 'mx-auto w-full max-w-md'}>
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs text-neutral-400">
             <span>Draw your signature</span>
