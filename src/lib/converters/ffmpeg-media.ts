@@ -100,3 +100,37 @@ export async function convertWithFfmpeg(file: File, target: MediaOutput, quality
     ffmpeg.terminate()
   }
 }
+
+export async function runFfmpegJob(
+  file: File,
+  outputName: string,
+  mime: string,
+  buildArgs: (input: string, output: string) => string[],
+): Promise<Blob> {
+  if (file.size > 128 * 1024 * 1024) throw new Error('Software media processing supports files up to 128 MB.')
+  const ffmpeg = new FFmpeg()
+  const input = 'input'
+  let diagnostic = ''
+  ffmpeg.on('log', ({ message }) => {
+    diagnostic = (diagnostic + '\n' + message).slice(-2048)
+  })
+  try {
+    await ffmpeg.load({
+      classWorkerURL: new URL(classWorkerURL, location.href).href,
+      coreURL: new URL(coreURL, location.href).href,
+      wasmURL: new URL(wasmURL, location.href).href,
+    }, { signal: AbortSignal.timeout(45_000) })
+    await ffmpeg.writeFile(input, new Uint8Array(await file.arrayBuffer()))
+    const base = ['-hide_banner', '-nostats', '-loglevel', 'error', '-protocol_whitelist', 'file', '-format_whitelist', INPUT_FORMATS, '-i', input, '-map_metadata', '-1', '-map_chapters', '-1']
+    const code = await ffmpeg.exec([...base, ...buildArgs(input, outputName), '-threads', '1', outputName], 180_000, { signal: AbortSignal.timeout(185_000) })
+    if (code !== 0) {
+      const line = diagnostic.trim().split('\n')[0]
+      throw new Error(line || 'Media processing failed before completion.')
+    }
+    const data = await ffmpeg.readFile(outputName)
+    if (typeof data === 'string' || !data.length) throw new Error('Processing produced no output.')
+    return new Blob([data as Uint8Array<ArrayBuffer>], { type: mime })
+  } finally {
+    ffmpeg.terminate()
+  }
+}
