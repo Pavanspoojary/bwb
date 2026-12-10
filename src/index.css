@@ -159,6 +159,15 @@ select:not([multiple]):not([size]):not(:disabled) {
   animation: bwb-faq-swap 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.bwb-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.bwb-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 body::before {
   content: "";
   position: fixed;
