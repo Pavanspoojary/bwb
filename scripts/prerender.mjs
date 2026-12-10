@@ -145,7 +145,7 @@ export function renderDocument(page, template, { compact = false } = {}) {
     <link rel="icon" type="image/png" sizes="96x96" href="/search-favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#1c1c1b" />
+    <meta name="theme-color" content="#0a0a0a" />
     <script>try{if(localStorage.getItem('bwb-theme')==='light'){document.documentElement.setAttribute('data-theme','light');document.documentElement.classList.remove('dark')}}catch{}</script>
     ${headHtml(head, { minimal: compact })}
     <style>${CRITICAL_CSS}</style>

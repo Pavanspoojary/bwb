@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 @theme {
-  --color-converter-ground: #1c1c1b;
-  --color-converter-surface: #252523;
+  --color-converter-ground: #0a0a0a;
+  --color-converter-surface: #131313;
   --color-brand-accent: #f4f3ef;
   --color-brand-hover: #ffffff;
-  --color-brand-ink: #1c1c1b;
+  --color-brand-ink: #0a0a0a;
   --color-brand-signal: #f4f3ef;
   --color-brand-paper: #f6f5f1;
 }
