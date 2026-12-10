@@ -1,10 +1,31 @@
 import { useEffect, useState } from 'react'
-import { ChevronDown, Combine, FileStack, LockKeyhole, PenLine, Scissors } from 'lucide-react'
+import { ChevronDown, Combine, FileImage, FileOutput, FileStack, Hash, LockKeyhole, Minimize2, PenLine, Scissors, Stamp, Unlock } from 'lucide-react'
 import { Link } from '../lib/seo/router'
 import { pdfToolPath, type Page } from '../lib/seo/pages'
-import { MergePdfTool, OrganizePdfTool, SignPdfTool, SplitPdfTool } from './pdf-tools/PdfToolkit'
+import {
+  CompressPdfTool,
+  ImagesToPdfTool,
+  MergePdfTool,
+  OrganizePdfTool,
+  PageNumbersPdfTool,
+  PdfToImagesTool,
+  SignPdfTool,
+  SplitPdfTool,
+  UnlockPdfTool,
+  WatermarkPdfTool,
+} from './pdf-tools/PdfToolkit'
 
-export type PdfToolId = 'merge-pdf' | 'split-pdf' | 'organize-pdf' | 'sign-pdf'
+export type PdfToolId =
+  | 'merge-pdf'
+  | 'split-pdf'
+  | 'compress-pdf'
+  | 'organize-pdf'
+  | 'sign-pdf'
+  | 'watermark-pdf'
+  | 'page-numbers'
+  | 'unlock-pdf'
+  | 'pdf-to-jpg'
+  | 'jpg-to-pdf'
 
 const TOOLS: {
   id: PdfToolId
@@ -40,6 +61,48 @@ const TOOLS: {
     short: 'Sign PDF',
     description: 'Draw a signature and stamp it onto any PDF page locally in your browser.',
     icon: PenLine,
+  },
+  {
+    id: 'compress-pdf',
+    label: 'Compress PDF',
+    short: 'Compress',
+    description: 'Shrink PDF file size locally with Low, Balanced, or High quality presets.',
+    icon: Minimize2,
+  },
+  {
+    id: 'watermark-pdf',
+    label: 'Watermark PDF',
+    short: 'Watermark',
+    description: 'Stamp custom diagonal or horizontal text watermarks across every PDF page.',
+    icon: Stamp,
+  },
+  {
+    id: 'page-numbers',
+    label: 'Add Page Numbers',
+    short: 'Page Numbers',
+    description: 'Insert formatted page numbers (1 / N, Page 1 of N) on every page.',
+    icon: Hash,
+  },
+  {
+    id: 'unlock-pdf',
+    label: 'Unlock PDF',
+    short: 'Unlock',
+    description: 'Remove a known open password from a protected PDF locally in your browser.',
+    icon: Unlock,
+  },
+  {
+    id: 'pdf-to-jpg',
+    label: 'PDF to JPG / PNG',
+    short: 'PDF to Images',
+    description: 'Export every PDF page as crisp JPG or PNG images in a single ZIP.',
+    icon: FileOutput,
+  },
+  {
+    id: 'jpg-to-pdf',
+    label: 'JPG / PNG to PDF',
+    short: 'Images to PDF',
+    description: 'Combine multiple JPG, PNG, or WebP images into a single ordered PDF.',
+    icon: FileImage,
   },
 ]
 
@@ -116,8 +179,14 @@ export function PdfSuite({ page }: { page?: Page }) {
 
         {activeTool === 'merge-pdf' && <MergePdfTool />}
         {activeTool === 'split-pdf' && <SplitPdfTool />}
+        {activeTool === 'compress-pdf' && <CompressPdfTool />}
         {activeTool === 'organize-pdf' && <OrganizePdfTool />}
         {activeTool === 'sign-pdf' && <SignPdfTool />}
+        {activeTool === 'watermark-pdf' && <WatermarkPdfTool />}
+        {activeTool === 'page-numbers' && <PageNumbersPdfTool />}
+        {activeTool === 'unlock-pdf' && <UnlockPdfTool />}
+        {activeTool === 'pdf-to-jpg' && <PdfToImagesTool />}
+        {activeTool === 'jpg-to-pdf' && <ImagesToPdfTool />}
       </div>
 
       <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-neutral-400">
