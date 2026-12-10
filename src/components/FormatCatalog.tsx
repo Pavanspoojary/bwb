@@ -25,7 +25,10 @@ const MORE = 'mt-2 rounded-sm px-2 py-2 text-sm font-medium text-brand-signal ho
 export function FormatCatalog() {
   const [category, setCategory] = useState<FileCategory | ''>('')
   const [group, setGroup] = useState('')
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(() => {
+    if (typeof window === 'undefined') return ''
+    return new URLSearchParams(window.location.search).get('q') ?? ''
+  })
   const [pairLimit, setPairLimit] = useState(PAIR_PAGE_SIZE)
   const [formatLimit, setFormatLimit] = useState(FORMAT_PAGE_SIZE)
   const [showUnavailable, setShowUnavailable] = useState(false)
