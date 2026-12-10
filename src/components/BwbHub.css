@@ -1,10 +1,45 @@
-.bwb-hero-shell {
-  position: relative;
+.bwb-gallery {
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-neutral-600) transparent;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .bwb-card,
-  .bwb-pill {
-    transition: none !important;
+.bwb-gallery-card {
+  transition: border-color 160ms ease-out;
+}
+
+.bwb-gallery-art {
+  --illustration: #b8d5aa;
+  color: var(--illustration);
+  background: radial-gradient(ellipse at 40% 15%, color-mix(in srgb, currentColor 15%, var(--color-converter-ground)), var(--color-converter-ground) 80%);
+}
+
+.bwb-gallery-art:is([data-suite="pdf"], [data-suite="id-tools"], [data-suite="text"]) {
+  --illustration: #e1bf99;
+}
+
+.bwb-gallery-art:is([data-suite="images"], [data-suite="privacy"], [data-suite="design"]) {
+  --illustration: #c9b8eb;
+}
+
+.bwb-gallery-art:is([data-suite="media"], [data-suite="devices"], [data-suite="data"]) {
+  --illustration: #9bc9d5;
+}
+
+:root[data-theme="light"] .bwb-gallery-art {
+  color: color-mix(in srgb, var(--illustration) 27%, var(--color-neutral-100));
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 640px) {
+  .bwb-gallery-slot {
+    perspective: 850px;
+  }
+
+  .bwb-gallery-card {
+    transform: var(--card-depth, none);
+  }
+
+  .bwb-gallery-card:focus-visible {
+    transform: none;
   }
 }
