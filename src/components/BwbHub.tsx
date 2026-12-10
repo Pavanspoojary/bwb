@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeftRight,
-  ArrowUpRight,
   Calculator,
   Camera,
   Database,
@@ -441,6 +440,7 @@ const HUB_TOOLS: HubTool[] = [
 
 interface DialSector {
   id: string
+  index: string
   label: string
   suite: string
   description: string
@@ -453,6 +453,7 @@ interface DialSector {
 const DIAL_SECTORS: DialSector[] = [
   {
     id: 'converter',
+    index: '01',
     label: 'Converter',
     suite: 'All-type engine',
     description: `${CONVERSION_COUNT.toLocaleString('en-US')}+ local conversions across images, docs, media, and data.`,
@@ -468,6 +469,7 @@ const DIAL_SECTORS: DialSector[] = [
   },
   {
     id: 'pdf',
+    index: '02',
     label: 'PDF',
     suite: 'Documents',
     description: 'Merge, split, rotate, sign, and convert PDFs to PNG, Markdown, or text.',
@@ -483,6 +485,7 @@ const DIAL_SECTORS: DialSector[] = [
   },
   {
     id: 'images',
+    index: '03',
     label: 'Images',
     suite: 'Raster & Vector',
     description: 'Batch-free browser image conversion for WebP, AVIF, PNG, JPG & SVG.',
@@ -499,6 +502,7 @@ const DIAL_SECTORS: DialSector[] = [
   },
   {
     id: 'media',
+    index: '04',
     label: 'Media',
     suite: 'Video & Audio',
     description: 'Transcode MP4, MOV, WebM, GIF, MP3, WAV, FLAC & Opus in-browser.',
@@ -514,6 +518,7 @@ const DIAL_SECTORS: DialSector[] = [
   },
   {
     id: 'devices',
+    index: '05',
     label: 'Devices',
     suite: 'Hardware Diagnostics',
     description: '10 live browser tests for keyboard, mouse, mic, cam, screen & gamepad.',
@@ -529,6 +534,7 @@ const DIAL_SECTORS: DialSector[] = [
   },
   {
     id: 'id-tools',
+    index: '06',
     label: 'ID & Exam',
     suite: 'Portal Prep',
     description: 'Crop 35x45 mm photos, whiten signatures, hit 20KB/50KB & print sheets.',
@@ -544,6 +550,7 @@ const DIAL_SECTORS: DialSector[] = [
   },
   {
     id: 'privacy',
+    index: '07',
     label: 'Privacy',
     suite: 'Security & Redaction',
     description: 'Scrub EXIF, redact PDFs, blur faces, watermark & encrypt with AES-256.',
@@ -559,6 +566,7 @@ const DIAL_SECTORS: DialSector[] = [
   },
   {
     id: 'workbench',
+    index: '08',
     label: 'Dev Tools',
     suite: 'Developer Utilities',
     description: 'JSON/YAML formatter, QR generator, diff checker, regex, OKLCH & favicons.',
@@ -574,6 +582,7 @@ const DIAL_SECTORS: DialSector[] = [
   },
   {
     id: 'finance',
+    index: '09',
     label: 'Finance',
     suite: 'Calculators & Tax',
     description: 'Loan EMI, SIP & compound interest, GST/tax, and freelance hourly rates.',
@@ -589,6 +598,7 @@ const DIAL_SECTORS: DialSector[] = [
   },
   {
     id: 'text',
+    index: '10',
     label: 'Text',
     suite: 'Writing & Cleanup',
     description: 'Remove duplicates, convert case & URL slugs, Lorem Ipsum & find/replace.',
@@ -604,6 +614,7 @@ const DIAL_SECTORS: DialSector[] = [
   },
   {
     id: 'design',
+    index: '11',
     label: 'Design',
     suite: 'CSS & SVG',
     description: 'CSS gradients, glassmorphism, WCAG contrast, SVG waves & fluid clamp().',
@@ -619,6 +630,7 @@ const DIAL_SECTORS: DialSector[] = [
   },
   {
     id: 'data',
+    index: '12',
     label: 'Data',
     suite: 'Tables & Charts',
     description: 'Filterable CSV/JSON table viewer, instant SVG chart maker & SQL formatter.',
@@ -730,183 +742,12 @@ function scoreSearchEntry(entry: SearchEntry, q: string, tokens: string[]): numb
   return 0
 }
 
-function SuiteVisual({ id }: { id: string }) {
-  switch (id) {
-    case 'converter':
-      return (
-        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full" aria-hidden="true">
-          <rect x="18" y="24" width="48" height="62" rx="4" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.2" />
-          <rect x="94" y="24" width="48" height="62" rx="4" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.2" fill="currentColor" fillOpacity="0.06" />
-          <path d="M70 48H90M85 43L90 48L85 53" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M90 62H70M75 57L70 62L75 67" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M28 42H54M28 52H48M104 42H130M104 52H124" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.2" strokeLinecap="round" />
-        </svg>
-      )
-    case 'pdf':
-      return (
-        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full" aria-hidden="true">
-          <rect x="44" y="16" width="60" height="74" rx="3" stroke="currentColor" strokeOpacity="0.28" strokeWidth="1.2" />
-          <rect x="54" y="22" width="60" height="74" rx="3" stroke="currentColor" strokeOpacity="0.8" strokeWidth="1.2" fill="var(--color-converter-surface)" />
-          <path d="M66 40H102M66 50H102M66 60H90" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.3" strokeLinecap="round" />
-          <path d="M66 76C74 70 82 82 94 74" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-      )
-    case 'images':
-      return (
-        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full" aria-hidden="true">
-          <rect x="28" y="18" width="104" height="74" rx="3" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.2" />
-          <path d="M40 78L66 50L84 68L100 54L122 78" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.4" strokeLinejoin="round" />
-          <circle cx="54" cy="38" r="7" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.3" />
-          <path d="M24 28V14H38M122 14H136V28M24 82V96H38M122 96H136V82" stroke="currentColor" strokeOpacity="0.75" strokeWidth="1.3" />
-        </svg>
-      )
-    case 'media':
-      return (
-        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full" aria-hidden="true">
-          <rect x="22" y="22" width="116" height="66" rx="4" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.2" />
-          {[36, 46, 56, 66, 76, 86, 96, 106, 116, 124].map((x, idx) => {
-            const h = [14, 28, 40, 22, 46, 34, 18, 38, 24, 16][idx]
-            return <rect key={x} x={x} y={55 - h / 2} width="3.5" height={h} rx="1.75" fill="currentColor" fillOpacity={idx === 4 ? 0.95 : 0.45} />
-          })}
-        </svg>
-      )
-    case 'devices':
-      return (
-        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full" aria-hidden="true">
-          {[0, 1, 2, 3].map((c) =>
-            [0, 1, 2].map((r) => (
-              <rect
-                key={`${c}-${r}`}
-                x={30 + c * 26}
-                y={22 + r * 24}
-                width="20"
-                height="18"
-                rx="3"
-                stroke="currentColor"
-                strokeOpacity={c === 1 && r === 1 ? 0.95 : 0.35}
-                fill="currentColor"
-                fillOpacity={c === 1 && r === 1 ? 0.2 : 0.03}
-                strokeWidth="1.2"
-              />
-            )),
-          )}
-        </svg>
-      )
-    case 'id-tools':
-      return (
-        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full" aria-hidden="true">
-          <rect x="52" y="16" width="56" height="78" rx="4" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.2" />
-          <circle cx="80" cy="44" r="11" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.3" />
-          <path d="M62 76C65 65 95 65 98 76" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.3" strokeLinecap="round" />
-          <path d="M44 26H52M44 84H52M108 26H116M108 84H116" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.1" />
-        </svg>
-      )
-    case 'privacy':
-      return (
-        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full" aria-hidden="true">
-          <path d="M80 16L116 30V56C116 76 100 90 80 96C60 90 44 76 44 56V30L80 16Z" stroke="currentColor" strokeOpacity="0.65" strokeWidth="1.3" fill="currentColor" fillOpacity="0.05" />
-          <rect x="66" y="48" width="28" height="20" rx="3" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.3" />
-          <path d="M72 48V42C72 37.6 75.6 34 80 34C84.4 34 88 37.6 88 42V48" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.3" />
-        </svg>
-      )
-    case 'workbench':
-      return (
-        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full" aria-hidden="true">
-          <rect x="24" y="20" width="112" height="70" rx="4" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.2" />
-          <path d="M56 44L42 55L56 66M104 44L118 55L104 66M86 38L74 72" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      )
-    case 'finance':
-      return (
-        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full" aria-hidden="true">
-          <path d="M24 84H136" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.2" />
-          <path d="M28 78C56 76 74 62 96 42C110 30 122 24 134 22" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.7" strokeLinecap="round" />
-          <circle cx="96" cy="42" r="3.5" fill="currentColor" />
-          <circle cx="134" cy="22" r="3.5" fill="currentColor" />
-        </svg>
-      )
-    case 'text':
-      return (
-        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full" aria-hidden="true">
-          <path d="M36 74L52 32L68 74M41 62H63" stroke="currentColor" strokeOpacity="0.9" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M84 40H126M84 54H120M84 68H110" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.4" strokeLinecap="round" />
-        </svg>
-      )
-    case 'design':
-      return (
-        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full" aria-hidden="true">
-          <circle cx="66" cy="55" r="24" stroke="currentColor" strokeOpacity="0.5" strokeWidth="1.3" />
-          <circle cx="94" cy="55" r="24" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.3" fill="currentColor" fillOpacity="0.06" />
-          <rect x="64" y="29" width="4" height="4" fill="currentColor" />
-          <rect x="92" y="77" width="4" height="4" fill="currentColor" />
-        </svg>
-      )
-    default:
-      return (
-        <svg viewBox="0 0 160 110" fill="none" className="h-full w-full" aria-hidden="true">
-          <rect x="28" y="64" width="16" height="24" rx="2" fill="currentColor" fillOpacity="0.3" />
-          <rect x="54" y="46" width="16" height="42" rx="2" fill="currentColor" fillOpacity="0.5" />
-          <rect x="80" y="30" width="16" height="58" rx="2" fill="currentColor" fillOpacity="0.85" />
-          <rect x="106" y="42" width="16" height="46" rx="2" fill="currentColor" fillOpacity="0.6" />
-        </svg>
-      )
-  }
-}
-
 export function BwbHub() {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
   const searchRef = useRef<HTMLInputElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const gridRef = useRef<HTMLUListElement>(null)
-
-  useEffect(() => {
-    const scroller = scrollRef.current
-    const grid = gridRef.current
-    if (!scroller || !grid) return
-    const motion = window.matchMedia('(prefers-reduced-motion: no-preference) and (min-width: 640px)')
-    const slots = Array.from(grid.querySelectorAll<HTMLElement>('.bwb-gallery-slot'))
-    let frame = 0
-
-    const update = () => {
-      frame = 0
-      const viewport = scroller.getBoundingClientRect()
-      const halfHeight = viewport.height / 2
-      const center = viewport.top + halfHeight
-      const distances = slots.map((slot) => {
-        const bounds = slot.getBoundingClientRect()
-        return (bounds.top + bounds.height / 2 - center) / Math.max(1, halfHeight)
-      })
-
-      for (const [index, slot] of slots.entries()) {
-        const distance = distances[index]
-        const edge = Math.min(1, Math.max(0, (Math.abs(distance) - 0.58) / 0.55))
-        const depth = edge * edge
-        const tilt = Math.sign(distance) * depth * 13
-        slot.style.setProperty('--card-depth', `translateZ(${-depth * 32}px) rotateX(${tilt}deg)`)
-      }
-    }
-
-    const schedule = () => {
-      if (motion.matches && !frame) frame = window.requestAnimationFrame(update)
-    }
-
-    const observer = new ResizeObserver(schedule)
-    observer.observe(scroller)
-    observer.observe(grid)
-    scroller.addEventListener('scroll', schedule, { passive: true })
-    motion.addEventListener('change', schedule)
-    schedule()
-
-    return () => {
-      observer.disconnect()
-      scroller.removeEventListener('scroll', schedule)
-      motion.removeEventListener('change', schedule)
-      window.cancelAnimationFrame(frame)
-    }
-  }, [])
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -991,136 +832,161 @@ export function BwbHub() {
       aria-label="Toolkit directory"
       className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-4 sm:px-8"
     >
-      <div className="relative flex min-h-0 flex-1 flex-col border-x border-neutral-800/70">
-        <header className="relative z-20 shrink-0 px-4 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-7">
-          <RailCrosshairs />
-          <div className="mx-auto flex w-full max-w-[44rem] flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <h1 className="text-2xl font-semibold tracking-[-0.04em] text-neutral-100 sm:text-3xl">Browser tools</h1>
-              <p className="mt-1.5 text-xs leading-relaxed text-neutral-400 sm:text-sm">Free tools. Your files stay on your device.</p>
-            </div>
-            <div ref={boxRef} className="relative w-full lg:w-72">
-              <label className="flex w-full items-center gap-2.5 rounded-lg border border-neutral-700 bg-converter-surface px-3.5 py-3 text-neutral-300 transition-colors focus-within:border-neutral-400 focus-within:bg-neutral-900">
-                <Search className="size-4 shrink-0 text-neutral-300" aria-hidden="true" />
-                <span className="sr-only">Search all tools</span>
-                <input
-                  ref={searchRef}
-                  type="search"
-                  value={query}
-                  onFocus={() => setOpen(true)}
-                  onChange={(e) => {
-                    setQuery(e.target.value)
-                    setOpen(true)
-                  }}
-                  onKeyDown={(e) => {
-                    if (!searchResults.length) return
-                    if (e.key === 'ArrowDown') {
-                      e.preventDefault()
-                      setActiveIndex((i) => (i + 1) % searchResults.length)
-                    } else if (e.key === 'ArrowUp') {
-                      e.preventDefault()
-                      setActiveIndex((i) => (i - 1 + searchResults.length) % searchResults.length)
-                    } else if (e.key === 'Enter') {
-                      e.preventDefault()
-                      const target = searchResults[activeIndex] ?? searchResults[0]
-                      if (target) {
-                        setQuery('')
-                        setOpen(false)
-                        navigate(target.to)
-                      }
-                    }
-                  }}
-                  placeholder="Search tools or conversions"
-                  aria-keyshortcuts="Meta+K Control+K"
-                  className="w-full min-w-0 bg-transparent text-xs text-neutral-100 placeholder:text-neutral-400 focus-visible:outline-none sm:text-sm [&::-webkit-search-cancel-button]:hidden"
-                />
-                {query ? (
-                  <button
-                    type="button"
-                    aria-label="Clear search"
-                    onClick={() => {
-                      setQuery('')
-                      searchRef.current?.focus()
-                    }}
-                    className="rounded-full p-0.5 text-neutral-400 hover:text-white"
-                  >
-                    <X className="size-3.5" aria-hidden="true" />
-                  </button>
-                ) : (
-                  <kbd className="hidden shrink-0 rounded border border-neutral-700 bg-neutral-950/70 px-1.5 py-0.5 font-mono text-[10px] text-neutral-300 sm:inline-block">⌘K</kbd>
-                )}
-              </label>
-
-              {open && query.trim() !== '' && (
-                <div className="bwb-enter absolute left-0 right-0 top-full z-30 mt-2 max-h-[min(44dvh,20rem)] overflow-auto rounded-xl border border-neutral-800 bg-converter-surface p-1.5 shadow-2xl">
-                  {searchResults.length > 0 ? (
-                    <ul className="divide-y divide-neutral-800/40">
-                      {searchResults.map((tool, idx) => (
-                        <li key={tool.to}>
-                          <Link
-                            to={tool.to}
-                            onMouseEnter={() => setActiveIndex(idx)}
-                            onClick={() => {
-                              setQuery('')
-                              setOpen(false)
-                            }}
-                            className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-xs transition-colors ${
-                              idx === activeIndex ? 'bg-neutral-900 text-neutral-100' : 'text-neutral-200 hover:bg-neutral-900/70'
-                            }`}
-                          >
-                            <span className="truncate font-medium">{tool.title}</span>
-                            <span className="shrink-0 text-[11px] text-neutral-500">{tool.category}</span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="px-3 py-2.5 text-xs text-neutral-400">No matching tools or conversions.</p>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        </header>
-
-        <div className="relative flex min-h-0 flex-1 flex-col">
+      <div className="relative flex flex-1 flex-col border-x border-neutral-800/70">
+        {/* Top architectural dot-matrix rail */}
+        <div className="relative">
           <RailCrosshairs />
           <div
-            ref={scrollRef}
-            tabIndex={0}
-            role="region"
-            aria-label="Tool categories"
-            className="bwb-gallery min-h-0 flex-1 overflow-y-auto px-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-signal sm:px-7"
-          >
-            <ul ref={gridRef} className="relative mx-auto grid max-w-[44rem] grid-cols-2 gap-3 py-4 sm:gap-5 sm:py-6">
-              {DIAL_SECTORS.map(({ id, label, suite, to }) => (
-                <li key={id} className="bwb-gallery-slot min-w-0">
-                  <Link
-                    to={to}
-                    onMouseEnter={() => prefetchSuite(to)}
-                    onFocus={() => prefetchSuite(to)}
-                    className="bwb-gallery-card group flex h-full flex-col rounded-xl border border-neutral-800 bg-converter-surface p-2 text-left hover:border-neutral-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-signal sm:p-3"
-                  >
-                    <div data-suite={id} className="bwb-gallery-art flex aspect-[8/5] items-center justify-center overflow-hidden rounded-lg" aria-hidden="true">
-                      <div className="h-full w-[78%]">
-                        <SuiteVisual id={id} />
-                      </div>
+            aria-hidden="true"
+            style={{
+              backgroundImage: 'radial-gradient(currentColor 0.85px, transparent 0.85px)',
+              backgroundSize: '8px 8px',
+            }}
+            className="pointer-events-none absolute inset-0 text-neutral-500/20"
+          />
+          <div className="relative flex items-center justify-between px-4 py-2.5 text-[11px] tracking-[0.06em] text-neutral-400 sm:px-6">
+            <span>Free tools. No subscriptions. Your files stay yours.</span>
+            <span className="hidden uppercase tracking-[0.14em] text-neutral-500 sm:inline">Zero uploads</span>
+          </div>
+        </div>
+
+        {/* Centered suite cards */}
+        <div className="relative flex flex-1 flex-col items-center justify-center px-4 py-4 sm:px-8 sm:py-6">
+          <RailCrosshairs />
+          <div className="bwb-enter mb-4 text-center sm:mb-6">
+            <h1 className="text-[clamp(1.6rem,3.2vw,2.45rem)] font-medium leading-[1.08] tracking-[-0.035em] text-neutral-100">
+              Your browser. Your toolkit.
+            </h1>
+            <p className="mt-1.5 text-xs text-neutral-400 sm:text-sm">
+              Zero uploads, zero accounts — pick a suite below.
+            </p>
+          </div>
+
+          <div className="grid w-full max-w-4xl grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+            {DIAL_SECTORS.map((sector, idx) => {
+              const Icon = sector.icon
+              return (
+                <Link
+                  key={sector.id}
+                  to={sector.to}
+                  onMouseEnter={() => prefetchSuite(sector.to)}
+                  onFocus={() => prefetchSuite(sector.to)}
+                  style={{ animationDelay: `${45 + idx * 22}ms` }}
+                  className="bwb-card-enter group flex flex-col items-center justify-center rounded-xl border border-neutral-800/80 bg-converter-surface/45 px-3 py-3 text-center transition-[border-color,background-color,transform] duration-150 hover:-translate-y-0.5 hover:border-neutral-600/80 hover:bg-converter-surface active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal sm:px-4 sm:py-4"
+                >
+                  <Icon
+                    className="size-4 text-neutral-400 transition-[color,transform] duration-150 group-hover:-translate-y-0.5 group-hover:text-brand-signal"
+                    strokeWidth={1.7}
+                    aria-hidden="true"
+                  />
+                  <div className="mt-2">
+                    <div className="text-sm font-medium tracking-[-0.015em] text-neutral-100">
+                      {sector.label}
                     </div>
-                    <div className="flex items-start justify-between gap-2 px-1 pb-1 pt-3 sm:px-2 sm:pb-2 sm:pt-4">
-                      <div className="min-w-0">
-                        <div className="text-[15px] font-semibold leading-tight tracking-[-0.025em] text-neutral-100 sm:text-xl">{label}</div>
-                        <div className="mt-1 text-[11px] leading-snug text-neutral-400 sm:text-sm">{suite}</div>
-                      </div>
-                      <ArrowUpRight className="size-4 shrink-0 text-neutral-400 group-hover:text-brand-signal sm:size-5" strokeWidth={1.6} aria-hidden="true" />
+                    <div className="mt-0.5 text-[11px] text-neutral-400">
+                      {sector.suite}
                     </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                  </div>
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* Bottom architectural search rail */}
+        <div className="relative px-4 py-4 sm:px-6">
+          <RailCrosshairs />
+          <Crosshair className="-bottom-[5.5px] -left-[5.5px]" />
+          <Crosshair className="-bottom-[5.5px] -right-[5.5px]" />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-px left-1/2 h-px w-screen -translate-x-1/2 bg-neutral-800/70"
+          />
+
+          <div ref={boxRef} className="relative mx-auto w-full max-w-md">
+            <label className="flex w-full items-center gap-2.5 rounded-full border border-neutral-600/75 bg-neutral-900/95 px-4 py-2.5 text-neutral-300 backdrop-blur-md transition-colors focus-within:border-neutral-400 focus-within:bg-neutral-900">
+              <Search className="size-4 shrink-0 text-neutral-300" aria-hidden="true" />
+              <span className="sr-only">Search all tools</span>
+              <input
+                ref={searchRef}
+                type="search"
+                value={query}
+                onFocus={() => setOpen(true)}
+                onChange={(e) => {
+                  setQuery(e.target.value)
+                  setOpen(true)
+                }}
+                onKeyDown={(e) => {
+                  if (!searchResults.length) return
+                  if (e.key === 'ArrowDown') {
+                    e.preventDefault()
+                    setActiveIndex((i) => (i + 1) % searchResults.length)
+                  } else if (e.key === 'ArrowUp') {
+                    e.preventDefault()
+                    setActiveIndex((i) => (i - 1 + searchResults.length) % searchResults.length)
+                  } else if (e.key === 'Enter') {
+                    e.preventDefault()
+                    const target = searchResults[activeIndex] ?? searchResults[0]
+                    if (target) {
+                      setQuery('')
+                      setOpen(false)
+                      navigate(target.to)
+                    }
+                  }
+                }}
+                placeholder="Search tools, PDFs, or conversions (e.g. jpg to png)..."
+                aria-keyshortcuts="Meta+K Control+K"
+                className="w-full min-w-0 bg-transparent text-xs text-neutral-100 placeholder:text-neutral-400 focus-visible:outline-none sm:text-sm [&::-webkit-search-cancel-button]:hidden"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setQuery('')
+                    searchRef.current?.focus()
+                  }}
+                  className="rounded-full p-0.5 text-neutral-400 hover:text-white"
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                </button>
+              ) : (
+                <kbd className="hidden shrink-0 rounded border border-neutral-700 bg-neutral-950/70 px-1.5 py-0.5 font-mono text-[10px] text-neutral-300 sm:inline-block">⌘K</kbd>
+              )}
+            </label>
+
+            {open && query.trim() !== '' && (
+              <div className="bwb-enter absolute bottom-full left-0 right-0 z-20 mb-2 overflow-hidden rounded-2xl border border-neutral-800 bg-converter-surface p-1.5 shadow-2xl">
+                {searchResults.length > 0 ? (
+                  <ul className="divide-y divide-neutral-800/40">
+                    {searchResults.map((tool, idx) => (
+                      <li key={tool.to}>
+                        <Link
+                          to={tool.to}
+                          onMouseEnter={() => setActiveIndex(idx)}
+                          onClick={() => {
+                            setQuery('')
+                            setOpen(false)
+                          }}
+                          className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-xs transition-colors ${
+                            idx === activeIndex ? 'bg-neutral-900 text-white' : 'text-neutral-200 hover:bg-neutral-900/70'
+                          }`}
+                        >
+                          <span className="truncate font-medium">{tool.title}</span>
+                          <span className="shrink-0 text-[11px] text-neutral-500">{tool.category}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="px-3 py-2.5 text-xs text-neutral-400">No matching tools or conversions.</p>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>
-      <div aria-hidden="true" className="h-3 shrink-0 border-x border-t border-neutral-800/70 sm:h-4" />
+      <div aria-hidden="true" className="h-4 shrink-0 border-x border-neutral-800/70 sm:h-6" />
     </section>
   )
 }
