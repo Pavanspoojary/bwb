@@ -669,29 +669,6 @@ function prefetchSuite(to: string) {
   }
 }
 
-function Crosshair({ className }: { className: string }) {
-  return (
-    <span aria-hidden="true" className={`pointer-events-none absolute z-20 text-neutral-600/80 ${className}`}>
-      <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
-        <path d="M5.5 0V11M0 5.5H11" stroke="currentColor" strokeWidth="1" />
-      </svg>
-    </span>
-  )
-}
-
-function RailCrosshairs() {
-  return (
-    <>
-      <Crosshair className="-left-[5.5px] -top-[5.5px]" />
-      <Crosshair className="-right-[5.5px] -top-[5.5px]" />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-px left-1/2 h-px w-screen -translate-x-1/2 bg-neutral-800/70"
-      />
-    </>
-  )
-}
-
 interface SearchEntry {
   id: string
   title: string
@@ -845,29 +822,11 @@ export function BwbHub() {
       id="tool-directory"
       tabIndex={-1}
       aria-label="Toolkit directory"
-      className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-4 sm:px-8"
+      className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col px-4 sm:px-8"
     >
-      <div className="relative flex flex-1 flex-col border-x border-neutral-800/70">
-        {/* Top architectural dot-matrix rail */}
-        <div className="relative">
-          <RailCrosshairs />
-          <div
-            aria-hidden="true"
-            style={{
-              backgroundImage: 'radial-gradient(currentColor 0.85px, transparent 0.85px)',
-              backgroundSize: '8px 8px',
-            }}
-            className="pointer-events-none absolute inset-0 text-neutral-500/20"
-          />
-          <div className="relative flex items-center justify-between px-4 py-2.5 text-[11px] tracking-[0.06em] text-neutral-400 sm:px-6">
-            <span>Free tools. No subscriptions. Your files stay yours.</span>
-            <span className="hidden uppercase tracking-[0.14em] text-neutral-500 sm:inline">Zero uploads</span>
-          </div>
-        </div>
-
+      <div className="relative flex flex-1 flex-col">
         {/* Centered suite cards */}
         <div className="relative flex flex-1 flex-col items-center justify-center px-4 py-4 sm:px-8 sm:py-6">
-          <RailCrosshairs />
           <div className="bwb-enter mb-4 text-center sm:mb-6">
             <h1 className="text-[clamp(1.6rem,3.2vw,2.45rem)] font-medium leading-[1.08] tracking-[-0.035em] text-neutral-100">
               Your browser. Your toolkit.
@@ -908,15 +867,8 @@ export function BwbHub() {
           </div>
         </div>
 
-        {/* Bottom architectural search rail */}
+        {/* Bottom search rail */}
         <div className="relative px-4 py-4 sm:px-6">
-          <RailCrosshairs />
-          <Crosshair className="-bottom-[5.5px] -left-[5.5px]" />
-          <Crosshair className="-bottom-[5.5px] -right-[5.5px]" />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-px left-1/2 h-px w-screen -translate-x-1/2 bg-neutral-800/70"
-          />
 
           <div
             ref={boxRef}
@@ -1078,7 +1030,7 @@ export function BwbHub() {
           </div>
         </div>
       </div>
-      <div aria-hidden="true" className="h-4 shrink-0 border-x border-neutral-800/70 sm:h-6" />
+      <div aria-hidden="true" className="h-4 shrink-0 sm:h-6" />
     </section>
   )
 }
