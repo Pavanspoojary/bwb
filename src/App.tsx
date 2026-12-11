@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { Check, ChevronDown, LockKeyhole, Menu, Moon, Share2, Sun } from 'lucide-react'
 import { BwbHub } from './components/BwbHub'
+import { SideAdRails } from './components/SideAdRails'
 import { applyHead, headFor } from './lib/seo/meta'
 import { usePathname, Link, navigate } from './lib/seo/router'
 import { pageFor } from './lib/seo/pages'
@@ -194,7 +195,7 @@ export function App() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-brand-accent focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-ink">Skip to content</a>
       <header className="relative z-30">
         <div className={`mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 ${isHub ? 'px-4 sm:px-8' : 'px-5 sm:px-8'}`}>
-          <div className={isHub ? 'flex h-full w-full items-center justify-between border-x border-neutral-800/70 px-4 sm:px-6' : 'flex h-full w-full items-center justify-between'}>
+          <div className="flex h-full w-full items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5 rounded text-[13.5px] font-medium tracking-[-0.02em] text-neutral-100">
             <BwbMark />
             <span className="sr-only min-[360px]:not-sr-only">builtwhilebroke</span>
@@ -255,7 +256,7 @@ export function App() {
         </Suspense>
       )}
 
-      <main id="main" key={isHub ? 'hub' : page.kind} className={isHub ? 'flex min-h-0 flex-1 flex-col' : 'bwb-enter mx-auto max-w-[52rem] px-5 sm:px-8'}>
+      <main id="main" key={isHub ? 'hub' : page.kind} className={isHub ? 'mx-auto flex min-h-0 w-full flex-1 flex-col lg:max-w-[calc(100vw-276px)] xl:max-w-none' : 'bwb-enter mx-auto max-w-[52rem] px-5 sm:px-8 lg:max-w-[min(52rem,calc(100vw-276px))] xl:max-w-[52rem]'}>
         <Suspense
           fallback={
             isHub ? null : (
@@ -301,6 +302,8 @@ export function App() {
           )}
         </Suspense>
       </main>
+
+      <SideAdRails />
 
       {!isHub && (
       <footer className="mx-auto max-w-[52rem] px-5 pb-8 pt-6 text-xs text-neutral-400 sm:px-8">
