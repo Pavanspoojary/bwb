@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, ChevronDown, Download, GripVertical, Link2, LoaderCircle, RotateCcw, Upload, X } from 'lucide-react'
+import { Check, ChevronDown, Download, GripVertical, Link2, LoaderCircle, Mic, Paperclip, Pause, Play, RotateCcw, Upload, X } from 'lucide-react'
 import { Link } from '../lib/seo/router'
 import { BatchDropCallout } from './FileDropzone'
 import { convertFile, type FileOptions } from '../lib/converters/convert-file'
@@ -16,11 +16,105 @@ interface QueueItem {
   file: File
   source: string
   category?: FileCategory
+  thumbUrl?: string
   /** Targets this file can actually reach in this browser. */
   outputs: string[]
   target: string
   result?: { url: string; name: string; size: number }
   error?: string
+}
+
+function formatDuration(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return '0:00'
+  const mins = Math.floor(seconds / 60)
+  const secs = Math.floor(seconds % 60)
+  return `${mins}:${secs.toString().padStart(2, '0')}`
+}
+
+function AudioRowPlayer({ file }: { file: File }) {
+  const audioRef = useRef<HTMLAudioElement>(null)
+  const [src, setSrc] = useState('')
+  const [playing, setPlaying] = useState(false)
+  const [current, setCurrent] = useState(0)
+  const [duration, setDuration] = useState(0)
+
+  useEffect(() => {
+    const url = URL.createObjectURL(file)
+    setSrc(url)
+    return () => {
+      URL.revokeObjectURL(url)
+    }
+  }, [file])
+
+  const seed = file.name.length * 13 + file.size
+  const bars = Array.from({ length: 28 }, (_, i) => {
+    const raw = Math.abs(Math.sin((i + 1) * 0.72 + seed * 0.03) * 0.65 + Math.cos(i * 1.35) * 0.35)
+    return Math.max(18, Math.min(100, Math.round(raw * 100)))
+  })
+  const progress = duration > 0 ? current / duration : 0
+
+  const toggle = () => {
+    const el = audioRef.current
+    if (!el) return
+    if (playing) {
+      el.pause()
+    } else {
+      void el.play()
+    }
+  }
+
+  return (
+    <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
+      <audio
+        ref={audioRef}
+        src={src || undefined}
+        preload="metadata"
+        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
+        onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime)}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => { setPlaying(false); setCurrent(0) }}
+      />
+      <span className="tabular-nums text-xs text-neutral-400">{formatDuration(current)}</span>
+      <div
+        role="slider"
+        tabIndex={0}
+        aria-label={`Seek ${file.name}`}
+        aria-valuemin={0}
+        aria-valuemax={Math.round(duration)}
+        aria-valuenow={Math.round(current)}
+        onClick={(e) => {
+          const el = audioRef.current
+          if (!el || !duration) return
+          const rect = e.currentTarget.getBoundingClientRect()
+          const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
+          el.currentTime = ratio * duration
+          setCurrent(el.currentTime)
+        }}
+        className="flex h-7 min-w-[90px] flex-1 cursor-pointer items-center gap-[2.5px]"
+      >
+        {bars.map((height, idx) => {
+          const active = idx / bars.length <= progress
+          return (
+            <span
+              key={idx}
+              style={{ height: `${height}%` }}
+              className={`w-[2.5px] flex-1 rounded-full transition-colors ${active ? 'bg-white' : 'bg-neutral-600/75'}`}
+            />
+          )
+        })}
+      </div>
+      <span className="tabular-nums text-xs text-neutral-400">{formatDuration(duration)}</span>
+      <button
+        type="button"
+        onClick={toggle}
+        aria-label={playing ? `Pause ${file.name}` : `Play ${file.name}`}
+        className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-neutral-950 shadow-sm transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+      >
+        {playing ? <Pause className="size-3.5 fill-current" aria-hidden="true" /> : <Play className="size-3.5 translate-x-[0.5px] fill-current" aria-hidden="true" />}
+      </button>
+    </div>
+  )
 }
 
 const CONTROL = 'rounded-lg border border-neutral-800 bg-neutral-900 px-2.5 py-1.5 text-xs text-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal'
@@ -116,11 +210,17 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
         : undefined
       const chosen = preferredTarget && available.includes(preferredTarget) ? preferredTarget : defaultTarget
       const target = chosen && available.includes(chosen) ? chosen : available[0] ?? ''
+      let thumbUrl: string | undefined
+      if (category === 'image' && file.type.startsWith('image/')) {
+        thumbUrl = URL.createObjectURL(file)
+        urls.current.add(thumbUrl)
+      }
       return {
         id: latestId.current++,
         file,
         source,
         category,
+        thumbUrl,
         outputs: source === 'jpeg' ? [...available, 'jpeg'] : available,
         target: target === 'jpeg' ? 'jpg' : target,
         error: !info
@@ -165,6 +265,10 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
     if (item.result) {
       URL.revokeObjectURL(item.result.url)
       urls.current.delete(item.result.url)
+    }
+    if (!patch && item.thumbUrl) {
+      URL.revokeObjectURL(item.thumbUrl)
+      urls.current.delete(item.thumbUrl)
     }
     setItems((current) => patch
       ? current.map((entry) => entry.id === item.id ? { ...entry, result: undefined, ...patch } : entry)
@@ -222,6 +326,10 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
         if (shouldRemove && item.result) {
           URL.revokeObjectURL(item.result.url)
           urls.current.delete(item.result.url)
+        }
+        if (shouldRemove && item.thumbUrl) {
+          URL.revokeObjectURL(item.thumbUrl)
+          urls.current.delete(item.thumbUrl)
         }
         return !shouldRemove
       }),
@@ -445,12 +553,13 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
               </button>
             </div>
 
-            <ul className="divide-y divide-neutral-800/70 rounded-xl border border-neutral-800/80 bg-neutral-900/30">
+            <ul className="space-y-2">
               {items.map((item) => {
                 const extLabel = (item.source || 'FILE').slice(0, 4).toUpperCase()
                 const isWorking = active === item.id
                 const isDragged = dragItemId === item.id
                 const isDropTarget = dragOverId === item.id && dragItemId !== null && dragItemId !== item.id
+                const isAudio = item.category === 'audio'
                 return (
                   <li
                     key={item.id}
@@ -480,9 +589,9 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
                       setDragItemId(null)
                       setDragOverId(null)
                     }}
-                    className={`flex flex-wrap items-center justify-between gap-3 px-3 py-3 transition-colors sm:flex-nowrap ${
+                    className={`flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-neutral-800/85 bg-neutral-900/55 px-3.5 py-2.5 transition-colors sm:flex-nowrap sm:gap-3 ${
                       isDragged ? 'opacity-45' : ''
-                    } ${isDropTarget ? 'bg-neutral-800/45 ring-1 ring-inset ring-brand-signal/50' : ''}`}
+                    } ${isDropTarget ? 'border-brand-signal/60 bg-neutral-800/60' : ''}`}
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
                       <button
@@ -502,10 +611,29 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
                       >
                         <GripVertical className="size-3.5" aria-hidden="true" />
                       </button>
-                      <div className="relative grid size-10 shrink-0 place-items-center rounded-xl border border-neutral-800 bg-neutral-900">
-                        <span className={`text-[10px] font-bold tracking-wider ${extBadgeColor(item.category, item.source)}`}>
-                          {extLabel}
-                        </span>
+
+                      <div className="relative grid size-9 shrink-0 place-items-center">
+                        {item.thumbUrl ? (
+                          <img
+                            src={item.thumbUrl}
+                            alt=""
+                            onError={() => updateItem(item, { thumbUrl: undefined })}
+                            className="size-9 rounded-lg border border-neutral-700/60 object-cover"
+                          />
+                        ) : isAudio ? (
+                          <span className="grid size-9 place-items-center text-neutral-400">
+                            <Mic className="size-4" aria-hidden="true" />
+                          </span>
+                        ) : item.category === 'document' || item.source === 'pdf' ? (
+                          <span className="grid size-9 place-items-center text-neutral-400">
+                            <Paperclip className="size-4" aria-hidden="true" />
+                          </span>
+                        ) : (
+                          <span className={`grid size-9 place-items-center rounded-xl border border-neutral-800 bg-neutral-900 text-[10px] font-bold tracking-wider ${extBadgeColor(item.category, item.source)}`}>
+                            {extLabel}
+                          </span>
+                        )}
+
                         {item.result && (
                           <span
                             title="Converted"
@@ -532,21 +660,28 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
                         )}
                       </div>
 
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-neutral-100" title={item.file.name}>
-                          {item.file.name}
-                        </p>
-                        {item.error ? (
-                          <p role="alert" className="truncate text-xs text-red-400" title={item.error}>
-                            {item.error}
-                          </p>
-                        ) : (
-                          <p className="truncate text-xs text-neutral-400">
-                            {formatBytes(item.file.size)}
-                            {item.result ? ` → ${formatBytes(item.result.size)}` : ''}
-                          </p>
-                        )}
-                      </div>
+                      {isAudio && !item.error ? (
+                        <AudioRowPlayer file={item.file} />
+                      ) : (
+                        <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-neutral-100" title={item.file.name}>
+                              {item.file.name}
+                            </p>
+                            {item.error && (
+                              <p role="alert" className="truncate text-xs text-red-400" title={item.error}>
+                                {item.error}
+                              </p>
+                            )}
+                          </div>
+                          {!item.error && (
+                            <span className="shrink-0 tabular-nums text-xs text-neutral-400">
+                              {formatBytes(item.file.size)}
+                              {item.result ? ` → ${formatBytes(item.result.size)}` : ''}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
