@@ -37,7 +37,7 @@
       }
     },
     {
-      "src": "^/([^.]+)$",
+      "src": "^/(?!api/)([^.]+)$",
       "has": [{ "type": "header", "key": "accept", "value": ".*text/markdown.*" }],
       "dest": "/$1/index.md",
       "headers": {
@@ -119,7 +119,7 @@
       "continue": true
     },
     {
-      "src": "^/([^/.]+(?:/[^/.]+)*)$",
+      "src": "^/(?!api/)([^/.]+(?:/[^/.]+)*)$",
       "status": 308,
       "headers": { "Location": "/$1/" }
     },
