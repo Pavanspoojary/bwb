@@ -3,6 +3,7 @@ import {
   ArrowLeftRight,
   Calculator,
   Camera,
+  Clock,
   Database,
   Gamepad2,
   Keyboard,
@@ -26,6 +27,7 @@ import {
   X,
 } from 'lucide-react'
 import { Link, navigate } from '../lib/seo/router'
+import { clearRecentTools, getRecentTools, removeRecentTool, type RecentTool } from '../lib/recent-tools'
 import { CONVERSION_COUNT, formatLabel } from '../lib/converters/file-formats'
 import {
   DATA_TOOLS_SEO,
@@ -746,8 +748,17 @@ export function BwbHub() {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
+  const [recentHoverIndex, setRecentHoverIndex] = useState(0)
+  const [recentTools, setRecentTools] = useState<RecentTool[]>(() => getRecentTools())
   const searchRef = useRef<HTMLInputElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (open) {
+      setRecentTools(getRecentTools())
+      setRecentHoverIndex(0)
+    }
+  }, [open])
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -824,6 +835,10 @@ export function BwbHub() {
   useEffect(() => {
     setActiveIndex(0)
   }, [query])
+
+  const showRecent = open && query.trim() === '' && recentTools.length > 0
+  const showResults = open && query.trim() !== ''
+  const showPopover = showRecent || showResults
 
   return (
     <section
@@ -903,9 +918,14 @@ export function BwbHub() {
             className="pointer-events-none absolute -bottom-px left-1/2 h-px w-screen -translate-x-1/2 bg-neutral-800/70"
           />
 
-          <div ref={boxRef} className="relative mx-auto w-full max-w-md">
-            <label className="flex w-full items-center gap-2.5 rounded-full border border-neutral-600/75 bg-neutral-900/95 px-4 py-2.5 text-neutral-300 backdrop-blur-md transition-colors focus-within:border-neutral-400 focus-within:bg-neutral-900">
-              <Search className="size-4 shrink-0 text-neutral-300" aria-hidden="true" />
+          <div
+            ref={boxRef}
+            className={`relative mx-auto w-full transition-[max-width] duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              open || query.trim() !== '' ? 'max-w-[440px]' : 'max-w-[300px] sm:max-w-[320px]'
+            }`}
+          >
+            <label className="flex w-full items-center gap-3 rounded-full border border-white/[0.12] bg-neutral-900/45 px-4 py-3 text-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-2xl backdrop-saturate-150 transition-[border-color,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus-within:border-white/25 focus-within:bg-neutral-900/55 focus-within:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_18px_44px_rgba(0,0,0,0.6)]">
+              <Search className="size-4 shrink-0 text-neutral-400" aria-hidden="true" />
               <span className="sr-only">Search all tools</span>
               <input
                 ref={searchRef}
@@ -934,9 +954,9 @@ export function BwbHub() {
                     }
                   }
                 }}
-                placeholder="Search tools, PDFs, or conversions (e.g. jpg to png)..."
+                placeholder="Search tools & conversions..."
                 aria-keyshortcuts="Meta+K Control+K"
-                className="w-full min-w-0 bg-transparent text-xs text-neutral-100 placeholder:text-neutral-400 focus-visible:outline-none sm:text-sm [&::-webkit-search-cancel-button]:hidden"
+                className="w-full min-w-0 bg-transparent text-sm text-neutral-100 placeholder:text-neutral-400 focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
               />
               {query ? (
                 <button
@@ -946,46 +966,115 @@ export function BwbHub() {
                     setQuery('')
                     searchRef.current?.focus()
                   }}
-                  className="rounded-full p-0.5 text-neutral-400 hover:text-white"
+                  className="rounded-full p-0.5 text-neutral-400 transition-colors hover:text-white"
                 >
                   <X className="size-3.5" aria-hidden="true" />
                 </button>
               ) : (
                 <span className="hidden shrink-0 items-center gap-1 sm:inline-flex" aria-hidden="true">
-                  <kbd className="grid size-5 place-items-center rounded-md border border-neutral-700/75 bg-neutral-800/90 font-mono text-[10px] text-neutral-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_0_#09090b,0_3px_4px_rgba(0,0,0,0.45)]">⌘</kbd>
-                  <kbd className="grid size-5 place-items-center rounded-md border border-neutral-700/75 bg-neutral-800/90 font-mono text-[10px] text-neutral-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_0_#09090b,0_3px_4px_rgba(0,0,0,0.45)]">K</kbd>
+                  <kbd className="grid size-5 place-items-center rounded-md border border-white/10 bg-white/[0.06] font-mono text-[10px] text-neutral-300">⌘</kbd>
+                  <kbd className="grid size-5 place-items-center rounded-md border border-white/10 bg-white/[0.06] font-mono text-[10px] text-neutral-300">K</kbd>
                 </span>
               )}
             </label>
 
-            {open && query.trim() !== '' && (
-              <div className="bwb-enter absolute bottom-full left-0 right-0 z-20 mb-2 overflow-hidden rounded-2xl border border-neutral-800 bg-converter-surface p-1.5 shadow-2xl">
-                {searchResults.length > 0 ? (
-                  <ul className="divide-y divide-neutral-800/40">
-                    {searchResults.map((tool, idx) => (
-                      <li key={tool.to}>
+            <div
+              aria-hidden={!showPopover}
+              className={`absolute bottom-full left-0 right-0 z-20 mb-2.5 origin-bottom overflow-hidden rounded-[24px] border border-white/[0.11] bg-neutral-900/45 p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-2xl backdrop-saturate-150 transition-[opacity,transform,filter] duration-[320ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                showPopover
+                  ? 'translate-y-0 scale-100 opacity-100 blur-0'
+                  : 'pointer-events-none translate-y-2.5 scale-[0.96] opacity-0 blur-[3px]'
+              }`}
+            >
+              {showRecent && (
+                <div key="recent" className="bwb-faq-swap">
+                  <div className="flex items-center justify-between px-3.5 py-1.5 text-xs text-neutral-400">
+                    <span>Recent</span>
+                    <button
+                      type="button"
+                      tabIndex={showPopover ? 0 : -1}
+                      onClick={() => {
+                        clearRecentTools()
+                        setRecentTools([])
+                      }}
+                      className="transition-colors hover:text-white"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                  <ul className="relative mt-0.5">
+                    <div
+                      aria-hidden="true"
+                      style={{ transform: `translateY(${Math.min(recentHoverIndex, Math.max(0, recentTools.length - 1)) * 40}px)` }}
+                      className="pointer-events-none absolute inset-x-0 top-0 h-10 rounded-full border border-white/[0.06] bg-white/[0.07] transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                    />
+                    {recentTools.map((item, idx) => (
+                      <li
+                        key={item.path}
+                        onMouseEnter={() => setRecentHoverIndex(idx)}
+                        className="relative z-10 flex h-10 items-center justify-between gap-2 rounded-full px-3.5 text-sm"
+                      >
                         <Link
-                          to={tool.to}
-                          onMouseEnter={() => setActiveIndex(idx)}
-                          onClick={() => {
-                            setQuery('')
-                            setOpen(false)
-                          }}
-                          className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-xs transition-colors ${
-                            idx === activeIndex ? 'bg-neutral-900 text-white' : 'text-neutral-200 hover:bg-neutral-900/70'
-                          }`}
+                          to={item.path}
+                          tabIndex={showPopover ? 0 : -1}
+                          onFocus={() => setRecentHoverIndex(idx)}
+                          onClick={() => setOpen(false)}
+                          className="flex min-w-0 flex-1 items-center gap-2.5 text-neutral-100"
                         >
-                          <span className="truncate font-medium">{tool.title}</span>
-                          <span className="shrink-0 text-[11px] text-neutral-500">{tool.category}</span>
+                          <Clock className="size-4 shrink-0 text-neutral-400" aria-hidden="true" />
+                          <span className="truncate">{item.label}</span>
                         </Link>
+                        <button
+                          type="button"
+                          tabIndex={showPopover ? 0 : -1}
+                          aria-label={`Remove ${item.label} from recent`}
+                          onClick={() => setRecentTools(removeRecentTool(item.path))}
+                          className="rounded-full p-0.5 text-neutral-500 transition-colors hover:text-white"
+                        >
+                          <X className="size-3.5" aria-hidden="true" />
+                        </button>
                       </li>
                     ))}
                   </ul>
-                ) : (
-                  <p className="px-3 py-2.5 text-xs text-neutral-400">No matching tools or conversions.</p>
-                )}
-              </div>
-            )}
+                </div>
+              )}
+
+              {showResults && (
+                <div key="results" className="bwb-faq-swap">
+                  {searchResults.length > 0 ? (
+                    <ul className="relative">
+                      <div
+                        aria-hidden="true"
+                        style={{ transform: `translateY(${Math.min(activeIndex, searchResults.length - 1) * 40}px)` }}
+                        className="pointer-events-none absolute inset-x-0 top-0 h-10 rounded-full border border-white/[0.06] bg-white/[0.07] transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      />
+                      {searchResults.map((tool, idx) => (
+                        <li key={tool.to} className="relative z-10">
+                          <Link
+                            to={tool.to}
+                            tabIndex={showPopover ? 0 : -1}
+                            onMouseEnter={() => setActiveIndex(idx)}
+                            onFocus={() => setActiveIndex(idx)}
+                            onClick={() => {
+                              setQuery('')
+                              setOpen(false)
+                            }}
+                            className={`flex h-10 items-center justify-between gap-3 rounded-full px-3.5 text-sm transition-colors duration-150 ${
+                              idx === activeIndex ? 'text-white' : 'text-neutral-200'
+                            }`}
+                          >
+                            <span className="truncate font-medium">{tool.title}</span>
+                            <span className="shrink-0 text-xs text-neutral-400">{tool.category}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="px-3.5 py-2.5 text-xs text-neutral-400">No matching tools or conversions.</p>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

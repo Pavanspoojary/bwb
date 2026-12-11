@@ -28,3 +28,23 @@ export function recordRecentTool(path: string, label: string) {
     // Ignore storage quota / private mode errors
   }
 }
+
+export function removeRecentTool(path: string): RecentTool[] {
+  if (typeof window === 'undefined') return []
+  try {
+    const next = getRecentTools().filter((item) => item.path !== path)
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+    return next
+  } catch {
+    return []
+  }
+}
+
+export function clearRecentTools() {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Ignore storage quota / private mode errors
+  }
+}
