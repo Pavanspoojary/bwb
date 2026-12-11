@@ -805,6 +805,36 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
           </div>
         </div>
       )}
+      {doneItems.length > 0 && !busy && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-800/70 bg-neutral-950/60 px-3.5 py-2.5 text-xs">
+          <span className="text-neutral-500">Next step:</span>
+          <div className="flex flex-wrap items-center gap-2">
+            {doneItems[0]?.target === 'pdf' ? (
+              <>
+                <Link to="/pdf-tools/compress-pdf/" className="rounded-full border border-neutral-800 px-2.5 py-1 text-neutral-300 transition-colors hover:border-neutral-700 hover:text-neutral-100">Compress PDF</Link>
+                <Link to="/pdf-tools/sign-pdf/" className="rounded-full border border-neutral-800 px-2.5 py-1 text-neutral-300 transition-colors hover:border-neutral-700 hover:text-neutral-100">Sign PDF</Link>
+                <Link to="/pdf-tools/merge-pdf/" className="rounded-full border border-neutral-800 px-2.5 py-1 text-neutral-300 transition-colors hover:border-neutral-700 hover:text-neutral-100">Merge PDF</Link>
+              </>
+            ) : ['png', 'jpeg', 'jpg', 'webp', 'avif'].includes(doneItems[0]?.target ?? '') ? (
+              <>
+                <Link to="/image-tools/" className="rounded-full border border-neutral-800 px-2.5 py-1 text-neutral-300 transition-colors hover:border-neutral-700 hover:text-neutral-100">Compress Image</Link>
+                <Link to="/privacy-tools/strip-exif/" className="rounded-full border border-neutral-800 px-2.5 py-1 text-neutral-300 transition-colors hover:border-neutral-700 hover:text-neutral-100">Strip EXIF</Link>
+                <Link to="/pdf-tools/images-to-pdf/" className="rounded-full border border-neutral-800 px-2.5 py-1 text-neutral-300 transition-colors hover:border-neutral-700 hover:text-neutral-100">Images to PDF</Link>
+              </>
+            ) : ['csv', 'json', 'xlsx', 'tsv'].includes(doneItems[0]?.target ?? '') ? (
+              <>
+                <Link to="/data-tools/" className="rounded-full border border-neutral-800 px-2.5 py-1 text-neutral-300 transition-colors hover:border-neutral-700 hover:text-neutral-100">Table Viewer</Link>
+                <Link to="/data-tools/chart-maker/" className="rounded-full border border-neutral-800 px-2.5 py-1 text-neutral-300 transition-colors hover:border-neutral-700 hover:text-neutral-100">Chart Maker</Link>
+              </>
+            ) : (
+              <>
+                <Link to="/media-tools/" className="rounded-full border border-neutral-800 px-2.5 py-1 text-neutral-300 transition-colors hover:border-neutral-700 hover:text-neutral-100">Trim Media</Link>
+                <Link to="/privacy-tools/" className="rounded-full border border-neutral-800 px-2.5 py-1 text-neutral-300 transition-colors hover:border-neutral-700 hover:text-neutral-100">Privacy Tools</Link>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </form>
   )
 }

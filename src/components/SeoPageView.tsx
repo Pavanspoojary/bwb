@@ -277,6 +277,30 @@ export function SeoPageView({ page }: { page: Page }) {
           <p className="mt-3 text-center text-xs text-neutral-500">
             Zero uploads · 100% private · No account
           </p>
+          {page.kind === 'pair' && page.links.length > 0 && (
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-1.5">
+              {reverse && (
+                <Link
+                  to={pairPath(reverse.source, reverse.target)}
+                  className="rounded-full border border-neutral-700/80 bg-neutral-900/60 px-3 py-1 text-xs font-medium text-neutral-200 transition-colors hover:border-neutral-600 hover:text-neutral-100"
+                >
+                  {formatLabel(reverse.source)} to {formatLabel(reverse.target)}
+                </Link>
+              )}
+              {page.links
+                .filter((l) => !reverse || l.href !== pairPath(reverse.source, reverse.target))
+                .slice(0, 6)
+                .map((link) => (
+                  <Link
+                    key={link.href}
+                    to={link.href}
+                    className="rounded-full border border-neutral-800/80 px-3 py-1 text-xs text-neutral-400 transition-colors hover:border-neutral-700 hover:text-neutral-200"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+            </div>
+          )}
         </div>
       )}
 
