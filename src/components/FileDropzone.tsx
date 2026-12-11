@@ -19,8 +19,8 @@ export function BatchDropCallout({ text = 'Drop multiple files at once' }: { tex
     >
       <div className="flex flex-col items-center">
         <span
-          className="-rotate-2 text-sm leading-none tracking-wide text-neutral-400"
-          style={{ fontFamily: "'Architects Daughter', cursive" }}
+          className="mb-1 -rotate-2 text-sm leading-none tracking-wide text-neutral-400"
+          style={{ fontFamily: "'Architects Daughter', 'Plus Jakarta Sans', sans-serif" }}
         >
           {text}
         </span>

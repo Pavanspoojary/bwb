@@ -128,7 +128,7 @@ export function SuiteToolNav<T extends string>({
           </svg>
           <span
             className="-rotate-2 whitespace-nowrap text-xs leading-none tracking-wide"
-            style={{ fontFamily: "'Architects Daughter', cursive" }}
+            style={{ fontFamily: "'Architects Daughter', 'Plus Jakarta Sans', sans-serif" }}
           >
             Scroll for more
           </span>

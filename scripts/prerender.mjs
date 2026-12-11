@@ -146,6 +146,9 @@ export function renderDocument(page, template, { compact = false } = {}) {
     <link rel="icon" type="image/png" sizes="96x96" href="/search-favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=Architects+Daughter&display=swap" rel="stylesheet" />
     <link rel="search" type="application/opensearchdescription+xml" title="BuiltWhileBroke" href="/opensearch.xml" />
     <link rel="alternate" type="text/markdown" href="${escapeHtml(mdUrl)}" />
     <link rel="alternate" type="text/plain" href="${SITE_URL}/llms.txt" title="LLMs.txt" />
