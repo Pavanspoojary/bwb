@@ -186,7 +186,12 @@ test('head tags carry the right structured data per page kind', () => {
   assert.ok(home.jsonLd.some((schema) => schema['@type'] === 'Organization'))
   assert.ok(home.jsonLd.some((schema) => schema['@type'] === 'WebApplication'))
   assert.ok(home.jsonLd.some((schema) => schema['@type'] === 'ItemList'))
-  assert.ok(home.jsonLd.some((schema) => schema['@type'] === 'FAQPage'))
+  assert.equal(home.jsonLd.some((schema) => schema['@type'] === 'FAQPage'), false)
+
+  const converterIndex = headFor(pageFor('/converter/'))
+  assert.ok(converterIndex.jsonLd.some((schema) => schema['@type'] === 'WebApplication'))
+  assert.ok(converterIndex.jsonLd.some((schema) => schema['@type'] === 'ItemList'))
+  assert.ok(converterIndex.jsonLd.some((schema) => schema['@type'] === 'FAQPage'))
 
   const homeHtml = headHtml(home)
   assert.match(homeHtml, /og\.png/)
