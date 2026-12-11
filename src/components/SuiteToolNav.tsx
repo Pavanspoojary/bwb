@@ -63,12 +63,12 @@ export function SuiteToolNav<T extends string>({
         : undefined
 
   return (
-    <nav aria-label={label} className="relative mx-auto w-fit max-w-[min(100%,38rem)]">
+    <nav aria-label={label} className="relative mx-auto flex w-fit max-w-full items-center justify-center gap-2">
       <div
         ref={scrollRef}
         onScroll={updateFade}
         style={maskGradient ? { maskImage: maskGradient, WebkitMaskImage: maskGradient } : undefined}
-        className="bwb-no-scrollbar flex w-full items-center gap-1.5 overflow-x-auto scroll-smooth px-4 py-0.5"
+        className="bwb-no-scrollbar flex max-w-[min(100%,38rem)] items-center gap-1.5 overflow-x-auto scroll-smooth px-4 py-0.5"
       >
         {tools.map((tool) => {
           const Icon = tool.icon
@@ -80,7 +80,7 @@ export function SuiteToolNav<T extends string>({
               aria-current={selected ? 'page' : undefined}
               className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-[color,background-color,border-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal ${
                 selected
-                  ? 'border border-neutral-700/90 bg-neutral-800/95 text-white shadow-sm'
+                  ? 'border border-neutral-700 bg-neutral-800 text-neutral-100 shadow-sm'
                   : 'border border-transparent text-neutral-400 hover:bg-neutral-900/70 hover:text-neutral-100'
               }`}
             >
@@ -109,7 +109,7 @@ export function SuiteToolNav<T extends string>({
           type="button"
           onClick={() => scrollRef.current?.scrollBy({ left: 220, behavior: 'smooth' })}
           aria-label="Scroll right for more tools"
-          className="hidden shrink-0 select-none items-center gap-1 text-neutral-400 transition-colors hover:text-neutral-200 sm:absolute sm:left-full sm:top-1/2 sm:ml-2 sm:flex sm:-translate-y-1/2"
+          className="hidden shrink-0 select-none items-center gap-1 text-neutral-400 transition-colors hover:text-neutral-200 sm:flex"
         >
           <svg viewBox="0 0 34 22" fill="none" className="size-6 shrink-0 text-neutral-400/80" aria-hidden="true">
             <path

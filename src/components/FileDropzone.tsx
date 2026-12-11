@@ -126,7 +126,7 @@ export function FileDropzone({
               <p className="text-sm text-neutral-200">
                 {dragging ? 'Release to add' : `Drop ${multiple ? 'files' : 'file'} here or `}
                 {!dragging && (
-                  <span className="font-medium text-white underline underline-offset-4 decoration-neutral-400">
+                  <span className="font-medium text-neutral-100 underline underline-offset-4 decoration-neutral-400">
                     {label}
                   </span>
                 )}
@@ -145,7 +145,7 @@ export function FileDropzone({
               ) : (
                 <>
                   {`Drop ${multiple ? 'files' : 'file'} here or `}
-                  <span className="font-medium text-white underline underline-offset-4 decoration-neutral-400">
+                  <span className="font-medium text-neutral-100 underline underline-offset-4 decoration-neutral-400">
                     {label}
                   </span>
                 </>

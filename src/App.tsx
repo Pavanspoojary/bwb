@@ -1,10 +1,11 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { Check, ChevronDown, LockKeyhole, Menu, Moon, Share2, Sun } from 'lucide-react'
 import { BwbHub } from './components/BwbHub'
+import { FaqPillCloud } from './components/FaqPillCloud'
 import { SideAdRails } from './components/SideAdRails'
 import { applyHead, headFor } from './lib/seo/meta'
 import { usePathname, Link, navigate } from './lib/seo/router'
-import { pageFor } from './lib/seo/pages'
+import { pageFor, type Faq } from './lib/seo/pages'
 import { recordRecentTool } from './lib/recent-tools'
 import { CONVERSION_COUNT } from './lib/converters/file-formats'
 
@@ -38,7 +39,7 @@ function BwbMark() {
   )
 }
 
-function ConverterHome() {
+function ConverterHome({ faqs }: { faqs: Faq[] }) {
   const [toolsOpen, setToolsOpen] = useState(() => typeof window !== 'undefined' && window.location.hash === '#tools')
 
   useEffect(() => {
@@ -78,6 +79,8 @@ function ConverterHome() {
         </summary>
         {toolsOpen && <Workbench />}
       </details>
+
+      <FaqPillCloud faqs={faqs} headingId="converter-faq" className="mt-8 pt-6" />
     </>
   )
 }
@@ -191,7 +194,7 @@ export function App() {
   const isHub = page.kind === 'home'
 
   return (
-    <div className={`relative z-10 text-neutral-100 ${isHub ? 'flex h-dvh flex-col overflow-hidden' : 'min-h-screen overflow-x-clip'} ${theme === 'dark' ? 'scheme-dark' : 'scheme-light'}`}>
+    <div className={`relative z-10 text-neutral-100 ${isHub ? 'flex min-h-dvh flex-col sm:h-dvh sm:overflow-hidden' : 'min-h-screen overflow-x-clip'} ${theme === 'dark' ? 'scheme-dark' : 'scheme-light'}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-brand-accent focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-ink">Skip to content</a>
       <header className="relative z-30">
         <div className={`mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 ${isHub ? 'px-4 sm:px-8' : 'px-5 sm:px-8'}`}>
@@ -270,7 +273,7 @@ export function App() {
           {isHub ? (
             <BwbHub />
           ) : page.kind === 'index' ? (
-            <ConverterHome />
+            <ConverterHome faqs={page.faqs} />
           ) : page.kind === 'vectorizer' ? (
             <Vectorizer page={page} />
           ) : page.kind === 'devices' ? (

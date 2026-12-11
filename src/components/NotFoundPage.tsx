@@ -104,7 +104,7 @@ export function NotFoundPage({ page }: { page: Page }) {
         </svg>
       </div>
 
-      <h1 id="not-found-heading" className="sr-only">
+      <h1 id="not-found-heading" className="mt-1 text-lg font-medium tracking-[-0.02em] text-neutral-100">
         404 — Page not found
       </h1>
       <p className="mt-2 max-w-md text-sm text-neutral-400">

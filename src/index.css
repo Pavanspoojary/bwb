@@ -31,6 +31,10 @@
   --color-red-300: #b91c1c;
 }
 
+:root[data-theme="light"] .text-white {
+  color: #1c1c1b;
+}
+
 :root[data-theme="light"] .hover\:text-white:hover {
   color: #1c1c1b;
 }
