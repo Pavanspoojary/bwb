@@ -223,7 +223,7 @@ export function headFor(page: Page): Head {
     })
   }
 
-  if (page.kind === 'pair' || page.kind === 'format' || page.kind === 'category' || page.kind === 'devices' || page.kind === 'idTools' || page.kind === 'privacyTools' || page.kind === 'tools' || page.kind === 'pdfTools' || page.kind === 'imageTools' || page.kind === 'mediaTools' || page.kind === 'financeTools' || page.kind === 'textTools' || page.kind === 'designTools' || page.kind === 'dataTools' || page.kind === 'vectorizer') jsonLd.push(appSchema(page))
+  if (page.kind === 'index' || page.kind === 'pair' || page.kind === 'format' || page.kind === 'category' || page.kind === 'devices' || page.kind === 'idTools' || page.kind === 'privacyTools' || page.kind === 'tools' || page.kind === 'pdfTools' || page.kind === 'imageTools' || page.kind === 'mediaTools' || page.kind === 'financeTools' || page.kind === 'textTools' || page.kind === 'designTools' || page.kind === 'dataTools' || page.kind === 'vectorizer') jsonLd.push(appSchema(page))
   if (page.kind === 'pair' || page.kind === 'pdfTools' || page.kind === 'imageTools' || page.kind === 'mediaTools' || page.kind === 'idTools' || page.kind === 'privacyTools' || page.kind === 'tools' || page.kind === 'financeTools' || page.kind === 'textTools' || page.kind === 'designTools' || page.kind === 'dataTools' || page.kind === 'vectorizer') jsonLd.push(howToSchema(page))
   if (page.kind === 'index' || page.kind === 'category' || page.kind === 'format') {
     const list = itemList(page)
@@ -231,8 +231,10 @@ export function headFor(page: Page): Head {
   }
   const crumbs = breadcrumb(page)
   if (crumbs) jsonLd.push(crumbs)
-  const faq = faqSchema(page)
-  if (faq) jsonLd.push(faq)
+  if (page.kind !== 'home') {
+    const faq = faqSchema(page)
+    if (faq) jsonLd.push(faq)
+  }
 
   return {
     title: page.title,

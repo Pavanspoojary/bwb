@@ -30,32 +30,32 @@ const escapeHtml = (value) =>
 const CRITICAL_CSS = `
     :root { color-scheme: dark; }
     :root[data-theme="light"] { color-scheme: light; --color-converter-ground: #f6f5f1; --color-converter-surface: #ffffff; --color-neutral-100: #1c1c1b; --color-neutral-400: #666660; --color-neutral-800: #e5e4dd; }
-    body { margin: 0; background: var(--color-converter-ground, #1c1c1b); color: var(--color-neutral-100, #f4f3ef); font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body { margin: 0; background: var(--color-converter-ground, #0a0a0a); color: var(--color-neutral-100, #f4f3ef); font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
     .s-head { max-width: 72rem; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 4rem; padding: 0 1.25rem; }
     @media (min-width: 640px) { .s-head { padding: 0 2rem; } }
     .s-brand { display: inline-flex; align-items: center; gap: .625rem; color: var(--color-neutral-100, #f4f3ef); font-weight: 500; font-size: 13.5px; letter-spacing: -.02em; text-decoration: none; }
-    .s-menu { display: inline-flex; align-items: center; gap: .375rem; border: 1px solid var(--color-neutral-800, #2c2c2a); background: var(--color-converter-surface, #252523); color: #a3a39c; border-radius: 9999px; padding: .25rem .75rem; font-size: .75rem; font-weight: 500; text-decoration: none; }
+    .s-menu { display: inline-flex; align-items: center; gap: .375rem; border: 1px solid var(--color-neutral-800, #262626); background: var(--color-converter-surface, #131313); color: #a3a39c; border-radius: 9999px; padding: .25rem .75rem; font-size: .75rem; font-weight: 500; text-decoration: none; }
     .s-shell { max-width: 52rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
     .s-home { max-width: 64rem; margin: 0 auto; min-height: calc(100dvh - 4.5rem); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; padding: 1.5rem 1.25rem; }
     .s-dial-grid { display: grid; gap: 2.5rem; align-items: center; justify-items: center; width: 100%; }
     @media (min-width: 1024px) { .s-dial-grid { grid-template-columns: auto 380px; justify-content: center; gap: 3.5rem; } }
-    .s-dial { position: relative; width: min(276px, calc(100vw - 2rem)); aspect-ratio: 1; border-radius: 9999px; background: var(--color-converter-surface, #252523); box-shadow: 0 24px 60px rgba(0,0,0,.35); display: grid; place-items: center; }
+    .s-dial { position: relative; width: min(276px, calc(100vw - 2rem)); aspect-ratio: 1; border-radius: 9999px; background: var(--color-converter-surface, #131313); box-shadow: 0 24px 60px rgba(0,0,0,.35); display: grid; place-items: center; }
     @media (min-width: 640px) { .s-dial { width: 340px; } }
-    .s-hub { width: 34%; aspect-ratio: 1; border-radius: 9999px; background: var(--color-converter-ground, #1c1c1b); border: 1px solid var(--color-neutral-800, #2c2c2a); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: .875rem; font-weight: 500; color: var(--color-neutral-100, #f4f3ef); }
+    .s-hub { width: 34%; aspect-ratio: 1; border-radius: 9999px; background: var(--color-converter-ground, #0a0a0a); border: 1px solid var(--color-neutral-800, #262626); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: .875rem; font-weight: 500; color: var(--color-neutral-100, #f4f3ef); }
     .s-panel { width: 100%; max-width: 24rem; }
     .s-eyebrow { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #7c7c75; }
     .s-shell h1, .s-panel h1 { font-size: clamp(1.5rem, 4vw, 2.5rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 500; margin: .5rem 0 .75rem; }
     .s-shell p, .s-shell li, .s-shell dd, .s-shell dt, .s-panel p { font-size: .875rem; line-height: 1.6; color: var(--color-neutral-400, #a3a39c); }
     .s-crumbs { font-size: .75rem; color: #7c7c75; margin-bottom: 1.25rem; }
     .s-crumbs a { color: #7c7c75; text-decoration: none; }
-    .s-slot { margin: 1.5rem 0; border: 1px solid var(--color-neutral-800, #2c2c2a); border-radius: 1rem; padding: 2rem 1.25rem; text-align: center; color: #7c7c75; font-size: .875rem; background: var(--color-converter-surface, #252523); }
-    .s-list { list-style: none; padding: 0; margin: 1.25rem 0 0; border-top: 1px solid var(--color-neutral-800, #2c2c2a); }
-    .s-list a { display: flex; justify-content: space-between; padding: .65rem 0; border-bottom: 1px solid var(--color-neutral-800, #2c2c2a); color: var(--color-neutral-100, #f4f3ef); text-decoration: none; font-size: .875rem; font-weight: 500; }
-    .s-info { margin-top: 2rem; border-top: 1px solid var(--color-neutral-800, #2c2c2a); padding-top: 1rem; width: 100%; max-width: 52rem; }
+    .s-slot { margin: 1.5rem 0; border: 1px solid var(--color-neutral-800, #262626); border-radius: 1rem; padding: 2rem 1.25rem; text-align: center; color: #7c7c75; font-size: .875rem; background: var(--color-converter-surface, #131313); }
+    .s-list { list-style: none; padding: 0; margin: 1.25rem 0 0; border-top: 1px solid var(--color-neutral-800, #262626); }
+    .s-list a { display: flex; justify-content: space-between; padding: .65rem 0; border-bottom: 1px solid var(--color-neutral-800, #262626); color: var(--color-neutral-100, #f4f3ef); text-decoration: none; font-size: .875rem; font-weight: 500; }
+    .s-info { margin-top: 2rem; border-top: 1px solid var(--color-neutral-800, #262626); padding-top: 1rem; width: 100%; max-width: 52rem; }
     .s-info > summary { cursor: pointer; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: #7c7c75; list-style: none; }
     .s-links { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .25rem 1rem; }
     .s-links a { color: var(--color-neutral-400, #a3a39c); text-decoration: none; font-size: .875rem; }
-    .s-fact { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--color-neutral-800, #2c2c2a); padding: .4rem 0; }
+    .s-fact { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--color-neutral-800, #262626); padding: .4rem 0; }
 `
 
 function staticHeader() {
@@ -124,7 +124,11 @@ export function renderBody(page, { compact = false } = {}) {
   }
   infoParts.push(linksHtml(page, compact ? 20 : 60))
 
-  return `${staticHeader()}<main class="s-shell">${crumbHtml(page)}<h1>${escapeHtml(page.h1)}</h1><div class="s-slot">Loading tool… <noscript>Enable JavaScript to use interactive browser tools.</noscript></div><details class="s-info"><summary>Info</summary>${infoParts.join('')}</details></main>${staticFooter()}`
+  const infoBlock = compact
+    ? `<details class="s-info"><summary>Info</summary>${infoParts.join('')}</details>`
+    : `<div class="s-info">${infoParts.join('')}</div>`
+
+  return `${staticHeader()}<main class="s-shell">${crumbHtml(page)}<h1>${escapeHtml(page.h1)}</h1><div class="s-slot">Loading tool… <noscript>Enable JavaScript to use interactive browser tools.</noscript></div>${infoBlock}</main>${staticFooter()}`
 }
 
 function assetTags(template) {
@@ -296,7 +300,7 @@ export function llmsTxt(pages = allPages()) {
   const line = (page) => `- [${page.h1}](${SITE_URL}${page.path}): ${page.description.slice(0, 140)}`
   return `# ${SITE_NAME}
 
-> ${SITE_NAME} is a free, local-first browser toolkit with zero uploads — every tool runs client-side in your browser. It includes six core suites: All-Type File Converter (${CONVERSION_COUNT.toLocaleString('en-US')}+ source-to-output conversions), PDF Toolkit (4 merge, split, organize, and sign tools), Developer & Everyday Tools (8 JSON, QR, diff, regex, hash, color, unit, and favicon tools), Device Testing Suite (10 hardware diagnostics), ID & Exam Prep Suite (8 passport, signature, and KB compression tools), and Privacy & Security Suite (10 metadata, redaction, face blur, watermark, and AES-256 encryption tools).
+> ${SITE_NAME} is a free, local-first browser toolkit with zero uploads — every tool runs client-side in your browser. It includes 12 suites: All-Type File Converter (${CONVERSION_COUNT.toLocaleString('en-US')}+ source-to-output conversions), PDF Toolkit (10 merge, split, compress, watermark, number, unlock, organize, and sign tools), Image Toolkit (5 compress, crop, mockup, converter, and vectorizer tools), Media Toolkit (6 trim, GIF, audio extract, and converter tools), Device Testing Suite (10 hardware diagnostics), ID & Exam Prep Suite (8 passport, signature, and KB compression tools), Privacy & Security Suite (10 metadata, redaction, face blur, watermark, and AES-256 encryption tools), Developer & Everyday Tools (18 JSON, QR, diff, regex, hash, color, cron, schema, and UUID tools), Finance & Calculators (4 EMI, SIP, GST, and freelance rate calculators), Text & Writing Tools (5 cleaner, case, slug, diff, and lorem tools), Design & CSS Studio (5 gradient, glass, contrast, wave, and clamp tools), and Data & Sheets Studio (4 CSV, chart, JSON, and SQL tools).
 
 ## Core Suites
 - [BuiltWhileBroke Home](${SITE_URL}/): Interactive radial hub for all local-first browser suites.

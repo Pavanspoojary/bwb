@@ -424,11 +424,15 @@ function pairPage(pair: Pair): Page {
   const T = formatLabel(target)
   const quality = pairQuality(source, target, category)
   const lead = `Convert ${S} to ${T} free in your browser.`
-  const tail = 'No upload, no account.'
+  const tail = 'Batch ready, zero uploads.'
   const body = lead.length + quality.length + tail.length + 2 <= 158 ? quality : SHORT_SUMMARY[category]
   const description = lead.length + body.length + tail.length + 2 <= 158
     ? `${lead} ${body} ${tail}`
-    : `${lead} Free, private and entirely on your device.`
+    : `${lead} Free, batch-capable, and 100% client-side.`
+  const batchTitle = `${S} to ${T} Converter — Free, Batch & Private`
+  const title = withBrand(batchTitle).length <= 65
+    ? withBrand(batchTitle)
+    : withBrand(`${S} to ${T} Converter — Free & Private`)
   const indexable = isIndexablePair(pair)
   const sameSource = targetsOf(source).filter((other) => other.slug !== pair.slug).slice(0, 8)
   const sameTarget = sourcesOf(target).filter((other) => other.slug !== pair.slug).slice(0, 8)
@@ -436,7 +440,7 @@ function pairPage(pair: Pair): Page {
   return {
     kind: 'pair',
     path: pairPath(source, target),
-    title: withBrand(`${S} to ${T} Converter — Free & Private`),
+    title,
     description,
     h1: `${S} to ${T} converter`,
     intro: [
@@ -1369,7 +1373,7 @@ function toolsPage(): Page {
     description: 'Local-first developer tools: JSON/YAML formatter, QR generator, diff checker, regex tester, SHA-256/JWT, OKLCH color, units, and favicon pack.',
     h1: 'Developer & everyday tools',
     intro: [
-      '13 fast browser utilities: JSON/YAML formatter, QR generator, diff checker, regex tester, password generator, word counter, image resizer, screen recorder, invoice PDF, SHA-256/JWT, OKLCH color, units, and favicon pack.',
+      '18 fast browser utilities: JSON/YAML formatter, QR generator, diff checker, regex tester, password generator, word counter, image resizer, screen recorder, invoice PDF, SHA-256/JWT, OKLCH color, units, favicon pack, Base64, timestamp, CSS box/grid, JSON schema, and UUID/ULID.',
       'Everything runs locally in your browser with zero uploads.',
     ],
     indexable: true,
@@ -1537,7 +1541,7 @@ function pdfToolsPage(): Page {
     description: 'Merge PDFs, split or extract pages, rotate and reorder pages, and sign PDFs directly in your browser with zero uploads.',
     h1: 'PDF toolkit',
     intro: [
-      '4 essential PDF tools that keep contracts, resumes, and bank statements strictly on your device: Merge PDF, Split PDF, Organize PDF, and Sign PDF.',
+      '10 local PDF tools that keep contracts, resumes, and bank statements strictly on your device: Merge, Split, Organize, Sign, Compress, Watermark, Page Numbers, Unlock, PDF to Images, and Images to PDF.',
       'All page manipulation runs locally in your browser.',
     ],
     indexable: true,

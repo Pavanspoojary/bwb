@@ -12,7 +12,7 @@ const nodeEnv = (globalThis as { process?: { env?: Record<string, string | undef
 export const SITE_URL = (nodeEnv || env || 'https://www.builtwhilebroke.tech').replace(/\/+$/, '')
 
 export const SITE_NAME = 'BuiltWhileBroke'
-export const SITE_TAGLINE = 'Convert files, test your devices, prepare ID and exam photos, and protect sensitive documents with free browser tools.'
+export const SITE_TAGLINE = 'Convert 8,700+ file formats, edit PDFs, compress images, trim media, test devices, format dev data, and protect documents locally in your browser.'
 export const SITE_LOCALE = 'en_US'
 
 export function absoluteUrl(path: string) {
