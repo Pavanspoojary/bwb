@@ -164,7 +164,15 @@ export function App() {
   }, [])
 
   useEffect(() => {
+    const onHub = page.kind === 'home'
     function onKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        if (!onHub) {
+          event.preventDefault()
+          setMenuOpen((open) => !open)
+        }
+        return
+      }
       if (event.metaKey || event.ctrlKey || event.altKey) return
       const target = event.target as HTMLElement | null
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) {
@@ -177,7 +185,7 @@ export function App() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  }, [page.kind])
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
