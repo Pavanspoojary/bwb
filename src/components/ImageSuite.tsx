@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeftRight, ChevronDown, Crop, Frame, LockKeyhole, Minimize2, Spline } from 'lucide-react'
+import { ArrowLeftRight, ChevronDown, Crop, Eraser, Frame, LockKeyhole, Minimize2, Palette, Spline } from 'lucide-react'
 import { Link } from '../lib/seo/router'
 import { imageToolPath, type Page } from '../lib/seo/pages'
 import { FaqPillCloud } from './FaqPillCloud'
 import { SuiteToolNav } from './SuiteToolNav'
-import { BatchCompressImageTool, CropImageTool, ScreenshotMockupTool } from './image-tools/ImageToolkit'
+import { BatchCompressImageTool, ColorPaletteTool, CropImageTool, ScreenshotMockupTool, TransparentPngTool } from './image-tools/ImageToolkit'
 
-export type ImageToolId = 'compress-image' | 'crop-image' | 'screenshot-mockup'
+export type ImageToolId = 'compress-image' | 'crop-image' | 'screenshot-mockup' | 'transparent-png' | 'color-palette'
 
 const TOOLS: {
   id: ImageToolId
@@ -35,6 +35,20 @@ const TOOLS: {
     short: 'Mockup Frame',
     description: 'Wrap screenshots in macOS frames with gradient backgrounds, padding, and shadow.',
     icon: Frame,
+  },
+  {
+    id: 'transparent-png',
+    label: 'Transparent PNG Background Remover',
+    short: 'Transparent PNG',
+    description: 'Click any background color to key it out with tolerance controls and export a transparent PNG.',
+    icon: Eraser,
+  },
+  {
+    id: 'color-palette',
+    label: 'Image Color Palette Extractor',
+    short: 'Color Palette',
+    description: 'Extract dominant HEX and RGB color swatches plus CSS custom properties from any image.',
+    icon: Palette,
   },
 ]
 
@@ -98,9 +112,11 @@ export function ImageSuite({ page }: { page?: Page }) {
           <p className="mt-1 text-xs text-neutral-400">{current.description}</p>
         </div>
 
-        {activeTool === 'compress-image' && <BatchCompressImageTool />}
+        {activeTool === 'compress-image' && <BatchCompressImageTool defaultTargetKb={page?.preset?.targetKb} />}
         {activeTool === 'crop-image' && <CropImageTool />}
         {activeTool === 'screenshot-mockup' && <ScreenshotMockupTool />}
+        {activeTool === 'transparent-png' && <TransparentPngTool />}
+        {activeTool === 'color-palette' && <ColorPaletteTool />}
       </div>
 
       <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-neutral-400">

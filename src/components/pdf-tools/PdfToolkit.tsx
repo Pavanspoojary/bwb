@@ -654,14 +654,21 @@ const COMPRESS_PRESETS: Record<CompressPreset, { label: string; scale: number; q
   high: { label: 'High quality', scale: 1.75, quality: 0.86 },
 }
 
-export function CompressPdfTool() {
+export function CompressPdfTool({ defaultTargetKb }: { defaultTargetKb?: number } = {}) {
   const [file, setFile] = useState<File | null>(null)
-  const [preset, setPreset] = useState<CompressPreset>('balanced')
+  const [preset, setPreset] = useState<CompressPreset>(defaultTargetKb ? 'max' : 'balanced')
+  const [targetKb, setTargetKb] = useState<number | ''>(defaultTargetKb ?? '')
   const [busy, setBusy] = useState(false)
   const [outUrl, setOutUrl] = useState('')
   const [outSize, setOutSize] = useState(0)
   const [error, setError] = useState('')
 
+  useEffect(() => {
+    if (defaultTargetKb) {
+      setTargetKb(defaultTargetKb)
+      setPreset('max')
+    }
+  }, [defaultTargetKb])
   useEffect(() => () => { if (outUrl) URL.revokeObjectURL(outUrl) }, [outUrl])
 
   const compress = async () => {
@@ -677,14 +684,13 @@ export function CompressPdfTool() {
       const data = new Uint8Array(await file.arrayBuffer())
       const loadingTask = pdfjsLib.getDocument({ data })
       const src = await loadingTask.promise
-      const out = await PDFDocument.create()
-      const cfg = COMPRESS_PRESETS[preset]
 
-      try {
+      const buildWith = async (scale: number, quality: number) => {
+        const out = await PDFDocument.create()
         for (let i = 1; i <= src.numPages; i++) {
           const p = await src.getPage(i)
           const base = p.getViewport({ scale: 1 })
-          const vp = p.getViewport({ scale: cfg.scale })
+          const vp = p.getViewport({ scale })
           const canvas = document.createElement('canvas')
           canvas.width = Math.max(1, Math.round(vp.width))
           canvas.height = Math.max(1, Math.round(vp.height))
@@ -694,17 +700,35 @@ export function CompressPdfTool() {
           ctx.fillRect(0, 0, canvas.width, canvas.height)
           await p.render({ canvas, canvasContext: ctx, viewport: vp }).promise
           const blob = await new Promise<Blob>((resolve, reject) =>
-            canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Encode failed'))), 'image/jpeg', cfg.quality),
+            canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Encode failed'))), 'image/jpeg', quality),
           )
           const jpg = await out.embedJpg(await blob.arrayBuffer())
           const page = out.addPage([base.width, base.height])
           page.drawImage(jpg, { x: 0, y: 0, width: base.width, height: base.height })
         }
+        return out.save({ useObjectStreams: true })
+      }
+
+      let bytes: Uint8Array
+      try {
+        const cfg = COMPRESS_PRESETS[preset]
+        bytes = await buildWith(cfg.scale, cfg.quality)
+        const maxBytes = typeof targetKb === 'number' && targetKb > 0 ? targetKb * 1024 : 0
+        if (maxBytes > 0 && bytes.byteLength > maxBytes) {
+          for (const step of [
+            { scale: 0.9, quality: 0.45 },
+            { scale: 0.75, quality: 0.35 },
+            { scale: 0.6, quality: 0.25 },
+          ]) {
+            const candidate = await buildWith(step.scale, step.quality)
+            if (candidate.byteLength < bytes.byteLength) bytes = candidate
+            if (bytes.byteLength <= maxBytes) break
+          }
+        }
       } finally {
         await loadingTask.destroy()
       }
 
-      const bytes = await out.save({ useObjectStreams: true })
       const outBlob = new Blob([bytes.buffer as ArrayBuffer], { type: 'application/pdf' })
       setOutSize(outBlob.size)
       setOutUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return URL.createObjectURL(outBlob) })
@@ -732,6 +756,18 @@ export function CompressPdfTool() {
           <select aria-label="Compression level" value={preset} onChange={(e) => { setPreset(e.target.value as CompressPreset); setOutUrl('') }} className={CONTROL}>
             {Object.entries(COMPRESS_PRESETS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
           </select>
+          <label className="flex items-center gap-1.5 text-xs text-neutral-400">
+            <span>Target KB (optional)</span>
+            <input
+              type="number"
+              min={20}
+              max={10000}
+              placeholder="Any"
+              value={targetKb}
+              onChange={(e) => { setTargetKb(e.target.value ? Math.max(20, Number(e.target.value)) : ''); setOutUrl('') }}
+              className={`${CONTROL} w-20`}
+            />
+          </label>
           <button type="button" onClick={() => void compress()} disabled={busy} className={`${PRIMARY_BTN} ml-auto`}>
             <span>{busy ? 'Compressing...' : 'Compress PDF'}</span>
           </button>
@@ -1271,6 +1307,201 @@ export function ImagesToPdfTool() {
           <a href={outUrl} download="images.pdf" className={PRIMARY_BTN}>
             <Download className="size-3.5" aria-hidden="true" />
             <span>Download images.pdf</span>
+          </a>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------- Crop PDF -- */
+
+export function CropPdfTool() {
+  const [file, setFile] = useState<File | null>(null)
+  const [margins, setMargins] = useState({ top: 36, right: 36, bottom: 36, left: 36 })
+  const [shipping4x6, setShipping4x6] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [outUrl, setOutUrl] = useState('')
+  const [error, setError] = useState('')
+
+  useEffect(() => () => { if (outUrl) URL.revokeObjectURL(outUrl) }, [outUrl])
+
+  const crop = async () => {
+    if (!file) return
+    setBusy(true)
+    setError('')
+    try {
+      const { PDFDocument } = await import('pdf-lib')
+      const doc = await PDFDocument.load(await file.arrayBuffer())
+      for (const page of doc.getPages()) {
+        const { width, height } = page.getSize()
+        if (shipping4x6) {
+          const targetW = Math.min(width, 288)
+          const targetH = Math.min(height, 432)
+          page.setCropBox(0, Math.max(0, height - targetH), targetW, targetH)
+        } else {
+          const x = Math.min(width - 16, Math.max(0, margins.left))
+          const y = Math.min(height - 16, Math.max(0, margins.bottom))
+          const w = Math.max(16, width - x - Math.max(0, margins.right))
+          const h = Math.max(16, height - y - Math.max(0, margins.top))
+          page.setCropBox(x, y, w, h)
+        }
+      }
+      const bytes = await doc.save({ useObjectStreams: true })
+      const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'application/pdf' })
+      setOutUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return URL.createObjectURL(blob) })
+    } catch {
+      setError('Could not crop this PDF.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <FileDropzone
+        accept="application/pdf,.pdf"
+        disabled={busy}
+        compact={Boolean(file)}
+        label={file ? 'Change PDF' : 'Choose PDF'}
+        hint={file ? `${file.name} (${formatBytes(file.size)})` : 'or drag and drop a PDF to trim margins or crop 4x6 shipping labels'}
+        onFiles={(list) => { const f = list[0]; if (f) { setFile(f); setOutUrl(''); setError('') } }}
+      />
+      {file && (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => { setShipping4x6((v) => !v); setOutUrl('') }}
+              className={`rounded-full border px-3 py-1 text-xs ${shipping4x6 ? 'border-neutral-600 bg-neutral-800 text-neutral-100' : 'border-neutral-800 text-neutral-400 hover:border-neutral-700'}`}
+            >
+              4×6 Shipping Label (top-left)
+            </button>
+            {!shipping4x6 && (['top', 'right', 'bottom', 'left'] as const).map((side) => (
+              <label key={side} className="flex items-center gap-1.5 text-xs text-neutral-400">
+                <span className="capitalize">{side} (pt)</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={300}
+                  value={margins[side]}
+                  onChange={(e) => { setMargins((m) => ({ ...m, [side]: Math.max(0, Number(e.target.value)) })); setOutUrl('') }}
+                  className={`${CONTROL} w-16`}
+                />
+              </label>
+            ))}
+            <button type="button" onClick={() => void crop()} disabled={busy} className={`${PRIMARY_BTN} ml-auto`}>
+              <span>{busy ? 'Cropping...' : 'Crop PDF'}</span>
+            </button>
+          </div>
+        </div>
+      )}
+      {error && <p role="alert" className="text-xs text-rose-400">{error}</p>}
+      {outUrl && file && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-800 bg-neutral-950 p-4">
+          <span className="text-xs text-neutral-300">Cropped PDF ready</span>
+          <a href={outUrl} download={file.name.replace(/\.pdf$/i, '-cropped.pdf')} className={PRIMARY_BTN}>
+            <Download className="size-3.5" aria-hidden="true" />
+            <span>Download cropped PDF</span>
+          </a>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* ---------------------------------------------------------- Flatten PDF -- */
+
+export function FlattenPdfTool() {
+  const [file, setFile] = useState<File | null>(null)
+  const [rasterize, setRasterize] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [outUrl, setOutUrl] = useState('')
+  const [error, setError] = useState('')
+
+  useEffect(() => () => { if (outUrl) URL.revokeObjectURL(outUrl) }, [outUrl])
+
+  const flatten = async () => {
+    if (!file) return
+    setBusy(true)
+    setError('')
+    try {
+      const { PDFDocument } = await import('pdf-lib')
+      if (!rasterize) {
+        const doc = await PDFDocument.load(await file.arrayBuffer())
+        try { doc.getForm().flatten() } catch { /* No form fields */ }
+        const bytes = await doc.save({ useObjectStreams: true })
+        const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'application/pdf' })
+        setOutUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return URL.createObjectURL(blob) })
+      } else {
+        const pdfjsLib = await import('pdfjs-dist')
+        const workerMod = await import('pdfjs-dist/build/pdf.worker.min.mjs?url')
+        pdfjsLib.GlobalWorkerOptions.workerSrc = workerMod.default
+        const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) })
+        const src = await loadingTask.promise
+        const out = await PDFDocument.create()
+        try {
+          for (let i = 1; i <= src.numPages; i++) {
+            const p = await src.getPage(i)
+            const base = p.getViewport({ scale: 1 })
+            const vp = p.getViewport({ scale: 1.8 })
+            const canvas = document.createElement('canvas')
+            canvas.width = Math.max(1, Math.round(vp.width))
+            canvas.height = Math.max(1, Math.round(vp.height))
+            const ctx = canvas.getContext('2d')
+            if (!ctx) throw new Error('Canvas unavailable')
+            ctx.fillStyle = '#ffffff'
+            ctx.fillRect(0, 0, canvas.width, canvas.height)
+            await p.render({ canvas, canvasContext: ctx, viewport: vp }).promise
+            const blob = await new Promise<Blob>((resolve, reject) =>
+              canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Encode failed'))), 'image/jpeg', 0.9),
+            )
+            const jpg = await out.embedJpg(await blob.arrayBuffer())
+            const page = out.addPage([base.width, base.height])
+            page.drawImage(jpg, { x: 0, y: 0, width: base.width, height: base.height })
+          }
+        } finally {
+          await loadingTask.destroy()
+        }
+        const bytes = await out.save({ useObjectStreams: true })
+        const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'application/pdf' })
+        setOutUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return URL.createObjectURL(blob) })
+      }
+    } catch {
+      setError('Could not flatten this PDF. Ensure it is not password-protected.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <FileDropzone
+        accept="application/pdf,.pdf"
+        disabled={busy}
+        compact={Boolean(file)}
+        label={file ? 'Change PDF' : 'Choose PDF'}
+        hint={file ? `${file.name} (${formatBytes(file.size)})` : 'or drag and drop a fillable or signed PDF'}
+        onFiles={(list) => { const f = list[0]; if (f) { setFile(f); setOutUrl(''); setError('') } }}
+      />
+      {file && (
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 text-xs text-neutral-300">
+            <input type="checkbox" checked={rasterize} onChange={(e) => { setRasterize(e.target.checked); setOutUrl('') }} className="accent-brand-accent" />
+            <span>Lock everything as flat non-editable pages (recommended for signatures)</span>
+          </label>
+          <button type="button" onClick={() => void flatten()} disabled={busy} className={`${PRIMARY_BTN} ml-auto`}>
+            <span>{busy ? 'Flattening...' : 'Flatten PDF'}</span>
+          </button>
+        </div>
+      )}
+      {error && <p role="alert" className="text-xs text-rose-400">{error}</p>}
+      {outUrl && file && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-800 bg-neutral-950 p-4">
+          <span className="text-xs text-neutral-300">Flattened PDF ready</span>
+          <a href={outUrl} download={file.name.replace(/\.pdf$/i, '-flattened.pdf')} className={PRIMARY_BTN}>
+            <Download className="size-3.5" aria-hidden="true" />
+            <span>Download flattened PDF</span>
           </a>
         </div>
       )}

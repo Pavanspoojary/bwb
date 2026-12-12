@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
-import { ChevronDown, Combine, FileImage, FileOutput, FileStack, Hash, LockKeyhole, Minimize2, PenLine, Scissors, Stamp, Unlock } from 'lucide-react'
+import { ChevronDown, Combine, Crop, FileImage, FileOutput, FileStack, Hash, Layers, LockKeyhole, Minimize2, PenLine, Scissors, Stamp, Unlock } from 'lucide-react'
 import { Link } from '../lib/seo/router'
 import { pdfToolPath, type Page } from '../lib/seo/pages'
 import { FaqPillCloud } from './FaqPillCloud'
 import { SuiteToolNav } from './SuiteToolNav'
 import {
   CompressPdfTool,
+  CropPdfTool,
+  FlattenPdfTool,
   ImagesToPdfTool,
   MergePdfTool,
   OrganizePdfTool,
@@ -28,6 +30,8 @@ export type PdfToolId =
   | 'unlock-pdf'
   | 'pdf-to-jpg'
   | 'jpg-to-pdf'
+  | 'crop-pdf'
+  | 'flatten-pdf'
 
 const TOOLS: {
   id: PdfToolId
@@ -106,6 +110,20 @@ const TOOLS: {
     description: 'Combine multiple JPG, PNG, or WebP images into a single ordered PDF.',
     icon: FileImage,
   },
+  {
+    id: 'crop-pdf',
+    label: 'Crop & Trim PDF Margins',
+    short: 'Crop PDF',
+    description: 'Trim extra margins or crop PDF pages to 4x6 shipping labels without rasterizing.',
+    icon: Crop,
+  },
+  {
+    id: 'flatten-pdf',
+    label: 'Flatten Fillable PDF Forms',
+    short: 'Flatten PDF',
+    description: 'Lock interactive form fields, annotations, and pasted signatures permanently.',
+    icon: Layers,
+  },
 ]
 
 const VALID_IDS = new Set<PdfToolId>(TOOLS.map((t) => t.id))
@@ -166,7 +184,7 @@ export function PdfSuite({ page }: { page?: Page }) {
 
         {activeTool === 'merge-pdf' && <MergePdfTool />}
         {activeTool === 'split-pdf' && <SplitPdfTool />}
-        {activeTool === 'compress-pdf' && <CompressPdfTool />}
+        {activeTool === 'compress-pdf' && <CompressPdfTool defaultTargetKb={page?.preset?.targetKb} />}
         {activeTool === 'organize-pdf' && <OrganizePdfTool />}
         {activeTool === 'sign-pdf' && <SignPdfTool />}
         {activeTool === 'watermark-pdf' && <WatermarkPdfTool />}
@@ -174,6 +192,8 @@ export function PdfSuite({ page }: { page?: Page }) {
         {activeTool === 'unlock-pdf' && <UnlockPdfTool />}
         {activeTool === 'pdf-to-jpg' && <PdfToImagesTool />}
         {activeTool === 'jpg-to-pdf' && <ImagesToPdfTool />}
+        {activeTool === 'crop-pdf' && <CropPdfTool />}
+        {activeTool === 'flatten-pdf' && <FlattenPdfTool />}
       </div>
 
       <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-neutral-400">

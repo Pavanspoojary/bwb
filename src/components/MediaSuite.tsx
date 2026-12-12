@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeftRight, ChevronDown, Film, Image as ImageIcon, LockKeyhole, Music, Scissors } from 'lucide-react'
+import { ArrowLeftRight, ChevronDown, Film, Image as ImageIcon, LockKeyhole, Minimize2, Music, Scissors, VolumeX } from 'lucide-react'
 import { Link } from '../lib/seo/router'
 import { mediaToolPath, type Page } from '../lib/seo/pages'
 import { FaqPillCloud } from './FaqPillCloud'
 import { SuiteToolNav } from './SuiteToolNav'
-import { ExtractAudioTool, TrimAudioTool, TrimVideoTool, VideoToGifTool } from './media-tools/MediaToolkit'
+import { CompressVideoTool, ExtractAudioTool, MuteVideoTool, TrimAudioTool, TrimVideoTool, VideoToGifTool } from './media-tools/MediaToolkit'
 
-export type MediaToolId = 'trim-video' | 'video-to-gif' | 'extract-audio' | 'trim-audio'
+export type MediaToolId = 'trim-video' | 'compress-video' | 'mute-video' | 'video-to-gif' | 'extract-audio' | 'trim-audio'
 
 const TOOLS: {
   id: MediaToolId
@@ -42,6 +42,20 @@ const TOOLS: {
     short: 'Trim Audio',
     description: 'Cut MP3, WAV, M4A, or OGG clips with optional 1-second fade in and fade out.',
     icon: Film,
+  },
+  {
+    id: 'compress-video',
+    label: 'Compress Video to Target MB',
+    short: 'Compress Video',
+    description: 'Shrink MP4, MOV, or WebM clips under Discord 8 MB, WhatsApp 16 MB, or Email 25 MB.',
+    icon: Minimize2,
+  },
+  {
+    id: 'mute-video',
+    label: 'Mute & Remove Video Audio',
+    short: 'Mute Video',
+    description: 'Strip audio tracks from video files losslessly in seconds inside your browser.',
+    icon: VolumeX,
   },
 ]
 
@@ -106,6 +120,8 @@ export function MediaSuite({ page }: { page?: Page }) {
         </div>
 
         {activeTool === 'trim-video' && <TrimVideoTool />}
+        {activeTool === 'compress-video' && <CompressVideoTool defaultTargetMb={page?.preset?.targetMb} />}
+        {activeTool === 'mute-video' && <MuteVideoTool />}
         {activeTool === 'video-to-gif' && <VideoToGifTool />}
         {activeTool === 'extract-audio' && <ExtractAudioTool />}
         {activeTool === 'trim-audio' && <TrimAudioTool />}
