@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ExternalLink } from 'lucide-react'
-import { AD_PRICE_MONTHLY_USD, emptyPublicSlots, type AdSlotId, type PublicAdSlot } from '../lib/ads'
+import { AD_PRICE_MONTHLY_USD, emptyPublicSlots, withSponsorUtm, type AdSlotId, type PublicAdSlot } from '../lib/ads'
 import { AdCheckoutModal } from './AdCheckoutModal'
 
 function AdCard({
@@ -20,7 +20,7 @@ function AdCard({
     const showImg = Boolean(slot.iconUrl) && !imgBroken
     return (
       <a
-        href={slot.targetUrl}
+        href={withSponsorUtm(slot.targetUrl, slot.id)}
         target="_blank"
         rel="sponsored noopener noreferrer"
         className="group flex h-[144px] flex-col items-center justify-center rounded-xl border border-neutral-800/80 bg-[#0b0b0d] px-2.5 text-center transition-colors duration-150 hover:border-neutral-700 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-600 xl:h-[168px] xl:px-4"
@@ -73,8 +73,11 @@ function AdCard({
       <span className="text-[9px] font-medium uppercase tracking-[0.22em] text-neutral-500 transition-colors group-hover:text-neutral-300 xl:text-[9.5px]">
         Advertise
       </span>
-      <span className="mt-1.5 text-[10.5px] text-neutral-600 transition-colors group-hover:text-neutral-400 xl:text-[11px]">
+      <span className="mt-1.5 text-[10.5px] font-medium text-neutral-400 transition-colors group-hover:text-neutral-200 xl:text-[11px]">
         ${AD_PRICE_MONTHLY_USD}/mo
+      </span>
+      <span className="mt-1 text-[9.5px] text-neutral-600 transition-colors group-hover:text-neutral-400 xl:text-[10px]">
+        80k+ views/wk
       </span>
     </button>
   )
