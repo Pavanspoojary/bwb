@@ -161,9 +161,13 @@ export function IdSuite({ page }: { page?: Page }) {
           <p className="mt-1 text-xs text-neutral-400">{current.description}</p>
         </div>
 
-        {activeTool === 'passport-photo' && <PassportPhotoMaker />}
+        {activeTool === 'passport-photo' && (
+          <PassportPhotoMaker defaultPreset={page?.preset?.presetId} defaultTargetKb={page?.preset?.targetKb} />
+        )}
         {activeTool === 'signature-resizer' && <SignatureResizer />}
-        {activeTool === 'photo-signature-joiner' && <PhotoSignatureJoiner />}
+        {activeTool === 'photo-signature-joiner' && (
+          <PhotoSignatureJoiner defaultTargetKb={page?.preset?.targetKb} />
+        )}
         {activeTool === 'image-compressor' && <ImageTargetCompressor />}
         {activeTool === 'pdf-compressor' && <PdfTargetCompressor />}
         {activeTool === 'visa-checker' && <VisaDimensionChecker />}

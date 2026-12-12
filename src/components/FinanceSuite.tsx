@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Briefcase, Calculator, ChevronDown, LockKeyhole, Percent, TrendingUp } from 'lucide-react'
+import { Briefcase, Calculator, ChevronDown, Coins, LockKeyhole, Percent, TrendingUp } from 'lucide-react'
 import { Link } from '../lib/seo/router'
 import { financeToolPath, type Page } from '../lib/seo/pages'
 import { FaqPillCloud } from './FaqPillCloud'
 import { SuiteToolNav } from './SuiteToolNav'
-import { EmiCalculatorTool, FreelanceCalculatorTool, GstCalculatorTool, SipCalculatorTool } from './finance-tools/FinanceToolkit'
+import { CompoundInterestTool, EmiCalculatorTool, FreelanceCalculatorTool, GstCalculatorTool, PercentageCalculatorTool, SipCalculatorTool } from './finance-tools/FinanceToolkit'
 
-export type FinanceToolId = 'emi-calculator' | 'sip-calculator' | 'gst-calculator' | 'freelance-calculator'
+export type FinanceToolId = 'emi-calculator' | 'sip-calculator' | 'gst-calculator' | 'freelance-calculator' | 'percentage-calculator' | 'compound-interest'
 
 const TOOLS: {
   id: FinanceToolId
@@ -42,6 +42,20 @@ const TOOLS: {
     short: 'Freelance Rate',
     description: 'Turn your target net income, expenses, and tax buffer into hourly and day rates.',
     icon: Briefcase,
+  },
+  {
+    id: 'percentage-calculator',
+    label: 'Percentage, Margin & Change Calculator',
+    short: 'Percentages',
+    description: 'Compute X% of Y, percent change, and profit margin vs markup in real time.',
+    icon: Percent,
+  },
+  {
+    id: 'compound-interest',
+    label: 'Compound Interest & CAGR Calculator',
+    short: 'Compound Int.',
+    description: 'Project principal plus monthly deposits across monthly, quarterly, or annual compounding.',
+    icon: Coins,
   },
 ]
 
@@ -102,6 +116,8 @@ export function FinanceSuite({ page }: { page?: Page }) {
         {activeTool === 'sip-calculator' && <SipCalculatorTool />}
         {activeTool === 'gst-calculator' && <GstCalculatorTool />}
         {activeTool === 'freelance-calculator' && <FreelanceCalculatorTool />}
+        {activeTool === 'percentage-calculator' && <PercentageCalculatorTool />}
+        {activeTool === 'compound-interest' && <CompoundInterestTool />}
       </div>
 
       <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-neutral-400">

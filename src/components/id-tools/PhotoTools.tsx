@@ -11,21 +11,27 @@ const PRIMARY_BTN =
 const PASSPORT_PRESETS = [
   { id: 'in-eu', label: 'India / UK / Schengen (35x45 mm · 413x531 px)', w: 413, h: 531 },
   { id: 'us', label: 'US Visa / Passport (2x2 in · 600x600 px)', w: 600, h: 600 },
+  { id: 'upsc', label: 'UPSC / SSC India Portal (350x350 px · 20-300 KB)', w: 350, h: 350 },
   { id: 'jp', label: 'Japan / China (33x48 mm · 390x567 px)', w: 390, h: 567 },
   { id: 'custom', label: 'Custom dimensions (px)', w: 413, h: 531 },
 ]
 
-export function PassportPhotoMaker() {
+export function PassportPhotoMaker({ defaultPreset, defaultTargetKb }: { defaultPreset?: string; defaultTargetKb?: number } = {}) {
   const previewRef = useRef<HTMLCanvasElement>(null)
   const [img, setImg] = useState<HTMLImageElement | null>(null)
-  const [preset, setPreset] = useState('in-eu')
+  const [preset, setPreset] = useState(defaultPreset && PASSPORT_PRESETS.some((p) => p.id === defaultPreset) ? defaultPreset : 'in-eu')
   const [customW, setCustomW] = useState(413)
   const [customH, setCustomH] = useState(531)
   const [zoom, setZoom] = useState(1)
   const [offsetX, setOffsetX] = useState(0)
   const [offsetY, setOffsetY] = useState(0)
   const [bg, setBg] = useState('#ffffff')
-  const [targetKb, setTargetKb] = useState('100')
+  const [targetKb, setTargetKb] = useState(defaultTargetKb ? String(defaultTargetKb) : '100')
+
+  useEffect(() => {
+    if (defaultPreset && PASSPORT_PRESETS.some((p) => p.id === defaultPreset)) setPreset(defaultPreset)
+    if (defaultTargetKb) setTargetKb(String(defaultTargetKb))
+  }, [defaultPreset, defaultTargetKb])
   const [showGuide, setShowGuide] = useState(true)
   const [outputUrl, setOutputUrl] = useState<string | null>(null)
   const [outputSize, setOutputSize] = useState<number | null>(null)
@@ -367,11 +373,15 @@ export function SignatureResizer() {
   )
 }
 
-export function PhotoSignatureJoiner() {
+export function PhotoSignatureJoiner({ defaultTargetKb }: { defaultTargetKb?: number } = {}) {
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null)
   const [sig, setSig] = useState<HTMLImageElement | null>(null)
   const [layout, setLayout] = useState<'vertical' | 'horizontal'>('vertical')
-  const [targetKb, setTargetKb] = useState(100)
+  const [targetKb, setTargetKb] = useState(defaultTargetKb ?? 100)
+
+  useEffect(() => {
+    if (defaultTargetKb) setTargetKb(defaultTargetKb)
+  }, [defaultTargetKb])
   const [outputUrl, setOutputUrl] = useState<string | null>(null)
   const [outputSize, setOutputSize] = useState<number | null>(null)
 

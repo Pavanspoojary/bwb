@@ -491,3 +491,261 @@ export function UuidGeneratorTool() {
     </div>
   )
 }
+
+/* ----------------------------------------------------- SVG to React JSX -- */
+
+const SVG_ATTR_MAP: Record<string, string> = {
+  class: 'className',
+  for: 'htmlFor',
+  tabindex: 'tabIndex',
+  readonly: 'readOnly',
+  maxlength: 'maxLength',
+  colspan: 'colSpan',
+  rowspan: 'rowSpan',
+  fillrule: 'fillRule',
+  'fill-rule': 'fillRule',
+  cliprule: 'clipRule',
+  'clip-rule': 'clipRule',
+  'clip-path': 'clipPath',
+  'stroke-width': 'strokeWidth',
+  'stroke-linecap': 'strokeLinecap',
+  'stroke-linejoin': 'strokeLinejoin',
+  'stroke-dasharray': 'strokeDasharray',
+  'stroke-dashoffset': 'strokeDashoffset',
+  'stroke-miterlimit': 'strokeMiterlimit',
+  'stroke-opacity': 'strokeOpacity',
+  'fill-opacity': 'fillOpacity',
+  'stop-color': 'stopColor',
+  'stop-opacity': 'stopOpacity',
+  'font-family': 'fontFamily',
+  'font-size': 'fontSize',
+  'font-weight': 'fontWeight',
+  'text-anchor': 'textAnchor',
+  'dominant-baseline': 'dominantBaseline',
+  'xmlns:xlink': 'xmlnsXlink',
+  'xlink:href': 'xlinkHref',
+  viewbox: 'viewBox',
+  preserveaspectratio: 'preserveAspectRatio',
+}
+
+function convertSvgToJsx(raw: string, componentName: string, useTs: boolean): { jsx: string; optSvg: string; savedPct: number } {
+  const cleaned = raw
+    .replace(/<\?xml[\s\S]*?\?>/gi, '')
+    .replace(/<!DOCTYPE[\s\S]*?>/gi, '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<metadata[\s\S]*?<\/metadata>/gi, '')
+    .replace(/\s+(id|data-name)="[^"]*"/g, '')
+    .replace(/>\s+</g, '><')
+    .trim()
+
+  const jsxBody = cleaned
+    .replace(/<svg([^>]*)>/i, (_m, attrs: string) => `<svg${attrs} {...props}>`)
+    .replace(/\b([a-z]+(?:[:-][a-z]+)*)=/gi, (m, attr: string) => {
+      const lower = attr.toLowerCase()
+      if (SVG_ATTR_MAP[lower]) return `${SVG_ATTR_MAP[lower]}=`
+      if (attr.includes('-') && !attr.startsWith('data-') && !attr.startsWith('aria-')) {
+        return `${attr.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())}=`
+      }
+      return m
+    })
+    .replace(/style="([^"]*)"/gi, (_m, styles: string) => {
+      const pairs = styles
+        .split(';')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((s) => {
+          const [k, ...rest] = s.split(':')
+          const camel = k.trim().replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())
+          return `${camel}: '${rest.join(':').trim()}'`
+        })
+      return `style={{ ${pairs.join(', ')} }}`
+    })
+
+  const safeName = (componentName || 'CustomIcon').replace(/[^a-zA-Z0-9]/g, '') || 'CustomIcon'
+  const propsType = useTs ? '(props: React.SVGProps<SVGSVGElement>)' : '(props)'
+  const jsx = `export function ${safeName}${propsType} {\n  return (\n    ${jsxBody}\n  )\n}\n`
+  const savedPct = raw.trim() ? Math.max(0, Math.round(((raw.length - cleaned.length) / raw.length) * 100)) : 0
+  return { jsx, optSvg: cleaned, savedPct }
+}
+
+const SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\n  <!-- sample icon -->\n  <circle cx="12" cy="12" r="9" />\n  <path d="M9 12l2 2 4-4" />\n</svg>`
+
+export function SvgToJsxTool() {
+  const [rawSvg, setRawSvg] = useState(SAMPLE_SVG)
+  const [compName, setCompName] = useState('CheckBadgeIcon')
+  const [useTs, setUseTs] = useState(true)
+
+  const out = useMemo(() => convertSvgToJsx(rawSvg, compName, useTs), [rawSvg, compName, useTs])
+  const svgUrl = useMemo(() => {
+    const blob = new Blob([out.optSvg], { type: 'image/svg+xml' })
+    return URL.createObjectURL(blob)
+  }, [out.optSvg])
+
+  useEffect(() => () => URL.revokeObjectURL(svgUrl), [svgUrl])
+
+  return (
+    <div className="space-y-4">
+      <FileDropzone
+        accept=".svg,image/svg+xml"
+        compact
+        label="Drop an .svg file or paste SVG markup below"
+        onFiles={(list) => {
+          const f = list[0]
+          if (f) void f.text().then((txt) => setRawSvg(txt))
+        }}
+      />
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="flex items-center gap-2 text-xs text-neutral-300">
+          <span>Component</span>
+          <input type="text" value={compName} onChange={(e) => setCompName(e.target.value)} className={`${CONTROL} w-44 font-mono`} />
+        </label>
+        <label className="flex items-center gap-2 text-xs text-neutral-300">
+          <input type="checkbox" checked={useTs} onChange={(e) => setUseTs(e.target.checked)} className="accent-brand-accent" />
+          <span>TypeScript props</span>
+        </label>
+        <span className="text-xs text-neutral-500">Trimmed {out.savedPct}%</span>
+      </div>
+      <div className="grid gap-3 md:grid-cols-2">
+        <textarea
+          aria-label="Raw SVG input"
+          value={rawSvg}
+          onChange={(e) => setRawSvg(e.target.value)}
+          rows={10}
+          className="w-full rounded-xl border border-neutral-800 bg-neutral-950 p-3 font-mono text-xs text-neutral-200 focus-visible:border-neutral-600 focus-visible:outline-none"
+        />
+        <textarea
+          aria-label="React JSX output"
+          value={out.jsx}
+          readOnly
+          rows={10}
+          className="w-full rounded-xl border border-neutral-800 bg-neutral-950 p-3 font-mono text-xs text-neutral-200 focus-visible:outline-none"
+        />
+      </div>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <a href={svgUrl} download={`${compName || 'icon'}.svg`} className={SECONDARY_BTN}>
+          <Download className="size-3.5" aria-hidden="true" />
+          <span>Download clean SVG</span>
+        </a>
+        <CopyBtn value={out.jsx} />
+      </div>
+    </div>
+  )
+}
+
+/* ----------------------------------------------------- UTM & URL Builder -- */
+
+function readStrParam(key: string, fallback: string): string {
+  if (typeof window === 'undefined') return fallback
+  return new URLSearchParams(window.location.search).get(key) ?? fallback
+}
+
+export function UtmUrlBuilderTool() {
+  const [baseUrl, setBaseUrl] = useState(() => readStrParam('url', 'https://builtwhilebroke.tech'))
+  const [source, setSource] = useState(() => readStrParam('utm_source', 'newsletter'))
+  const [medium, setMedium] = useState(() => readStrParam('utm_medium', 'email'))
+  const [campaign, setCampaign] = useState(() => readStrParam('utm_campaign', 'launch'))
+  const [term, setTerm] = useState(() => readStrParam('utm_term', ''))
+  const [content, setContent] = useState(() => readStrParam('utm_content', ''))
+  const [encodeInput, setEncodeInput] = useState('')
+  const [copiedPreset, setCopiedPreset] = useState(false)
+
+  const builtUrl = useMemo(() => {
+    const raw = baseUrl.trim()
+    if (!raw) return ''
+    try {
+      const u = new URL(raw.startsWith('http') ? raw : `https://${raw}`)
+      if (source.trim()) u.searchParams.set('utm_source', source.trim())
+      if (medium.trim()) u.searchParams.set('utm_medium', medium.trim())
+      if (campaign.trim()) u.searchParams.set('utm_campaign', campaign.trim())
+      if (term.trim()) u.searchParams.set('utm_term', term.trim())
+      if (content.trim()) u.searchParams.set('utm_content', content.trim())
+      return u.toString()
+    } catch {
+      return raw
+    }
+  }, [baseUrl, source, medium, campaign, term, content])
+
+  const shareToolUrl = () => {
+    const params = new URLSearchParams()
+    if (baseUrl) params.set('url', baseUrl)
+    if (source) params.set('utm_source', source)
+    if (medium) params.set('utm_medium', medium)
+    if (campaign) params.set('utm_campaign', campaign)
+    if (term) params.set('utm_term', term)
+    if (content) params.set('utm_content', content)
+    const next = `${window.location.pathname}?${params.toString()}`
+    window.history.replaceState(null, '', next)
+    void navigator.clipboard.writeText(window.location.href)
+    setCopiedPreset(true)
+    setTimeout(() => setCopiedPreset(false), 1400)
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="space-y-1 text-xs text-neutral-400 sm:col-span-2">
+          <span>Destination URL</span>
+          <input type="url" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} className={`${CONTROL} w-full font-mono`} />
+        </label>
+        <label className="space-y-1 text-xs text-neutral-400">
+          <span>utm_source</span>
+          <input type="text" value={source} onChange={(e) => setSource(e.target.value)} placeholder="google, twitter, newsletter" className={`${CONTROL} w-full`} />
+        </label>
+        <label className="space-y-1 text-xs text-neutral-400">
+          <span>utm_medium</span>
+          <input type="text" value={medium} onChange={(e) => setMedium(e.target.value)} placeholder="cpc, social, email" className={`${CONTROL} w-full`} />
+        </label>
+        <label className="space-y-1 text-xs text-neutral-400">
+          <span>utm_campaign</span>
+          <input type="text" value={campaign} onChange={(e) => setCampaign(e.target.value)} placeholder="spring_sale" className={`${CONTROL} w-full`} />
+        </label>
+        <label className="space-y-1 text-xs text-neutral-400">
+          <span>utm_term (optional)</span>
+          <input type="text" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="keyword" className={`${CONTROL} w-full`} />
+        </label>
+        <label className="space-y-1 text-xs text-neutral-400 sm:col-span-2">
+          <span>utm_content (optional)</span>
+          <input type="text" value={content} onChange={(e) => setContent(e.target.value)} placeholder="hero_cta" className={`${CONTROL} w-full`} />
+        </label>
+      </div>
+
+      <div className="space-y-2 rounded-xl border border-neutral-800 bg-neutral-950 p-4">
+        <p className="text-[11px] uppercase tracking-wider text-neutral-500">Generated tracking URL</p>
+        <p className="break-all font-mono text-xs text-neutral-100">{builtUrl || 'Enter a valid URL above'}</p>
+        <div className="flex flex-wrap justify-end gap-2 pt-2">
+          <button type="button" onClick={shareToolUrl} className={SECONDARY_BTN}>
+            <span>{copiedPreset ? 'Copied share link' : 'Share builder state'}</span>
+          </button>
+          <CopyBtn value={builtUrl} />
+        </div>
+      </div>
+
+      <div className="space-y-2 rounded-xl border border-neutral-800 bg-neutral-950 p-4">
+        <p className="text-xs font-medium text-neutral-300">Quick URL encode / decode</p>
+        <input
+          type="text"
+          value={encodeInput}
+          onChange={(e) => setEncodeInput(e.target.value)}
+          placeholder="Paste query string or URL component..."
+          className={`${CONTROL} w-full font-mono`}
+        />
+        {encodeInput && (
+          <div className="grid gap-2 pt-1 text-xs font-mono sm:grid-cols-2">
+            <div className="rounded-lg border border-neutral-800 bg-neutral-900/60 p-2.5">
+              <span className="mb-1 block text-[10px] text-neutral-500">ENCODED</span>
+              <span className="break-all text-neutral-200">{encodeURIComponent(encodeInput)}</span>
+            </div>
+            <div className="rounded-lg border border-neutral-800 bg-neutral-900/60 p-2.5">
+              <span className="mb-1 block text-[10px] text-neutral-500">DECODED</span>
+              <span className="break-all text-neutral-200">
+                {(() => {
+                  try { return decodeURIComponent(encodeInput) } catch { return 'Invalid percent-encoding' }
+                })()}
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

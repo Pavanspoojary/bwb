@@ -35,11 +35,14 @@ const WordCounter = lazy(() => import('./tools/ProductivityTools').then((m) => (
 const ImageResizerTool = lazy(() => import('./tools/ProductivityTools').then((m) => ({ default: m.ImageResizerTool })))
 const ScreenRecorderTool = lazy(() => import('./tools/CreatorTools').then((m) => ({ default: m.ScreenRecorderTool })))
 const InvoiceGeneratorTool = lazy(() => import('./tools/CreatorTools').then((m) => ({ default: m.InvoiceGeneratorTool })))
+import { FileCode2 as SvgCodeIcon, Link2 as UtmLinkIcon } from 'lucide-react'
 const QrScannerTool = lazy(() => import('./tools/ExtraDevTools').then((m) => ({ default: m.QrScannerTool })))
 const JsonToTypesTool = lazy(() => import('./tools/ExtraDevTools').then((m) => ({ default: m.JsonToTypesTool })))
 const TimestampCronTool = lazy(() => import('./tools/ExtraDevTools').then((m) => ({ default: m.TimestampCronTool })))
 const MarkdownEditorTool = lazy(() => import('./tools/ExtraDevTools').then((m) => ({ default: m.MarkdownEditorTool })))
 const UuidGeneratorTool = lazy(() => import('./tools/ExtraDevTools').then((m) => ({ default: m.UuidGeneratorTool })))
+const SvgToJsxTool = lazy(() => import('./tools/ExtraDevTools').then((m) => ({ default: m.SvgToJsxTool })))
+const UtmUrlBuilderTool = lazy(() => import('./tools/ExtraDevTools').then((m) => ({ default: m.UtmUrlBuilderTool })))
 
 export type DevToolId =
   | 'json-formatter'
@@ -60,6 +63,8 @@ export type DevToolId =
   | 'timestamp-cron'
   | 'markdown-editor'
   | 'uuid-generator'
+  | 'svg-to-jsx'
+  | 'utm-url-builder'
 
 const TOOLS: {
   id: DevToolId
@@ -194,6 +199,20 @@ const TOOLS: {
     description: 'Generate bulk v4 UUIDs, sortable ULIDs, and NanoIDs using Web Crypto.',
     icon: Fingerprint,
   },
+  {
+    id: 'svg-to-jsx',
+    label: 'SVG to React JSX & Optimizer',
+    short: 'SVG to JSX',
+    description: 'Clean metadata, camelCase attributes, and output ready-to-paste React TSX components.',
+    icon: SvgCodeIcon,
+  },
+  {
+    id: 'utm-url-builder',
+    label: 'UTM Link & URL Encoder Builder',
+    short: 'UTM Builder',
+    description: 'Build clean UTM campaign links, encode or decode URL strings, and share presets.',
+    icon: UtmLinkIcon,
+  },
 ]
 
 const VALID_IDS = new Set<DevToolId>(TOOLS.map((t) => t.id))
@@ -271,6 +290,8 @@ export function ToolsSuite({ page }: { page?: Page }) {
           {activeTool === 'timestamp-cron' && <TimestampCronTool />}
           {activeTool === 'markdown-editor' && <MarkdownEditorTool />}
           {activeTool === 'uuid-generator' && <UuidGeneratorTool />}
+          {activeTool === 'svg-to-jsx' && <SvgToJsxTool />}
+          {activeTool === 'utm-url-builder' && <UtmUrlBuilderTool />}
         </Suspense>
       </div>
 
