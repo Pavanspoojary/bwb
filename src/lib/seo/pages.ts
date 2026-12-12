@@ -69,6 +69,13 @@ export interface Page {
   textTool?: string
   designTool?: string
   dataTool?: string
+  preset?: ToolPreset
+}
+
+export interface ToolPreset {
+  targetMb?: number
+  targetKb?: number
+  presetId?: string
 }
 
 export interface Pair {
@@ -816,6 +823,8 @@ export interface IdToolSeo {
   intro: string
   faqQ: string
   faqA: string
+  targetToolId?: string
+  preset?: ToolPreset
 }
 
 export const ID_TOOLS_SEO: IdToolSeo[] = [
@@ -890,6 +899,39 @@ export const ID_TOOLS_SEO: IdToolSeo[] = [
     intro: 'Test any image or PDF against portal file-type, KB range, and pixel dimension rules before submitting your form.',
     faqQ: 'Can I customize the validation rules?',
     faqA: 'Yes. Pick a preset like UPSC or SSC, or edit the min/max KB and allowed extensions directly.',
+  },
+  {
+    id: 'upsc-photo-resizer',
+    name: 'UPSC photo resizer (20KB–50KB)',
+    title: 'UPSC Photo Resizer 20KB to 50KB — 350x350 to 1000x1000',
+    description: 'Resize and compress photos for UPSC OTR and civil services forms between 20 KB and 50 KB locally in your browser.',
+    intro: 'Prepare UPSC portal-ready photos matching strict 350x350 minimum pixel dimensions and 20 KB–50 KB file caps without server uploads.',
+    faqQ: 'What size does the UPSC portal require for photos?',
+    faqA: 'UPSC OTR requires JPG photos between 350x350 and 1000x1000 pixels scaled between 20 KB and 300 KB (most forms recommend 20–50 KB).',
+    targetToolId: 'passport-photo',
+    preset: { presetId: 'upsc', targetKb: 45 },
+  },
+  {
+    id: 'ssc-photo-signature',
+    name: 'SSC photo & signature resizer',
+    title: 'SSC Photo & Signature Joiner — 20KB–50KB & 10KB–20KB',
+    description: 'Resize SSC CGL/CHSL photos and whitened signatures locally in your browser to stay strictly inside portal KB limits.',
+    intro: 'Crop passport photos and whiten scanned signatures to exact SSC exam specifications locally on your device.',
+    faqQ: 'Are my exam photos or signatures uploaded?',
+    faqA: 'No. Cropping, background whitening, and KB compression run entirely inside your browser tab.',
+    targetToolId: 'photo-signature-joiner',
+    preset: { presetId: 'ssc', targetKb: 45 },
+  },
+  {
+    id: 'us-visa-photo',
+    name: 'US visa DS-160 photo maker (2x2 in)',
+    title: 'US Visa Photo Maker (2x2 in / 600x600 px) — Free & Local',
+    description: 'Create 2x2 inch (600x600 to 1200x1200 px) US DS-160 visa & Green Card photos under 240 KB locally in your browser.',
+    intro: 'Align head framing cleanly to official US State Department 2x2 inch square specifications with zero server uploads.',
+    faqQ: 'Does it keep the file size under the 240 KB DS-160 cap?',
+    faqA: 'Yes. Set the KB cap to 220 KB and export a square JPG that meets US visa portal requirements.',
+    targetToolId: 'passport-photo',
+    preset: { presetId: 'us', targetKb: 220 },
   },
 ]
 
@@ -982,7 +1024,8 @@ function idToolPage(tool: IdToolSeo): Page {
       'Instant browser-native processing',
       'Zero uploads or watermarks',
     ],
-    idTool: tool.id,
+    idTool: tool.targetToolId ?? tool.id,
+    preset: tool.preset,
   }
 }
 
@@ -1192,6 +1235,8 @@ export interface SuiteToolSeo {
   intro: string
   faqQ: string
   faqA: string
+  targetToolId?: string
+  preset?: ToolPreset
 }
 
 export const DEV_TOOLS_SEO: SuiteToolSeo[] = [
@@ -1357,6 +1402,24 @@ export const DEV_TOOLS_SEO: SuiteToolSeo[] = [
     faqQ: 'Are generated IDs cryptographically random?',
     faqA: 'Yes. UUIDs use crypto.randomUUID() and ULID/NanoIDs use crypto.getRandomValues().',
   },
+  {
+    id: 'svg-to-jsx',
+    name: 'SVG optimizer & React JSX converter',
+    title: 'SVG Optimizer & SVG to React JSX Converter — Local & Free',
+    description: 'Clean redundant SVG comments and metadata, minify markup, and convert SVGs into typed React JSX components locally.',
+    intro: 'Paste or drop any SVG file to shrink bytes and copy a clean TypeScript React component instantly.',
+    faqQ: 'Does it convert HTML attributes like class and stroke-width for React?',
+    faqA: 'Yes. Attributes are automatically converted to camelCase React props (className, strokeWidth, fillRule) and wrapped in a clean TSX function.',
+  },
+  {
+    id: 'utm-url-builder',
+    name: 'UTM link builder & URL encoder',
+    title: 'UTM Campaign Link Builder & URL Encoder/Decoder — Free',
+    description: 'Build clean UTM tracking URLs (source, medium, campaign) and encode/decode URL query strings offline.',
+    intro: 'Create error-free campaign URLs for launches, newsletters, and ads, or inspect encoded query parameters.',
+    faqQ: 'Are my campaign URLs stored or tracked?',
+    faqA: 'No. URL building and encoding run locally in your browser with zero server logging.',
+  },
 ]
 
 const DEV_TOOL_BY_ID = new Map(DEV_TOOLS_SEO.map((t) => [t.id, t]))
@@ -1430,7 +1493,8 @@ function devToolPage(tool: SuiteToolSeo): Page {
     ],
     steps: [`Use the ${tool.name.toLowerCase()} panel above.`, 'Copy or download your output locally.'],
     benefits: ['Instant browser-native execution', 'Zero uploads or external APIs'],
-    devTool: tool.id,
+    devTool: tool.targetToolId ?? tool.id,
+    preset: tool.preset,
   }
 }
 
@@ -1525,6 +1589,46 @@ export const PDF_TOOLS_SEO: SuiteToolSeo[] = [
     faqQ: 'Can I reorder images before creating the PDF?',
     faqA: 'Yes. Move images up or down in the queue before generating the PDF.',
   },
+  {
+    id: 'crop-pdf',
+    name: 'Crop & trim PDF margins',
+    title: 'Crop PDF Pages & Trim Margins Online — Free & Local',
+    description: 'Trim extra margins or crop PDF pages to 4x6 shipping labels directly in your browser with zero uploads.',
+    intro: 'Set custom edge margins or pick 4x6 shipping label crop presets across every page locally.',
+    faqQ: 'Are cropped PDFs rasterized or blurred?',
+    faqA: 'No. CropBox coordinates are updated directly inside PDF page metadata without losing vector text crispness.',
+  },
+  {
+    id: 'flatten-pdf',
+    name: 'Flatten PDF forms & signatures',
+    title: 'Flatten Fillable PDF Forms Online — Local & Secure',
+    description: 'Turn editable PDF forms, stamps, and signatures into non-editable flat PDF pages locally with zero uploads.',
+    intro: 'Lock interactive form fields and pasted signatures permanently before sending legal or HR PDFs.',
+    faqQ: 'Why flatten a PDF before sending?',
+    faqA: 'Flattening prevents recipients from editing form fields or moving pasted signatures while ensuring identical printing everywhere.',
+  },
+  {
+    id: 'compress-pdf-under-100kb',
+    name: 'Compress PDF under 100KB',
+    title: 'Compress PDF Under 100KB Online Free — Local & Exact',
+    description: 'Shrink multi-page PDF documents under strict 100 KB portal limits directly in your browser without uploading files.',
+    intro: 'Automatically scale PDF quality locally until your document fits cleanly under 100 KB.',
+    faqQ: 'How can a multi-page PDF stay under 100 KB?',
+    faqA: 'Pages are rasterized cleanly and tuned with progressive JPEG quality until the final PDF size fits under 100 KB.',
+    targetToolId: 'compress-pdf',
+    preset: { targetKb: 100 },
+  },
+  {
+    id: 'compress-pdf-under-200kb',
+    name: 'Compress PDF under 200KB',
+    title: 'Compress PDF Under 200KB Online Free — Fast & Private',
+    description: 'Reduce PDF size under 200 KB for government portals, applications, and email attachments locally.',
+    intro: 'Compress scanned PDFs and certificates cleanly under 200 KB with zero server uploads.',
+    faqQ: 'Does compressing under 200 KB keep sensitive PDFs private?',
+    faqA: 'Yes. PDF compression executes locally in your browser memory using WebAssembly.',
+    targetToolId: 'compress-pdf',
+    preset: { targetKb: 200 },
+  },
 ]
 
 const PDF_TOOL_BY_ID = new Map(PDF_TOOLS_SEO.map((t) => [t.id, t]))
@@ -1541,7 +1645,7 @@ function pdfToolsPage(): Page {
     description: 'Merge PDFs, split or extract pages, rotate and reorder pages, and sign PDFs directly in your browser with zero uploads.',
     h1: 'PDF toolkit',
     intro: [
-      '10 local PDF tools that keep contracts, resumes, and bank statements strictly on your device: Merge, Split, Organize, Sign, Compress, Watermark, Page Numbers, Unlock, PDF to Images, and Images to PDF.',
+      '12 local PDF tools that keep contracts, resumes, and bank statements strictly on your device: Merge, Split, Organize, Sign, Compress, Watermark, Page Numbers, Unlock, PDF to Images, Images to PDF, Crop, and Flatten.',
       'All page manipulation runs locally in your browser.',
     ],
     indexable: true,
@@ -1598,7 +1702,8 @@ function pdfToolPage(tool: SuiteToolSeo): Page {
     ],
     steps: [`Use the ${tool.name.toLowerCase()} panel above.`, 'Download your PDF locally.'],
     benefits: ['Lossless PDF output', 'Zero uploads or watermarks'],
-    pdfTool: tool.id,
+    pdfTool: tool.targetToolId ?? tool.id,
+    preset: tool.preset,
   }
 }
 
@@ -1629,6 +1734,46 @@ export const IMAGE_TOOLS_SEO: SuiteToolSeo[] = [
     intro: 'Turn raw screenshots into polished product visuals without Figma or uploading assets.',
     faqQ: 'What resolution is the exported mockup?',
     faqA: 'Mockups render at full native screenshot resolution plus your chosen padding.',
+  },
+  {
+    id: 'transparent-png',
+    name: 'Transparent PNG maker',
+    title: 'Make Image Background Transparent Online — Free PNG Tool',
+    description: 'Click any background color on a logo or graphic to turn it transparent with adjustable tolerance locally.',
+    intro: 'Pick solid white or colored backdrops off PNG, JPG, or SVG exports with instant transparent PNG download.',
+    faqQ: 'Does it work cleanly on logos and screenshots?',
+    faqA: 'Yes. Sample any backdrop pixel and tune tolerance to remove clean solid backgrounds without uploading your logo.',
+  },
+  {
+    id: 'color-palette',
+    name: 'Image color palette extractor',
+    title: 'Extract Color Palette from Image — HEX & CSS Swatches',
+    description: 'Extract dominant brand colors from any photo or screenshot as copyable HEX, RGB, and CSS variables locally.',
+    intro: 'Drop any reference image to extract top colors with one-click HEX and :root CSS variable export.',
+    faqQ: 'Can I copy extracted colors as CSS custom properties?',
+    faqA: 'Yes. Copy individual HEX codes or copy the complete :root CSS palette block in one click.',
+  },
+  {
+    id: 'compress-image-under-50kb',
+    name: 'Compress image under 50KB',
+    title: 'Compress Image Under 50KB Online Free — JPG & WebP',
+    description: 'Compress PNG, JPG, or WebP photos under 50 KB locally in your browser for forms and fast websites.',
+    intro: 'Batch compress images cleanly under 50 KB using client-side Canvas quality tuning with ZIP export.',
+    faqQ: 'Does compressing to 50 KB upload my images?',
+    faqA: 'No. Every image runs locally inside HTML5 Canvas with zero uploads.',
+    targetToolId: 'compress-image',
+    preset: { targetKb: 50 },
+  },
+  {
+    id: 'compress-image-under-100kb',
+    name: 'Compress image under 100KB',
+    title: 'Compress Image Under 100KB Online Free — Fast & Private',
+    description: 'Reduce image size under 100 KB locally without quality guesswork or server limits.',
+    intro: 'Shrink hero photos, banners, and documents under 100 KB locally with instant download.',
+    faqQ: 'Which formats can I compress under 100 KB?',
+    faqA: 'Upload PNG, JPG, WebP, or AVIF images and export compressed WebP or JPG outputs.',
+    targetToolId: 'compress-image',
+    preset: { targetKb: 100 },
   },
 ]
 
@@ -1703,7 +1848,8 @@ function imageToolPage(tool: SuiteToolSeo): Page {
     ],
     steps: [`Drop your image in ${tool.name.toLowerCase()}.`, 'Download the output locally.'],
     benefits: ['Zero uploads', 'Instant browser processing'],
-    imageTool: tool.id,
+    imageTool: tool.targetToolId ?? tool.id,
+    preset: tool.preset,
   }
 }
 
@@ -1743,6 +1889,46 @@ export const MEDIA_TOOLS_SEO: SuiteToolSeo[] = [
     intro: 'Cut ringtones, podcasts, or voice clips in your browser with zero uploads.',
     faqQ: 'Can I add fade-in and fade-out effects?',
     faqA: 'Yes. Toggle the 1s fade in/out option before trimming.',
+  },
+  {
+    id: 'compress-video',
+    name: 'Compress video to target MB',
+    title: 'Compress Video Online Free — Discord 8MB, WhatsApp 16MB Locally',
+    description: 'Shrink MP4, MOV, or WebM videos to fit Discord 8 MB, WhatsApp 16 MB, or 25 MB email limits locally.',
+    intro: 'Compress oversized phone or screen recordings cleanly to your target megabyte cap using browser FFmpeg.',
+    faqQ: 'Does compressing video for Discord or WhatsApp upload my footage?',
+    faqA: 'No. FFmpeg WebAssembly encodes the compressed MP4 directly inside your browser tab.',
+  },
+  {
+    id: 'mute-video',
+    name: 'Mute & remove audio from video',
+    title: 'Remove Audio from Video Online Free — Mute MP4 & MOV',
+    description: 'Strip audio tracks from MP4, MOV, WebM, or MKV videos losslessly in seconds inside your browser.',
+    intro: 'Remove background noise or private speech cleanly with fast stream copy and zero quality loss.',
+    faqQ: 'Does removing audio re-encode video frames?',
+    faqA: 'No. Video frames copy directly with -c:v copy -an so muting finishes almost instantly.',
+  },
+  {
+    id: 'compress-video-for-discord',
+    name: 'Compress video for Discord (8MB)',
+    title: 'Compress Video for Discord (Under 8MB) — Free & Offline',
+    description: 'Compress MP4 or MOV clips under Discord 8 MB free upload limit locally in your browser without watermarks.',
+    intro: 'Automatically scale video bitrate and resolution to stay cleanly under Discord 8 MB.',
+    faqQ: 'Will the compressed clip upload to Discord without Nitro?',
+    faqA: 'Yes. Targeting 8 MB outputs a standard H.264 MP4 compatible with Discord free uploads.',
+    targetToolId: 'compress-video',
+    preset: { targetMb: 8 },
+  },
+  {
+    id: 'compress-video-for-whatsapp',
+    name: 'Compress video for WhatsApp (16MB)',
+    title: 'Compress Video for WhatsApp (Under 16MB) — Fast & Private',
+    description: 'Shrink large videos under WhatsApp 16 MB limit directly on your device without server queues.',
+    intro: 'Pre-configured 16 MB MP4 compression ready for crisp WhatsApp sharing.',
+    faqQ: 'How fast does WhatsApp 16 MB compression run?',
+    faqA: 'Short clips under 1 minute usually finish in seconds directly inside your browser.',
+    targetToolId: 'compress-video',
+    preset: { targetMb: 16 },
   },
 ]
 
@@ -1818,7 +2004,8 @@ function mediaToolPage(tool: SuiteToolSeo): Page {
     ],
     steps: [`Drop your media file into ${tool.name.toLowerCase()}.`, 'Download the output locally.'],
     benefits: ['Zero uploads', 'No watermarks'],
-    mediaTool: tool.id,
+    mediaTool: tool.targetToolId ?? tool.id,
+    preset: tool.preset,
   }
 }
 
@@ -1858,6 +2045,24 @@ export const FINANCE_TOOLS_SEO: SuiteToolSeo[] = [
     intro: 'Price client projects accurately based on billable hours, weeks off, and overhead.',
     faqQ: 'Does it factor in non-billable weeks and taxes?',
     faqA: 'Yes. Configure weeks off per year and your tax buffer percentage.',
+  },
+  {
+    id: 'percentage-calculator',
+    name: 'Percentage, discount & margin calculator',
+    title: 'Percentage, Discount & Profit Margin Calculator — Free',
+    description: 'Compute X% of Y, percentage change, sale discounts, and markup vs gross profit margin locally.',
+    intro: 'Fast all-in-one percentage math for shopping discounts, analytics deltas, and SaaS pricing margins.',
+    faqQ: 'What is the difference between markup and profit margin?',
+    faqA: 'Markup divides profit by cost; gross margin divides profit by selling price. Both appear side by side.',
+  },
+  {
+    id: 'compound-interest',
+    name: 'Compound interest & CAGR calculator',
+    title: 'Compound Interest & CAGR Calculator — Growth Visualizer',
+    description: 'Project annual, quarterly, or monthly compounding returns, CAGR rate, and principal vs interest locally.',
+    intro: 'Compare principal growth against compounding interest across custom compounding intervals.',
+    faqQ: 'Can I switch between monthly, quarterly, and annual compounding?',
+    faqA: 'Yes. Pick any compounding frequency to inspect exact final balance and effective annual yield.',
   },
 ]
 

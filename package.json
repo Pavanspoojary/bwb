@@ -9,6 +9,7 @@
     "seo": "node scripts/prerender.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "indexnow": "node scripts/ping-indexnow.mjs",
     "test": "node --import ./tests/support/dom.mjs --test tests"
   },
   "dependencies": {

@@ -272,3 +272,48 @@ test('the home page declares one square PNG favicon for Search', async () => {
   assert.equal(icon.readUInt32BE(16), 96)
   assert.equal(icon.readUInt32BE(20), 96)
 })
+
+test('expansion tools and intent preset pages resolve with presets and IndexNow key', async () => {
+  const newRoutes = [
+    '/tools/svg-to-jsx/',
+    '/tools/utm-url-builder/',
+    '/pdf-tools/crop-pdf/',
+    '/pdf-tools/flatten-pdf/',
+    '/image-tools/transparent-png/',
+    '/image-tools/color-palette/',
+    '/media-tools/compress-video/',
+    '/media-tools/mute-video/',
+    '/finance-tools/percentage-calculator/',
+    '/finance-tools/compound-interest/',
+  ]
+  for (const route of newRoutes) {
+    const p = pageFor(route)
+    assert.notEqual(p.kind, 'notFound', `${route} must exist`)
+    assert.equal(p.indexable, true, `${route} must be indexable`)
+  }
+
+  assert.equal(pageFor('/id-tools/upsc-photo-resizer/').idTool, 'passport-photo')
+  assert.equal(pageFor('/id-tools/upsc-photo-resizer/').preset?.presetId, 'upsc')
+  assert.equal(pageFor('/id-tools/ssc-photo-signature/').preset?.targetKb, 45)
+  assert.equal(pageFor('/id-tools/us-visa-photo/').preset?.presetId, 'us')
+  assert.equal(pageFor('/pdf-tools/compress-pdf-under-100kb/').pdfTool, 'compress-pdf')
+  assert.equal(pageFor('/pdf-tools/compress-pdf-under-100kb/').preset?.targetKb, 100)
+  assert.equal(pageFor('/pdf-tools/compress-pdf-under-200kb/').preset?.targetKb, 200)
+  assert.equal(pageFor('/image-tools/compress-image-under-50kb/').imageTool, 'compress-image')
+  assert.equal(pageFor('/image-tools/compress-image-under-50kb/').preset?.targetKb, 50)
+  assert.equal(pageFor('/image-tools/compress-image-under-100kb/').preset?.targetKb, 100)
+  assert.equal(pageFor('/media-tools/compress-video-for-discord/').mediaTool, 'compress-video')
+  assert.equal(pageFor('/media-tools/compress-video-for-discord/').preset?.targetMb, 8)
+  assert.equal(pageFor('/media-tools/compress-video-for-whatsapp/').preset?.targetMb, 16)
+
+  const llms = llmsTxt(PAGES)
+  assert.match(llms, /\/pdf-tools\/crop-pdf\//)
+  assert.match(llms, /\/tools\/svg-to-jsx\//)
+  assert.match(llms, /\/media-tools\/compress-video\//)
+  const full = llmsFullTxt(PAGES)
+  assert.match(full, /12 local-first PDF tools/)
+  assert.match(full, /20 browser-native developer/)
+
+  const keyFile = await readFile(new URL('../public/8f3c2a1d9e4b7062f1a9c3e5d7b81024.txt', import.meta.url), 'utf8')
+  assert.equal(keyFile.trim(), '8f3c2a1d9e4b7062f1a9c3e5d7b81024')
+})

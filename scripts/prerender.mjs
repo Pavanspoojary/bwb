@@ -300,7 +300,7 @@ export function llmsTxt(pages = allPages()) {
   const line = (page) => `- [${page.h1}](${SITE_URL}${page.path}): ${page.description.slice(0, 140)}`
   return `# ${SITE_NAME}
 
-> ${SITE_NAME} is a free, local-first browser toolkit with zero uploads — every tool runs client-side in your browser. It includes 12 suites: All-Type File Converter (${CONVERSION_COUNT.toLocaleString('en-US')}+ source-to-output conversions), PDF Toolkit (10 merge, split, compress, watermark, number, unlock, organize, and sign tools), Image Toolkit (5 compress, crop, mockup, converter, and vectorizer tools), Media Toolkit (6 trim, GIF, audio extract, and converter tools), Device Testing Suite (10 hardware diagnostics), ID & Exam Prep Suite (8 passport, signature, and KB compression tools), Privacy & Security Suite (10 metadata, redaction, face blur, watermark, and AES-256 encryption tools), Developer & Everyday Tools (18 JSON, QR, diff, regex, hash, color, cron, schema, and UUID tools), Finance & Calculators (4 EMI, SIP, GST, and freelance rate calculators), Text & Writing Tools (5 cleaner, case, slug, diff, and lorem tools), Design & CSS Studio (5 gradient, glass, contrast, wave, and clamp tools), and Data & Sheets Studio (4 CSV, chart, JSON, and SQL tools).
+> ${SITE_NAME} is a free, local-first browser toolkit with zero uploads — every tool runs client-side in your browser. It includes 12 suites: All-Type File Converter (${CONVERSION_COUNT.toLocaleString('en-US')}+ source-to-output conversions), PDF Toolkit (12 merge, split, compress, watermark, number, unlock, crop, flatten, organize, and sign tools), Image Toolkit (5 compress, crop, mockup, transparent PNG, and palette tools), Media Toolkit (6 trim, compress to MB, mute, GIF, audio extract, and converter tools), Device Testing Suite (10 hardware diagnostics), ID & Exam Prep Suite (8 passport, signature, and KB compression tools), Privacy & Security Suite (10 metadata, redaction, face blur, watermark, and AES-256 encryption tools), Developer & Everyday Tools (20 JSON, QR, diff, regex, hash, color, SVG/JSX, UTM builder, cron, schema, and UUID tools), Finance & Calculators (6 EMI, SIP, GST, freelance, percentage, and compound interest calculators), Text & Writing Tools (5 cleaner, case, slug, diff, and lorem tools), Design & CSS Studio (5 gradient, glass, contrast, wave, and clamp tools), and Data & Sheets Studio (4 CSV, chart, JSON, and SQL tools).
 
 ## Core Suites
 - [BuiltWhileBroke Home](${SITE_URL}/): Interactive radial hub for all local-first browser suites.
@@ -399,15 +399,15 @@ ${idTools.map(detailLine).join('\n')}
 ${privacyTools.map(detailLine).join('\n')}
 
 ## 5. PDF Toolkit (${SITE_URL}/pdf-tools/)
-10 local-first PDF tools for merging, splitting, compressing, watermarking, numbering, unlocking, rotating/reordering, signing, and converting PDFs:
+12 local-first PDF tools for merging, splitting, compressing, watermarking, numbering, unlocking, rotating/reordering, signing, cropping, flattening, and converting PDFs:
 ${pdfTools.map(detailLine).join('\n')}
 
 ## 6. Image Toolkit (${SITE_URL}/image-tools/)
-Client-side batch image compression, cropping, and screenshot mockup framing:
+Client-side batch image compression, cropping, transparent PNG keying, color palette extraction, and screenshot mockup framing:
 ${imageTools.map(detailLine).join('\n')}
 
 ## 7. Media Toolkit (${SITE_URL}/media-tools/)
-Client-side video trimming, Video-to-GIF, audio extraction, and audio trimming:
+Client-side video trimming, MB compression, audio muting, Video-to-GIF, audio extraction, and audio trimming:
 ${mediaTools.map(detailLine).join('\n')}
 
 ## 8. Finance & Calculators (${SITE_URL}/finance-tools/)
@@ -422,8 +422,8 @@ ${designTools.map(detailLine).join('\n')}
 ## 11. Data & Sheets Studio (${SITE_URL}/data-tools/)
 ${dataTools.map(detailLine).join('\n')}
 
-## 8. Developer & Everyday Tools (${SITE_URL}/tools/)
-13 browser-native developer and everyday tools (JSON/YAML, QR, Diff, Regex, Password, Word Counter, Image Resizer, Screen Recorder, Invoice PDF, Hash/JWT, OKLCH Color, Units, Favicon pack):
+## 12. Developer & Everyday Tools (${SITE_URL}/tools/)
+20 browser-native developer and everyday tools (JSON/YAML, QR, Diff, Regex, Password, Word Counter, Image Resizer, Screen Recorder, Invoice PDF, Hash/JWT, OKLCH Color, Units, Favicon pack, SVG to JSX, UTM Builder):
 ${devTools.map(detailLine).join('\n')}
 
 ## Technical Guarantees
