@@ -3,6 +3,7 @@ import { ArrowLeftRight, ArrowUpRight, Calculator, Camera, Clock, Database, Down
 import { Link } from '../lib/seo/router'
 import { CONVERSION_COUNT } from '../lib/converters/file-formats'
 import { getRecentTools, type RecentTool } from '../lib/recent-tools'
+import { searchSite, type SearchEntry } from '../lib/search-index'
 
 interface NavItem {
   id: string
@@ -38,6 +39,14 @@ interface MarkingMenuProps {
   onInstall?: () => void
 }
 
+const MENU_BASE_ENTRIES: SearchEntry[] = ITEMS.map((item) => ({
+  id: item.id,
+  title: item.label,
+  category: 'suite',
+  to: item.to,
+  keywords: item.hint,
+}))
+
 const prefetched = new Set<string>()
 function prefetchRoute(to: string) {
   if (prefetched.has(to)) return
@@ -64,9 +73,24 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate, canInstall
   const inputRef = useRef<HTMLInputElement>(null)
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    if (!q) return ITEMS
-    return ITEMS.filter((item) => item.label.toLowerCase().includes(q) || item.hint.toLowerCase().includes(q))
+    const q = query.trim()
+    if (!q) {
+      return ITEMS.map((item) => ({
+        id: item.id,
+        label: item.label,
+        badge: '',
+        to: item.to,
+        icon: item.icon,
+      }))
+    }
+    const iconById = new Map(ITEMS.map((item) => [item.id, item.icon]))
+    return searchSite(q, { limit: 12, baseEntries: MENU_BASE_ENTRIES }).map((entry) => ({
+      id: entry.id,
+      label: entry.title,
+      badge: entry.category,
+      to: entry.to,
+      icon: iconById.get(entry.id) ?? Search,
+    }))
   }, [query])
 
   useEffect(() => {
@@ -164,7 +188,14 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate, canInstall
                       />
                       <span className="truncate font-medium tracking-[-0.01em]">{item.label}</span>
                     </span>
-                    <ArrowUpRight className={`size-3 shrink-0 text-neutral-500 transition-opacity ${isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`} aria-hidden="true" />
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      {item.badge && (
+                        <span className="text-[10px] uppercase tracking-[0.08em] text-neutral-500">
+                          {item.badge}
+                        </span>
+                      )}
+                      <ArrowUpRight className={`size-3 shrink-0 text-neutral-500 transition-opacity ${isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`} aria-hidden="true" />
+                    </span>
                   </Link>
                 </li>
               )
