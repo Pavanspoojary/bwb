@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { ExternalLink, ImagePlus, LoaderCircle, Trash2, X } from 'lucide-react'
 import { AD_PRICE_MONTHLY_USD, sanitizeAdInput, type AdSlotId } from '../lib/ads'
 
@@ -139,7 +140,7 @@ export function AdCheckoutModal({ slotId, onClose }: AdCheckoutModalProps) {
     }
   }
 
-  return (
+  const modal = (
     <div
       role="dialog"
       aria-modal="true"
@@ -314,4 +315,6 @@ export function AdCheckoutModal({ slotId, onClose }: AdCheckoutModalProps) {
       </div>
     </div>
   )
+
+  return typeof document === 'undefined' ? modal : createPortal(modal, document.body)
 }
