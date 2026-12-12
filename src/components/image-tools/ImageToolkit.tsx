@@ -44,37 +44,49 @@ export function BatchCompressImageTool({ defaultTargetKb }: { defaultTargetKb?: 
 
   useEffect(() => () => {
     results.forEach((r) => URL.revokeObjectURL(r.url))
-    if (zipUrl) URL.revokeObjectURL(zipUrl)
-  }, [results, zipUrl])
+  }, [results])
+  useEffect(() => () => { if (zipUrl) URL.revokeObjectURL(zipUrl) }, [zipUrl])
+
+  const resetOutput = () => {
+    setError('')
+    setResults([])
+    setZipUrl('')
+  }
 
   const compressAll = async () => {
     if (!files.length) return
     setBusy(true)
-    setError('')
-    results.forEach((r) => URL.revokeObjectURL(r.url))
-    if (zipUrl) URL.revokeObjectURL(zipUrl)
-    setResults([])
-    setZipUrl('')
+    resetOutput()
 
+    const out: CompressedItem[] = []
     try {
       const ext = format === 'image/webp' ? 'webp' : format === 'image/jpeg' ? 'jpg' : 'png'
-      const out: CompressedItem[] = []
       for (const f of files) {
         const { img, url } = await loadImg(f)
         try {
           const canvas = document.createElement('canvas')
-          canvas.width = img.naturalWidth
-          canvas.height = img.naturalHeight
-          const ctx = canvas.getContext('2d')
-          if (!ctx) throw new Error('Canvas unavailable')
-          if (format === 'image/jpeg') {
-            ctx.fillStyle = '#ffffff'
-            ctx.fillRect(0, 0, canvas.width, canvas.height)
+          let scale = 1
+          let blob: Blob | null = null
+          for (let attempt = 0; attempt < 16; attempt++) {
+            canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))
+            canvas.height = Math.max(1, Math.round(img.naturalHeight * scale))
+            const ctx = canvas.getContext('2d')
+            if (!ctx) throw new Error('Canvas unavailable')
+            if (format === 'image/jpeg') {
+              ctx.fillStyle = '#ffffff'
+              ctx.fillRect(0, 0, canvas.width, canvas.height)
+            }
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+            const q = Math.max(0.3, quality / 100 - attempt * 0.1)
+            blob = await new Promise<Blob>((resolve, reject) =>
+              canvas.toBlob((b) => b?.type === format ? resolve(b) : reject(new Error('Selected encoding unavailable')), format, q),
+            )
+            if (!targetKb || blob.size <= targetKb * 1024) break
+            if (format === 'image/png' || q <= 0.3) scale *= 0.8
           }
-          ctx.drawImage(img, 0, 0)
-          const blob = await new Promise<Blob>((res, rej) =>
-            canvas.toBlob((b) => (b ? res(b) : rej(new Error('Encode failed'))), format, quality / 100),
-          )
+          if (!blob || (targetKb && blob.size > targetKb * 1024)) {
+            throw new Error(`Cannot fit ${f.name} into ${targetKb} KB. Try a larger limit or another format.`)
+          }
           const data = new Uint8Array(await blob.arrayBuffer())
           const name = f.name.replace(/\.[^.]+$/, `.${ext}`)
           out.push({ name, origSize: f.size, outSize: blob.size, url: URL.createObjectURL(blob), data })
@@ -82,12 +94,13 @@ export function BatchCompressImageTool({ defaultTargetKb }: { defaultTargetKb?: 
           URL.revokeObjectURL(url)
         }
       }
-      setResults(out)
       if (out.length > 1) {
         const zipBlob = await writeZip(out.map((r) => ({ name: r.name, data: r.data })))
         setZipUrl(URL.createObjectURL(zipBlob))
       }
+      setResults(out)
     } catch (e) {
+      out.forEach((item) => URL.revokeObjectURL(item.url))
       setError(e instanceof Error ? e.message : 'Compression failed.')
     } finally {
       setBusy(false)
@@ -103,7 +116,7 @@ export function BatchCompressImageTool({ defaultTargetKb }: { defaultTargetKb?: 
         compact={files.length > 0}
         label={files.length ? 'Add more images' : 'Choose images'}
         hint={files.length ? `${files.length} image(s) queued` : 'or drag and drop PNG, JPG, WebP, AVIF here'}
-        onFiles={(list) => { setFiles((p) => [...p, ...Array.from(list)]); setResults([]) }}
+        onFiles={(list) => { setFiles((p) => [...p, ...Array.from(list)]); resetOutput() }}
       />
       {files.length > 0 && (
         <div className="flex flex-wrap items-center gap-3">
@@ -128,53 +141,10 @@ export function BatchCompressImageTool({ defaultTargetKb }: { defaultTargetKb?: 
             <span>Quality {quality}%</span>
             <input type="range" min={30} max={95} value={quality} onChange={(e) => setQuality(Number(e.target.value))} className="w-24 accent-brand-accent" />
           </label>
-          <button type="button" onClick={() => setFiles([])} className="text-xs text-neutral-400 underline hover:text-white">Clear</button>
+          <button type="button" disabled={busy} onClick={() => { setFiles([]); resetOutput() }} className="text-xs text-neutral-400 underline hover:text-white">Clear</button>
           <button
             type="button"
-            onClick={() => {
-              if (targetKb <= 0) { void compressAll(); return }
-              void (async () => {
-                setBusy(true); setError(''); setResults([]); setZipUrl('')
-                try {
-                  const ext = format === 'image/png' ? 'png' : format === 'image/jpeg' ? 'jpg' : 'webp'
-                  const mime = format === 'image/png' ? 'image/jpeg' : format
-                  const maxBytes = targetKb * 1024
-                  const out: { name: string; origSize: number; outSize: number; url: string; data: Uint8Array }[] = []
-                  for (const f of files) {
-                    const { img, url } = await loadImg(f)
-                    let scale = 1
-                    let bestBlob: Blob | null = null
-                    for (let attempt = 0; attempt < 8; attempt++) {
-                      const canvas = document.createElement('canvas')
-                      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))
-                      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale))
-                      const ctx = canvas.getContext('2d')!
-                      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-                      const q = Math.max(0.25, quality / 100 - attempt * 0.1)
-                      const blob = await new Promise<Blob>((res) => canvas.toBlob((b) => res(b!), mime, q))
-                      bestBlob = blob
-                      if (blob.size <= maxBytes) break
-                      if (q <= 0.3) scale *= 0.8
-                    }
-                    URL.revokeObjectURL(url)
-                    if (bestBlob) {
-                      const outName = f.name.replace(/\.[^.]+$/, '') + `.${ext}`
-                      const bytes = new Uint8Array(await bestBlob.arrayBuffer())
-                      out.push({ name: outName, origSize: f.size, outSize: bestBlob.size, url: URL.createObjectURL(bestBlob), data: bytes })
-                    }
-                  }
-                  setResults(out)
-                  if (out.length > 1) {
-                    const zipBlob = await writeZip(out.map((o) => ({ name: o.name, data: o.data })))
-                    setZipUrl(URL.createObjectURL(zipBlob))
-                  }
-                } catch (e) {
-                  setError(e instanceof Error ? e.message : 'Compression failed')
-                } finally {
-                  setBusy(false)
-                }
-              })()
-            }}
+            onClick={compressAll}
             disabled={busy}
             className={`${PRIMARY_BTN} ml-auto`}
           >

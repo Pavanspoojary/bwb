@@ -818,8 +818,8 @@ export function FileConverter({ preferred }: { preferred: PreferredFormat | null
             ) : ['png', 'jpeg', 'jpg', 'webp', 'avif'].includes(doneItems[0]?.target ?? '') ? (
               <>
                 <Link to="/image-tools/" className="rounded-full border border-neutral-800 px-2.5 py-1 text-neutral-300 transition-colors hover:border-neutral-700 hover:text-neutral-100">Compress Image</Link>
-                <Link to="/privacy-tools/strip-exif/" className="rounded-full border border-neutral-800 px-2.5 py-1 text-neutral-300 transition-colors hover:border-neutral-700 hover:text-neutral-100">Strip EXIF</Link>
-                <Link to="/pdf-tools/images-to-pdf/" className="rounded-full border border-neutral-800 px-2.5 py-1 text-neutral-300 transition-colors hover:border-neutral-700 hover:text-neutral-100">Images to PDF</Link>
+                <Link to="/privacy-tools/image-metadata-remover/" className="rounded-full border border-neutral-800 px-2.5 py-1 text-neutral-300 transition-colors hover:border-neutral-700 hover:text-neutral-100">Strip EXIF</Link>
+                <Link to="/pdf-tools/jpg-to-pdf/" className="rounded-full border border-neutral-800 px-2.5 py-1 text-neutral-300 transition-colors hover:border-neutral-700 hover:text-neutral-100">Images to PDF</Link>
               </>
             ) : ['csv', 'json', 'xlsx', 'tsv'].includes(doneItems[0]?.target ?? '') ? (
               <>
