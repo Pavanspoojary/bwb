@@ -67,7 +67,7 @@ export function AdvertisePage({ page }: { page: Page }) {
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-2xl border border-neutral-800 bg-converter-surface p-5">
           <p className="text-[11px] uppercase tracking-[0.16em] text-neutral-500">Weekly traffic</p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-neutral-100">80k+ views</p>
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-neutral-100">100k+ views</p>
           <p className="mt-1 text-xs text-neutral-400">Cloudflare verified across tool & converter pages</p>
         </div>
         <div className="rounded-2xl border border-neutral-800 bg-converter-surface p-5">
@@ -91,7 +91,7 @@ export function AdvertisePage({ page }: { page: Page }) {
             </p>
           </div>
           <span className="rounded-full border border-neutral-800 bg-neutral-950 px-3 py-1 text-[11px] font-medium text-neutral-300">
-            No free trials · Instant activation
+            Instant activation
           </span>
         </div>
 

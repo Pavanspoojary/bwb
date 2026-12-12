@@ -77,7 +77,7 @@ function AdCard({
         ${AD_PRICE_MONTHLY_USD}/mo
       </span>
       <span className="mt-1 text-[9.5px] text-neutral-600 transition-colors group-hover:text-neutral-400 xl:text-[10px]">
-        80k+ views/wk
+        100k+ views/wk
       </span>
     </button>
   )

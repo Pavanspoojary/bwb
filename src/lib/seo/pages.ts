@@ -2540,7 +2540,7 @@ function advertisePage(): Page {
     kind: 'advertise',
     path: ADVERTISE_PATH,
     title: withBrand('Advertise on BuiltWhileBroke — $29/mo Sponsor Slots'),
-    description: 'Sponsor BuiltWhileBroke across 9,100+ local-first converter, PDF, dev, and exam tool pages. $29/mo flat, instant activation, no free trials.',
+    description: 'Sponsor BuiltWhileBroke across 9,100+ local-first converter, PDF, dev, and exam tool pages. $29/mo flat, self-serve checkout, instant activation.',
     h1: 'Sponsor BuiltWhileBroke',
     intro: [
       'Reach developers, designers, students, and builders using local-first file converters, PDF utilities, dev tools, and finance calculators.',
@@ -2558,7 +2558,7 @@ function advertisePage(): Page {
     faqs: [
       { q: 'How many pages does my ad appear on?', a: 'Every active sponsor card renders site-wide across the home page, all 12 tool suites, and 9,100+ converter and format pages.' },
       { q: 'How fast does my ad go live?', a: 'Immediately after Dodo Payments checkout completes. Your title, tagline, destination URL, and 96x96 logo appear across all slots automatically.' },
-      { q: 'Do you track clicks or offer free trials?', a: 'There are no free trials. Outbound links automatically include utm_source=builtwhilebroke and slot ID so you see direct referral traffic in your analytics.' },
+      { q: 'How do click analytics work?', a: 'Outbound links automatically include utm_source=builtwhilebroke and slot ID so you see direct referral traffic in your analytics.' },
       { q: 'How do I cancel or update billing?', a: 'Subscriptions renew monthly via Dodo Payments. You can cancel or manage billing anytime through the customer portal link in your receipt email.' },
     ],
     facts: [
