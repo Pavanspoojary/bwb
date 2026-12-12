@@ -54,6 +54,13 @@ function buildCoreSearchIndex(): SearchEntry[] {
   for (const t of TEXT_TOOLS_SEO) add({ id: `txt-${t.id}`, title: t.name, category: 'text', to: textToolPath(t.id), keywords: t.description })
   for (const t of DESIGN_TOOLS_SEO) add({ id: `des-${t.id}`, title: t.name, category: 'design', to: designToolPath(t.id), keywords: t.description })
   for (const t of DATA_TOOLS_SEO) add({ id: `dat-${t.id}`, title: t.name, category: 'data', to: dataToolPath(t.id), keywords: t.description })
+  add({
+    id: 'advertise',
+    title: 'Advertise & Sponsor ($29/mo)',
+    category: 'site',
+    to: '/advertise/',
+    keywords: 'advertise sponsor ad slot sponsorship media kit traffic buy ad',
+  })
   for (const [s, t] of POPULAR) {
     const label = `${formatLabel(s)} to ${formatLabel(t)}`
     add({ id: `pop-${s}-${t}`, title: label, category: 'convert', to: pairPath(s, t), keywords: `${s} ${t} convert ${s} to ${t}` })

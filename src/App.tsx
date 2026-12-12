@@ -21,6 +21,7 @@ const DesignSuite = lazy(() => import('./components/DesignSuite').then((m) => ({
 const DataSuite = lazy(() => import('./components/DataSuite').then((m) => ({ default: m.DataSuite })))
 const PrivacySuite = lazy(() => import('./components/PrivacySuite').then((m) => ({ default: m.PrivacySuite })))
 const ToolsSuite = lazy(() => import('./components/ToolsSuite').then((m) => ({ default: m.ToolsSuite })))
+const AdvertisePage = lazy(() => import('./components/AdvertisePage').then((m) => ({ default: m.AdvertisePage })))
 const NotFoundPage = lazy(() => import('./components/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
 const FooterPixelWordmark = lazy(() => import('./components/FooterPixelWordmark').then((m) => ({ default: m.FooterPixelWordmark })))
 const FileConverter = lazy(() => import('./components/FileConverter').then((m) => ({ default: m.FileConverter })))
@@ -328,6 +329,8 @@ export function App() {
             <DesignSuite page={page} />
           ) : page.kind === 'dataTools' ? (
             <DataSuite page={page} />
+          ) : page.kind === 'advertise' ? (
+            <AdvertisePage page={page} />
           ) : page.kind === 'notFound' ? (
             <NotFoundPage page={page} />
           ) : (
@@ -385,6 +388,7 @@ export function App() {
               <div className="space-y-2.5">
                 <p className="text-xs font-medium text-neutral-100">Legal</p>
                 <ul className="space-y-2">
+                  <li><Link to="/advertise/" className="hover:text-white">Advertise ($29/mo)</Link></li>
                   <li><Link to="/about/" className="hover:text-white">About</Link></li>
                   <li><Link to="/privacy/" className="hover:text-white">Privacy policy</Link></li>
                 </ul>

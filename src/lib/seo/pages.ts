@@ -37,7 +37,7 @@ export interface Fact {
   value: string
 }
 
-export type RouteKind = 'home' | 'index' | 'vectorizer' | 'devices' | 'idTools' | 'privacyTools' | 'tools' | 'pdfTools' | 'imageTools' | 'mediaTools' | 'financeTools' | 'textTools' | 'designTools' | 'dataTools' | 'category' | 'format' | 'pair' | 'about' | 'privacy' | 'notFound'
+export type RouteKind = 'home' | 'index' | 'vectorizer' | 'devices' | 'idTools' | 'privacyTools' | 'tools' | 'pdfTools' | 'imageTools' | 'mediaTools' | 'financeTools' | 'textTools' | 'designTools' | 'dataTools' | 'category' | 'format' | 'pair' | 'about' | 'privacy' | 'advertise' | 'notFound'
 
 export interface Page {
   kind: RouteKind
@@ -319,6 +319,7 @@ const DESIGN_TOOLS_PATH = '/design-tools/'
 const DATA_TOOLS_PATH = '/data-tools/'
 const ABOUT_PATH = '/about/'
 const PRIVACY_PATH = '/privacy/'
+const ADVERTISE_PATH = '/advertise/'
 
 function categoryHub(category: FileCategory): Page {
   const copy = CATEGORY_COPY[category]
@@ -549,6 +550,7 @@ function homePage(): Page {
       { label: 'Data & sheets studio', href: DATA_TOOLS_PATH },
       { label: 'About', href: ABOUT_PATH },
       { label: 'Privacy', href: PRIVACY_PATH },
+      { label: 'Advertise', href: ADVERTISE_PATH },
     ],
     faqs: [
       { q: 'What can I do with BuiltWhileBroke?', a: 'Convert files, test keyboards and other devices, prepare ID photos and signatures, and redact or encrypt documents.' },
@@ -2481,6 +2483,7 @@ function aboutPage(): Page {
     links: [
       { label: 'All converters', href: INDEX_PATH },
       { label: 'Privacy', href: PRIVACY_PATH },
+      { label: 'Advertise', href: ADVERTISE_PATH },
       { label: 'Home', href: HOME_PATH },
     ],
     faqs: [
@@ -2529,6 +2532,42 @@ function privacyPage(): Page {
     ],
     steps: [],
     benefits: [],
+  }
+}
+
+function advertisePage(): Page {
+  return {
+    kind: 'advertise',
+    path: ADVERTISE_PATH,
+    title: withBrand('Advertise on BuiltWhileBroke — $29/mo Sponsor Slots'),
+    description: 'Sponsor BuiltWhileBroke across 9,100+ local-first converter, PDF, dev, and exam tool pages. $29/mo flat, instant activation, no free trials.',
+    h1: 'Sponsor BuiltWhileBroke',
+    intro: [
+      'Reach developers, designers, students, and builders using local-first file converters, PDF utilities, dev tools, and finance calculators.',
+      'Your card renders site-wide in the left or right sponsor rail across 9,100+ pages with instant Dodo Payments checkout and automatic UTM referral attribution.',
+    ],
+    indexable: true,
+    priority: 0.6,
+    updated: UPDATED,
+    crumbs: [{ label: 'Advertise', href: ADVERTISE_PATH }],
+    links: [
+      { label: 'Home', href: HOME_PATH },
+      { label: 'All converters', href: INDEX_PATH },
+      { label: 'About', href: ABOUT_PATH },
+    ],
+    faqs: [
+      { q: 'How many pages does my ad appear on?', a: 'Every active sponsor card renders site-wide across the home page, all 12 tool suites, and 9,100+ converter and format pages.' },
+      { q: 'How fast does my ad go live?', a: 'Immediately after Dodo Payments checkout completes. Your title, tagline, destination URL, and 96x96 logo appear across all slots automatically.' },
+      { q: 'Do you track clicks or offer free trials?', a: 'There are no free trials. Outbound links automatically include utm_source=builtwhilebroke and slot ID so you see direct referral traffic in your analytics.' },
+      { q: 'How do I cancel or update billing?', a: 'Subscriptions renew monthly via Dodo Payments. You can cancel or manage billing anytime through the customer portal link in your receipt email.' },
+    ],
+    facts: [
+      { label: 'Price', value: '$29 / month' },
+      { label: 'Placement', value: 'Site-wide (9,100+ pages)' },
+      { label: 'Slots', value: '6 total (3 left, 3 right)' },
+    ],
+    steps: [],
+    benefits: ['Site-wide visibility', 'Auto UTM tracking', 'Cancel anytime'],
   }
 }
 
@@ -2588,6 +2627,7 @@ export function pageFor(path: string): Page {
   if (normalized === DATA_TOOLS_PATH) return dataToolsPage()
   if (normalized === ABOUT_PATH) return aboutPage()
   if (normalized === PRIVACY_PATH) return privacyPage()
+  if (normalized === ADVERTISE_PATH) return advertisePage()
 
   const privacyToolMatch = /^\/privacy-tools\/([a-z0-9-]+)\/$/.exec(normalized)
   if (privacyToolMatch) {
@@ -2727,6 +2767,7 @@ export function allPages(): Page[] {
     ...PAIRS.map(pairPage),
     aboutPage(),
     privacyPage(),
+    advertisePage(),
   ]
 }
 

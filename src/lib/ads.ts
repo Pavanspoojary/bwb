@@ -177,3 +177,17 @@ export function emptyPublicSlots(): PublicAdSlot[] {
     expiresAt: null,
   }))
 }
+
+export function withSponsorUtm(rawUrl: string, slotId: AdSlotId): string {
+  try {
+    const parsed = new URL(rawUrl)
+    if (!parsed.searchParams.has('utm_source')) {
+      parsed.searchParams.set('utm_source', 'builtwhilebroke')
+      parsed.searchParams.set('utm_medium', 'sponsor')
+      parsed.searchParams.set('utm_content', slotId)
+    }
+    return parsed.toString()
+  } catch {
+    return rawUrl
+  }
+}
