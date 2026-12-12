@@ -167,7 +167,6 @@ function RailPreviewMini({
 
 export function AdvertisePage({ page }: { page: Page }) {
   const [slots, setSlots] = useState<PublicAdSlot[]>(() => emptyPublicSlots())
-  const [slotsLoaded, setSlotsLoaded] = useState(false)
   const [selectedSlot, setSelectedSlot] = useState<AdSlotId | null>(() => {
     if (typeof window === 'undefined') return null
     const q = new URLSearchParams(window.location.search).get('slot')
@@ -186,11 +185,8 @@ export function AdvertisePage({ page }: { page: Page }) {
           const firstOpen = data.slots.find((s) => s.status === 'available')
           if (firstOpen) setInspectedSlotId(firstOpen.id)
         }
-        setSlotsLoaded(true)
       })
-      .catch(() => {
-        if (active) setSlotsLoaded(true)
-      })
+      .catch(() => undefined)
     return () => {
       active = false
     }
@@ -220,19 +216,6 @@ export function AdvertisePage({ page }: { page: Page }) {
       )}
 
       <div className="mx-auto max-w-2xl text-center">
-        {slotsLoaded && (
-          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-neutral-800 bg-converter-surface px-3 py-1 text-xs font-medium text-neutral-300">
-            <span
-              className={`size-1.5 rounded-full ${availableCount > 0 ? 'bg-emerald-400' : 'bg-neutral-400'}`}
-              aria-hidden="true"
-            />
-            <span>
-              {availableCount > 0
-                ? `${availableCount} of 6 sponsor spots open`
-                : 'All 6 sponsor spots currently filled'}
-            </span>
-          </p>
-        )}
         <h1
           id="advertise-heading"
           className="text-[clamp(2rem,5vw,3.15rem)] font-medium leading-[1.05] tracking-[-0.035em] text-neutral-100"
