@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeftRight, ArrowUpRight, Calculator, Camera, Clock, Database, Download, FileText, Film, Home, Image, Info, Monitor, Palette, Search, Shield, Sparkles, Type } from 'lucide-react'
+import { ArrowLeftRight, ArrowUpRight, Calculator, Camera, Clock, Database, Download, FileText, Film, Home, Image, Info, Monitor, Palette, Pin, Search, Shield, Sparkles, Type, X } from 'lucide-react'
 import { Link } from '../lib/seo/router'
 import { CONVERSION_COUNT } from '../lib/converters/file-formats'
-import { getRecentTools, type RecentTool } from '../lib/recent-tools'
+import { getPinnedTools, getRecentTools, togglePinnedTool, type RecentTool } from '../lib/recent-tools'
 import { searchSite, type SearchEntry } from '../lib/search-index'
 
 interface NavItem {
@@ -19,14 +19,14 @@ const ITEMS: NavItem[] = [
   { id: 'devices', label: 'Devices', hint: '10 tests', to: '/devices/', icon: Monitor },
   { id: 'id-tools', label: 'ID & Exam Prep', hint: '8 tools', to: '/id-tools/', icon: Camera },
   { id: 'privacy', label: 'Privacy & Security', hint: '10 tools', to: '/privacy-tools/', icon: Shield },
-  { id: 'pdf-tools', label: 'PDF Toolkit', hint: '10 PDF tools', to: '/pdf-tools/', icon: FileText },
-  { id: 'image-tools', label: 'Image Toolkit', hint: 'Compress / Crop / Mockup', to: '/image-tools/', icon: Image },
-  { id: 'media-tools', label: 'Media Toolkit', hint: 'Trim / GIF / Audio', to: '/media-tools/', icon: Film },
-  { id: 'finance-tools', label: 'Finance & Calculators', hint: 'EMI / SIP / GST', to: '/finance-tools/', icon: Calculator },
+  { id: 'pdf-tools', label: 'PDF Toolkit', hint: '12 PDF tools', to: '/pdf-tools/', icon: FileText },
+  { id: 'image-tools', label: 'Image Toolkit', hint: 'Compress / PNG / Palette', to: '/image-tools/', icon: Image },
+  { id: 'media-tools', label: 'Media Toolkit', hint: 'Trim / Compress / Mute', to: '/media-tools/', icon: Film },
+  { id: 'finance-tools', label: 'Finance & Calculators', hint: 'EMI / SIP / Compound', to: '/finance-tools/', icon: Calculator },
   { id: 'text-tools', label: 'Text & Writing', hint: 'Clean / Case / Slug', to: '/text-tools/', icon: Type },
   { id: 'design-tools', label: 'Design & CSS', hint: 'Gradients / SVG', to: '/design-tools/', icon: Sparkles },
   { id: 'data-tools', label: 'Data & Sheets', hint: 'Table / Chart / SQL', to: '/data-tools/', icon: Database },
-  { id: 'tools', label: 'Developer Tools', hint: '18 utilities', to: '/tools/', icon: Palette },
+  { id: 'tools', label: 'Developer Tools', hint: '20 utilities', to: '/tools/', icon: Palette },
   { id: 'about', label: 'About', hint: 'Local-first', to: '/about/', icon: Info },
 ]
 
@@ -70,6 +70,7 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate, canInstall
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const [recent, setRecent] = useState<RecentTool[]>([])
+  const [pinned, setPinned] = useState<RecentTool[]>([])
   const inputRef = useRef<HTMLInputElement>(null)
 
   const filtered = useMemo(() => {
@@ -97,6 +98,7 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate, canInstall
     if (!open) return
     setQuery('')
     setRecent(getRecentTools())
+    setPinned(getPinnedTools())
     const currentIdx = ITEMS.findIndex((item) =>
       item.to === '/' ? currentPath === '/' : currentPath.startsWith(item.to.replace(/#.*/, '')),
     )
@@ -203,6 +205,37 @@ export function MarkingMenu({ open, currentPath, onClose, onNavigate, canInstall
           </ul>
         ) : (
           <p className="px-4 py-6 text-center text-xs text-neutral-500">No matching pages.</p>
+        )}
+
+        {query.trim() === '' && pinned.length > 0 && (
+          <div className="border-t border-neutral-800/80 px-2 pb-2 pt-2">
+            <p className="px-2 pb-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-500">Pinned</p>
+            <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
+              {pinned.map((item) => (
+                <div
+                  key={item.path}
+                  className="group flex items-center justify-between gap-1 rounded-lg px-2.5 py-1.5 text-xs text-neutral-300 transition-colors hover:bg-neutral-900/70 hover:text-neutral-100"
+                >
+                  <Link
+                    to={item.path}
+                    onClick={onClose}
+                    className="flex min-w-0 flex-1 items-center gap-2"
+                  >
+                    <Pin className="size-3.5 shrink-0 text-brand-accent" aria-hidden="true" />
+                    <span className="truncate font-medium tracking-[-0.01em]">{item.label}</span>
+                  </Link>
+                  <button
+                    type="button"
+                    aria-label={`Unpin ${item.label}`}
+                    onClick={() => setPinned(togglePinnedTool(item.path, item.label))}
+                    className="rounded p-0.5 text-neutral-500 opacity-0 transition hover:text-neutral-100 group-hover:opacity-100"
+                  >
+                    <X className="size-3" aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
         )}
 
         {query.trim() === '' && recent.length > 0 && (

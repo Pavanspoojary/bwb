@@ -4,40 +4,45 @@ export interface RecentTool {
 }
 
 const STORAGE_KEY = 'bwb-recent-tools'
+const PINNED_KEY = 'bwb-pinned-tools'
 const MAX_ITEMS = 5
+const MAX_PINNED = 8
 
-export function getRecentTools(): RecentTool[] {
+function readToolList(key: string, max: number): RecentTool[] {
   if (typeof window === 'undefined') return []
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
+    const raw = window.localStorage.getItem(key)
     if (!raw) return []
     const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed.slice(0, MAX_ITEMS) : []
+    return Array.isArray(parsed) ? parsed.slice(0, max) : []
   } catch {
     return []
   }
 }
 
-export function recordRecentTool(path: string, label: string) {
-  if (typeof window === 'undefined' || !path || path === '/' || path === '/about/' || path === '/privacy/') return
+function writeToolList(key: string, items: RecentTool[]) {
+  if (typeof window === 'undefined') return
   try {
-    const prev = getRecentTools().filter((item) => item.path !== path)
-    const next = [{ path, label }, ...prev].slice(0, MAX_ITEMS)
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+    window.localStorage.setItem(key, JSON.stringify(items))
   } catch {
     // Ignore storage quota / private mode errors
   }
 }
 
+export function getRecentTools(): RecentTool[] {
+  return readToolList(STORAGE_KEY, MAX_ITEMS)
+}
+
+export function recordRecentTool(path: string, label: string) {
+  if (typeof window === 'undefined' || !path || path === '/' || path === '/about/' || path === '/privacy/') return
+  const prev = getRecentTools().filter((item) => item.path !== path)
+  writeToolList(STORAGE_KEY, [{ path, label }, ...prev].slice(0, MAX_ITEMS))
+}
+
 export function removeRecentTool(path: string): RecentTool[] {
-  if (typeof window === 'undefined') return []
-  try {
-    const next = getRecentTools().filter((item) => item.path !== path)
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-    return next
-  } catch {
-    return []
-  }
+  const next = getRecentTools().filter((item) => item.path !== path)
+  writeToolList(STORAGE_KEY, next)
+  return next
 }
 
 export function clearRecentTools() {
@@ -47,4 +52,24 @@ export function clearRecentTools() {
   } catch {
     // Ignore storage quota / private mode errors
   }
+}
+
+export function getPinnedTools(): RecentTool[] {
+  return readToolList(PINNED_KEY, MAX_PINNED)
+}
+
+export function isToolPinned(path: string): boolean {
+  return getPinnedTools().some((item) => item.path === path)
+}
+
+export function togglePinnedTool(path: string, label: string): RecentTool[] {
+  if (typeof window === 'undefined' || !path || path === '/' || path === '/about/' || path === '/privacy/') {
+    return getPinnedTools()
+  }
+  const existing = getPinnedTools()
+  const next = existing.some((item) => item.path === path)
+    ? existing.filter((item) => item.path !== path)
+    : [{ path, label }, ...existing].slice(0, MAX_PINNED)
+  writeToolList(PINNED_KEY, next)
+  return next
 }

@@ -1,12 +1,12 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
-import { Check, ChevronDown, LockKeyhole, Menu, Moon, Share2, Sun } from 'lucide-react'
+import { Check, ChevronDown, LockKeyhole, Menu, Moon, Pin, Share2, Sun } from 'lucide-react'
 import { BwbHub } from './components/BwbHub'
 import { FaqPillCloud } from './components/FaqPillCloud'
 import { SideAdRails } from './components/SideAdRails'
 import { applyHead, headFor } from './lib/seo/meta'
 import { usePathname, Link, navigate } from './lib/seo/router'
 import { pageFor, type Faq } from './lib/seo/pages'
-import { recordRecentTool } from './lib/recent-tools'
+import { isToolPinned, recordRecentTool, togglePinnedTool } from './lib/recent-tools'
 import { CONVERSION_COUNT } from './lib/converters/file-formats'
 
 const DeviceSuite = lazy(() => import('./components/DeviceSuite').then((m) => ({ default: m.DeviceSuite })))
@@ -193,7 +193,10 @@ export function App() {
     window.localStorage.setItem('bwb-theme', theme)
   }, [theme])
 
+  const [pinned, setPinned] = useState(false)
+
   useEffect(() => {
+    setPinned(isToolPinned(page.path))
     applyHead(headFor(page))
     if (page.kind !== 'notFound') recordRecentTool(page.path, page.h1)
     if (!window.location.hash) window.scrollTo({ top: 0, behavior: 'auto' })
@@ -213,15 +216,34 @@ export function App() {
           </Link>
           <nav aria-label="Site" className="flex items-center gap-3 text-[13px] text-neutral-400 sm:gap-4">
             {!isHub && (
-              <button
-                type="button"
-                onClick={() => void handleShare()}
-                aria-label="Share this tool"
-                className="inline-flex touch-manipulation select-none items-center gap-1.5 rounded-full border border-neutral-800/80 bg-converter-surface/60 px-2.5 py-1 text-xs font-medium text-neutral-300 transition-colors hover:border-neutral-700 hover:bg-converter-surface hover:text-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
-              >
-                {copiedShare ? <Check className="size-3.5 text-emerald-400" aria-hidden="true" /> : <Share2 className="size-3.5 text-neutral-400" aria-hidden="true" />}
-                <span className="hidden sm:inline">{copiedShare ? 'Copied' : 'Share'}</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    togglePinnedTool(page.path, page.h1)
+                    setPinned(isToolPinned(page.path))
+                  }}
+                  aria-pressed={pinned}
+                  aria-label={pinned ? 'Unpin tool from menu' : 'Pin tool to menu'}
+                  className={`inline-flex touch-manipulation select-none items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal ${
+                    pinned
+                      ? 'border-brand-accent/60 bg-brand-accent/15 text-brand-accent'
+                      : 'border-neutral-800/80 bg-converter-surface/60 text-neutral-300 hover:border-neutral-700 hover:bg-converter-surface hover:text-neutral-100'
+                  }`}
+                >
+                  <Pin className="size-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">{pinned ? 'Pinned' : 'Pin'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleShare()}
+                  aria-label="Share this tool"
+                  className="inline-flex touch-manipulation select-none items-center gap-1.5 rounded-full border border-neutral-800/80 bg-converter-surface/60 px-2.5 py-1 text-xs font-medium text-neutral-300 transition-colors hover:border-neutral-700 hover:bg-converter-surface hover:text-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-signal"
+                >
+                  {copiedShare ? <Check className="size-3.5 text-emerald-400" aria-hidden="true" /> : <Share2 className="size-3.5 text-neutral-400" aria-hidden="true" />}
+                  <span className="hidden sm:inline">{copiedShare ? 'Copied' : 'Share'}</span>
+                </button>
+              </>
             )}
             <button
               type="button"
