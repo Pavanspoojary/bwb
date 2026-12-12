@@ -1,3 +1,5 @@
+import { Split as SplitterIcon } from 'lucide-react'
+import { Splitter } from './utilities/Editors'
 import { useEffect, useState } from 'react'
 import { AlignLeft, CaseSensitive, ChevronDown, LockKeyhole, Replace, Sparkles, Text } from 'lucide-react'
 import { Link } from '../lib/seo/router'
@@ -6,7 +8,7 @@ import { FaqPillCloud } from './FaqPillCloud'
 import { SuiteToolNav } from './SuiteToolNav'
 import { CaseConverterTool, FindReplaceTool, LoremGeneratorTool, TextCleanerTool } from './text-tools/TextToolkit'
 
-export type TextToolId = 'text-cleaner' | 'case-converter' | 'lorem-generator' | 'find-replace'
+export type TextToolId = 'text-splitter' | 'text-cleaner' | 'case-converter' | 'lorem-generator' | 'find-replace'
 
 const TOOLS: {
   id: TextToolId
@@ -42,6 +44,13 @@ const TOOLS: {
     short: 'Find & Replace',
     description: 'Search and replace across text blocks with live match count and regex support.',
     icon: Replace,
+  },
+  {
+    id: 'text-splitter',
+    label: 'Text splitter by character count',
+    short: 'Text splitter by character count',
+    description: 'Split long text into numbered parts at word boundaries. Set a character limit and copy individual parts or download all as text.',
+    icon: SplitterIcon,
   },
 ]
 
@@ -99,6 +108,7 @@ export function TextSuite({ page }: { page?: Page }) {
           <p className="mt-1 text-xs text-neutral-400">{current.description}</p>
         </div>
 
+        {activeTool === 'text-splitter' && <Splitter />}
         {activeTool === 'text-cleaner' && <TextCleanerTool />}
         {activeTool === 'case-converter' && <CaseConverterTool />}
         {activeTool === 'lorem-generator' && <LoremGeneratorTool />}

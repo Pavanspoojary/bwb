@@ -304,6 +304,7 @@ export function categoryFaqs(category: FileCategory, source?: string, target?: s
 /* ------------------------------------------------------------------ pages -- */
 
 const HOME_PATH = '/'
+export const MULTI_PATH = '/converter/multi-format-image/'
 const INDEX_PATH = '/converter/'
 const VECTORIZER_PATH = '/vectorizer/'
 const DEVICES_PATH = '/devices/'
@@ -562,6 +563,26 @@ function homePage(): Page {
   }
 }
 
+function multiExportPage(): Page {
+  return {
+    kind: 'index',
+    path: MULTI_PATH,
+    title: withBrand('Multi-format image converter — JPG, PNG and WebP'),
+    h1: 'Multi-format image converter',
+    description: 'Convert a single photo to JPG, PNG and WebP in one step. Download all three images in a ZIP file without sending photos to a server.',
+    intro: ['Choose one image and save three versions in a ZIP archive.'],
+    indexable: true,
+    priority: 0.85,
+    updated: '2026-12-12',
+    crumbs: [{label: 'Converters', href: INDEX_PATH}, {label: 'Multi-format image converter', href: MULTI_PATH}],
+    links: [{label: 'File converter', href: INDEX_PATH}, {label: 'Image tools', href: IMAGE_TOOLS_PATH}],
+    faqs: [{q: 'What happens to transparency?', a: 'PNG and WebP preserve transparent areas. JPG uses a white background.'}],
+    facts: [{label: 'Output', value: 'ZIP'}],
+    steps: ['Select one JPG, PNG or WebP image.', 'Download the ZIP and extract the three files.'],
+    benefits: ['Local image processing'],
+  }
+}
+
 function indexPage(): Page {
   const top = PAIRS.filter(isTierOne)
   return {
@@ -576,9 +597,10 @@ function indexPage(): Page {
     ],
     indexable: true,
     priority: 0.9,
-    updated: '2026-12-10',
+    updated: '2026-12-12',
     crumbs: [{ label: 'Converters', href: INDEX_PATH }],
     links: [
+      { label: 'Multi-format image converter', href: MULTI_PATH },
       ...FILE_CATEGORIES.map((category) => ({ label: `${CATEGORY_COPY[category].label} converter`, href: categoryPath(category) })),
       { label: 'Image vectorizer', href: VECTORIZER_PATH },
       ...top.map((pair) => ({ label: `${formatLabel(pair.source)} to ${formatLabel(pair.target)}`, href: pairPath(pair.source, pair.target) })),
@@ -721,6 +743,15 @@ export const DEVICE_TOOLS_SEO: DeviceToolSeo[] = [
     faqQ: 'How many simultaneous touches can it track?',
     faqA: 'It tracks as many simultaneous pointer IDs as your touchscreen hardware and browser report.',
   },
+  {
+    id: 'video-call-test',
+    name: 'Video call readiness test',
+    title: 'Video call readiness test online',
+    description: 'Check camera, microphone and speakers before a video call. See your preview and sound level without sharing recordings.',
+    intro: 'Before a meeting, check your framing, speak to see the microphone level move and play a tone to check your speakers.',
+    faqQ: 'Does the test record my call?',
+    faqA: 'No recording is made. Confirm each check to release the previous device, or stop to release everything.',
+  },
 ]
 
 const DEVICE_TOOL_BY_ID = new Map(DEVICE_TOOLS_SEO.map((t) => [t.id, t]))
@@ -742,7 +773,7 @@ function devicesPage(): Page {
     ],
     indexable: true,
     priority: 0.9,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [{ label: 'Device testing suite', href: DEVICES_PATH }],
     links: [
       ...DEVICE_TOOLS_SEO.map((t) => ({ label: t.name, href: deviceToolPath(t.id) })),
@@ -756,17 +787,17 @@ function devicesPage(): Page {
       { q: 'Does the gamepad drift test work with Xbox and PS5 controllers?', a: 'Yes. Any standard USB or Bluetooth controller recognized by the browser Gamepad API displays live stick coordinates, deadzone drift, and buttons.' },
     ],
     facts: [
-      { label: 'Diagnostic tools', value: '10' },
+      { label: 'Diagnostic tools', value: String(TOOL_COUNTS['/devices/']) },
       { label: 'Upload required', value: 'No' },
       { label: 'Price', value: 'Free' },
     ],
     steps: [
-      'Select any of the 10 hardware tests from the grid.',
+      'Select any of the hardware tests from the grid.',
       'Grant camera or microphone permission only if you run those AV checks.',
       'Inspect live metrics and reset or stop streams anytime.',
     ],
     benefits: [
-      '10 hardware tests in one fast workspace',
+      'Hardware tests in one workspace',
       'No downloads, drivers, or accounts required',
       'Camera and mic permissions stay strictly local',
     ],
@@ -786,7 +817,7 @@ function deviceToolPage(tool: DeviceToolSeo): Page {
     ],
     indexable: true,
     priority: 0.85,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [
       { label: 'Device testing suite', href: DEVICES_PATH },
       { label: tool.name, href: deviceToolPath(tool.id) },
@@ -805,9 +836,9 @@ function deviceToolPage(tool: DeviceToolSeo): Page {
       { label: 'Upload required', value: 'No' },
       { label: 'Price', value: 'Free' },
     ],
-    steps: [
+    steps: tool.id === 'video-call-test' ? ['Confirm the camera preview.', 'Speak and check the level meter.', 'Play the tone and confirm you hear it.'] : [
       `Use the ${tool.name.toLowerCase()} panel above.`,
-      'Switch to any of the other 9 hardware diagnostics anytime.',
+      'Choose another device test from the navigation.',
     ],
     benefits: [
       'Instant browser-native diagnostics',
@@ -861,8 +892,8 @@ export const ID_TOOLS_SEO: IdToolSeo[] = [
     id: 'image-compressor',
     name: 'Image compressor (20KB / 50KB / 100KB)',
     title: 'Image Compressor to 20KB, 50KB or 100KB',
-    description: 'Compress JPG or WebP images to an exact 20 KB, 50 KB, or 100 KB target size locally in your browser using binary-search quality.',
-    intro: 'Hit strict 20 KB, 50 KB, or 100 KB portal limits without guesswork using binary-search JPEG/WebP compression.',
+    description: 'Reduce a JPG or WebP photo for a form with a 20 KB, 50 KB or 100 KB file limit. Check the final file size before you submit.',
+    intro: 'For a 50 KB limit, select 50 KB and check the size of your downloaded image. For several files, use the batch compressor.',
     faqQ: 'How does it hit an exact KB target?',
     faqA: 'It binary-searches JPEG or WebP quality (and gently scales down only if minimum quality still exceeds your target KB).',
   },
@@ -904,12 +935,12 @@ export const ID_TOOLS_SEO: IdToolSeo[] = [
   },
   {
     id: 'upsc-photo-resizer',
-    name: 'UPSC photo resizer (20KB–50KB)',
-    title: 'UPSC Photo Resizer 20KB to 50KB — 350x350 to 1000x1000',
-    description: 'Resize and compress photos for UPSC OTR and civil services forms between 20 KB and 50 KB locally in your browser.',
-    intro: 'Prepare UPSC portal-ready photos matching strict 350x350 minimum pixel dimensions and 20 KB–50 KB file caps without server uploads.',
+    name: 'UPSC photo resizer',
+    title: 'UPSC Photo Resizer — Adjust Dimensions and File Size',
+    description: 'Resize a photo locally for a UPSC application. Compare the result with your current notice before submitting.',
+    intro: 'Use the starting size as an example and adjust it to the requirements of your application.',
     faqQ: 'What size does the UPSC portal require for photos?',
-    faqA: 'UPSC OTR requires JPG photos between 350x350 and 1000x1000 pixels scaled between 20 KB and 300 KB (most forms recommend 20–50 KB).',
+    faqA: 'Check the current notice for required dimensions, file size and live capture instructions. A saved image cannot replace live capture.',
     targetToolId: 'passport-photo',
     preset: { presetId: 'upsc', targetKb: 45 },
   },
@@ -935,6 +966,15 @@ export const ID_TOOLS_SEO: IdToolSeo[] = [
     targetToolId: 'passport-photo',
     preset: { presetId: 'us', targetKb: 220 },
   },
+  {
+    id: 'application-checklist',
+    name: 'Application file checklist',
+    title: 'Application file checklist online',
+    description: 'Check a photo, signature and PDF against separate file size and format rules before submitting an application.',
+    intro: 'Enter the limits from your application form, then check the photo, signature and PDF separately.',
+    faqQ: 'How do I choose the right limits?',
+    faqA: 'Copy the minimum, maximum and format from the current application notice. The starting values are examples.',
+  },
 ]
 
 const ID_TOOL_BY_ID = new Map(ID_TOOLS_SEO.map((t) => [t.id, t]))
@@ -956,7 +996,7 @@ function idToolsPage(): Page {
     ],
     indexable: true,
     priority: 0.9,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [{ label: 'ID & exam prep suite', href: ID_TOOLS_PATH }],
     links: [
       ...ID_TOOLS_SEO.map((t) => ({ label: t.name, href: idToolPath(t.id) })),
@@ -969,12 +1009,12 @@ function idToolsPage(): Page {
       { q: 'Can I compress images to 20 KB or 50 KB?', a: 'Yes. The image compressor binary-searches quality to fit under 20 KB, 50 KB, 100 KB, or any custom KB target.' },
     ],
     facts: [
-      { label: 'Prep tools', value: '8' },
+      { label: 'Prep tools', value: String(TOOL_COUNTS['/id-tools/']) },
       { label: 'Upload required', value: 'No' },
       { label: 'Price', value: 'Free' },
     ],
     steps: [
-      'Pick any of the 8 ID and exam prep tools.',
+      'Pick any of the ID and exam prep tools.',
       'Upload your photo, signature, or PDF locally.',
       'Download the portal-ready output.',
     ],
@@ -999,12 +1039,13 @@ function idToolPage(tool: IdToolSeo): Page {
     ],
     indexable: true,
     priority: 0.85,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [
       { label: 'ID & exam prep suite', href: ID_TOOLS_PATH },
       { label: tool.name, href: idToolPath(tool.id) },
     ],
     links: [
+      ...(tool.id === 'image-compressor' ? [{ label: 'Batch compression under 50 KB', href: imageToolPath('compress-image-under-50kb') }] : []),
       { label: 'All ID & exam tools', href: ID_TOOLS_PATH },
       ...ID_TOOLS_SEO.filter((t) => t.id !== tool.id).map((t) => ({ label: t.name, href: idToolPath(t.id) })),
       { label: 'All converters', href: INDEX_PATH },
@@ -1018,7 +1059,7 @@ function idToolPage(tool: IdToolSeo): Page {
       { label: 'Upload required', value: 'No' },
       { label: 'Price', value: 'Free' },
     ],
-    steps: [
+    steps: tool.id === 'application-checklist' ? ['Enter the limits from your application.', 'Choose each file and review its result.', 'Replace only the files that fail.'] : [
       `Use the ${tool.name.toLowerCase()} panel above.`,
       'Download your output and verify against portal rules.',
     ],
@@ -1132,6 +1173,15 @@ export const PRIVACY_TOOLS_SEO: PrivacyToolSeo[] = [
     faqQ: 'Do standard PDF viewers prompt for the password?',
     faqA: 'Yes. Preview, Chrome, Edge, and Adobe Acrobat prompt for the open password before displaying pages.',
   },
+  {
+    id: 'url-cleaner',
+    name: 'URL tracking parameter remover',
+    title: 'URL tracking parameter remover online',
+    description: 'Clean a link by removing UTM tags and known advertising click IDs. Preview changes and copy the URL without visiting the site.',
+    intro: 'Paste a campaign link to see which tracking fields can be dropped. Review the remaining query before sharing it.',
+    faqQ: 'What stays in the link?',
+    faqA: 'Unrelated query fields, repeated values and fragments stay in place. Review signed links before using a modified URL.',
+  },
 ]
 
 const PRIVACY_TOOL_BY_ID = new Map(PRIVACY_TOOLS_SEO.map((t) => [t.id, t]))
@@ -1148,12 +1198,12 @@ function privacyToolsPage(): Page {
     description: 'Strip EXIF and PDF metadata, redact PDFs, blur faces, censor screenshots, watermark docs, encrypt files (AES-256), verify checksums & lock PDFs.',
     h1: 'Privacy & security suite',
     intro: [
-      '10 local-first privacy and security tools: EXIF viewer & remover, PDF metadata scrubber, PDF redaction, face blur, screenshot censor, watermarking, AES-256-GCM encryption, checksums, and PDF password lock.',
+      'Local privacy and security tools: EXIF viewer & remover, PDF metadata scrubber, PDF redaction, face blur, screenshot censor, watermarking, AES-256-GCM encryption, checksums, and PDF password lock.',
       'All cryptographic and visual processing happens in your browser with zero uploads.',
     ],
     indexable: true,
     priority: 0.9,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [{ label: 'Privacy & security suite', href: PRIVACY_TOOLS_PATH }],
     links: [
       ...PRIVACY_TOOLS_SEO.map((t) => ({ label: t.name, href: privacyToolPath(t.id) })),
@@ -1166,12 +1216,12 @@ function privacyToolsPage(): Page {
       { q: 'What encryption does the file vault use?', a: 'AES-256-GCM with 250,000-iteration PBKDF2-SHA256 key derivation.' },
     ],
     facts: [
-      { label: 'Security tools', value: '10' },
+      { label: 'Security tools', value: String(TOOL_COUNTS['/privacy-tools/']) },
       { label: 'Upload required', value: 'No' },
       { label: 'Price', value: 'Free' },
     ],
     steps: [
-      'Pick any of the 10 privacy and security tools.',
+      'Pick any of the privacy and security tools.',
       'Drop your file or image locally.',
       'Download the cleaned, redacted, or encrypted result.',
     ],
@@ -1196,7 +1246,7 @@ function privacyToolPage(tool: PrivacyToolSeo): Page {
     ],
     indexable: true,
     priority: 0.85,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [
       { label: 'Privacy & security suite', href: PRIVACY_TOOLS_PATH },
       { label: tool.name, href: privacyToolPath(tool.id) },
@@ -1215,7 +1265,7 @@ function privacyToolPage(tool: PrivacyToolSeo): Page {
       { label: 'Upload required', value: 'No' },
       { label: 'Price', value: 'Free' },
     ],
-    steps: [
+    steps: tool.id === 'url-cleaner' ? ['Paste an HTTP or HTTPS link.', 'Review the parameters to remove and copy the cleaned link.'] : [
       `Use the ${tool.name.toLowerCase()} panel above.`,
       'Download your processed file locally.',
     ],
@@ -1355,7 +1405,7 @@ export const DEV_TOOLS_SEO: SuiteToolSeo[] = [
     name: 'Invoice PDF generator',
     title: 'Free Invoice Generator — Download Clean PDF Locally',
     description: 'Create itemized invoices with tax and currency and export a crisp vector PDF directly in your browser.',
-    intro: 'Enter sender, client, line items, and tax rate to generate a ready-to-send PDF invoice offline.',
+    intro: 'For example, one design at $1,200 and two reviews at $250 each give a subtotal of $1,700 before tax.',
     faqQ: 'Is my client or billing data saved anywhere?',
     faqA: 'No. Invoice PDFs are built locally in your browser with zero server storage.',
   },
@@ -1422,6 +1472,15 @@ export const DEV_TOOLS_SEO: SuiteToolSeo[] = [
     faqQ: 'Are my campaign URLs stored or tracked?',
     faqA: 'No. URL building and encoding run locally in your browser with zero server logging.',
   },
+  {
+    id: 'json-compare',
+    name: 'JSON comparison',
+    title: 'JSON comparison online',
+    description: 'Compare two JSON documents by field, type and array position. Ignore object key order and view a readable list of changes.',
+    intro: 'Paste two API responses to spot missing fields, changed values and differences between strings and numbers.',
+    faqQ: 'Do reordered fields count as changes?',
+    faqA: 'Object keys can appear in any order. Arrays are compared by position, so moving a value changes its entry.',
+  },
 ]
 
 const DEV_TOOL_BY_ID = new Map(DEV_TOOLS_SEO.map((t) => [t.id, t]))
@@ -1438,12 +1497,12 @@ function toolsPage(): Page {
     description: 'Local-first developer tools: JSON/YAML formatter, QR generator, diff checker, regex tester, SHA-256/JWT, OKLCH color, units, and favicon pack.',
     h1: 'Developer & everyday tools',
     intro: [
-      '18 fast browser utilities: JSON/YAML formatter, QR generator, diff checker, regex tester, password generator, word counter, image resizer, screen recorder, invoice PDF, SHA-256/JWT, OKLCH color, units, favicon pack, Base64, timestamp, CSS box/grid, JSON schema, and UUID/ULID.',
+      'Browser utilities: JSON/YAML formatter, QR generator, diff checker, regex tester, password generator, word counter, image resizer, screen recorder, invoice PDF, SHA-256/JWT, OKLCH color, units, favicon pack, Base64, timestamp, CSS box/grid, JSON schema, and UUID/ULID.',
       'Everything runs locally in your browser with zero uploads.',
     ],
     indexable: true,
     priority: 0.9,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [{ label: 'Developer & everyday tools', href: TOOLS_PATH }],
     links: [
       ...DEV_TOOLS_SEO.map((t) => ({ label: t.name, href: toolPath(t.id) })),
@@ -1455,7 +1514,7 @@ function toolsPage(): Page {
       { q: 'Do these developer tools send text or tokens anywhere?', a: 'No. Formatting, hashing, QR generation, and diffing run 100% locally in your browser.' },
     ],
     facts: [
-      { label: 'Utilities', value: '13' },
+      { label: 'Utilities', value: String(TOOL_COUNTS['/tools/']) },
       { label: 'Upload required', value: 'No' },
       { label: 'Price', value: 'Free' },
     ],
@@ -1474,12 +1533,13 @@ function devToolPage(tool: SuiteToolSeo): Page {
     intro: [tool.intro, 'Runs 100% locally in your browser with zero uploads or tracking.'],
     indexable: true,
     priority: 0.85,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [
       { label: 'Developer & everyday tools', href: TOOLS_PATH },
       { label: tool.name, href: toolPath(tool.id) },
     ],
     links: [
+      ...(tool.id === 'invoice-generator' ? [{ label: 'Quotation PDF generator', href: financeToolPath('quotation-generator') }] : []),
       { label: 'All developer tools', href: TOOLS_PATH },
       ...DEV_TOOLS_SEO.filter((t) => t.id !== tool.id).map((t) => ({ label: t.name, href: toolPath(t.id) })),
       { label: 'All converters', href: INDEX_PATH },
@@ -1533,7 +1593,7 @@ export const PDF_TOOLS_SEO: SuiteToolSeo[] = [
     name: 'Sign PDF',
     title: 'Sign PDF Online Free — Draw & Stamp Signature Locally',
     description: 'Draw your signature and place it onto any PDF page locally in your browser with zero uploads.',
-    intro: 'Draw a signature, click where it belongs on the page preview, and download the signed PDF.',
+    intro: 'Try a sample agreement first. Draw your initials, place them beside the signature line and reopen the exported PDF to check alignment.',
     faqQ: 'Is my signature or document uploaded?',
     faqA: 'No. Both the signature pad and PDF stamping run 100% locally in your browser.',
   },
@@ -1631,6 +1691,15 @@ export const PDF_TOOLS_SEO: SuiteToolSeo[] = [
     targetToolId: 'compress-pdf',
     preset: { targetKb: 200 },
   },
+  {
+    id: 'scan-cleanup',
+    name: 'Document scan cleanup',
+    title: 'Document scan cleanup online',
+    description: 'Straighten a photo of a document, reduce shadows and preview the page before saving it as a single PDF in your browser.',
+    intro: 'Rotate a sideways receipt, lighten shadows and check that small print is readable before exporting the PDF.',
+    faqQ: 'Can I edit the text?',
+    faqA: 'The PDF contains an image. Try a lower correction level if a light pencil mark fades in the preview.',
+  },
 ]
 
 const PDF_TOOL_BY_ID = new Map(PDF_TOOLS_SEO.map((t) => [t.id, t]))
@@ -1647,12 +1716,12 @@ function pdfToolsPage(): Page {
     description: 'Merge PDFs, split or extract pages, rotate and reorder pages, and sign PDFs directly in your browser with zero uploads.',
     h1: 'PDF toolkit',
     intro: [
-      '12 local PDF tools that keep contracts, resumes, and bank statements strictly on your device: Merge, Split, Organize, Sign, Compress, Watermark, Page Numbers, Unlock, PDF to Images, Images to PDF, Crop, and Flatten.',
+      'Local PDF tools that keep contracts, resumes, and bank statements strictly on your device: Merge, Split, Organize, Sign, Compress, Watermark, Page Numbers, Unlock, PDF to Images, Images to PDF, Crop, and Flatten.',
       'All page manipulation runs locally in your browser.',
     ],
     indexable: true,
     priority: 0.9,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [{ label: 'PDF toolkit', href: PDF_TOOLS_PATH }],
     links: [
       ...PDF_TOOLS_SEO.map((t) => ({ label: t.name, href: pdfToolPath(t.id) })),
@@ -1664,7 +1733,7 @@ function pdfToolsPage(): Page {
       { q: 'Are my PDFs uploaded to a server?', a: 'No. Merging, splitting, rotating, and signing happen entirely inside your browser.' },
     ],
     facts: [
-      { label: 'PDF tools', value: '4' },
+      { label: 'PDF tools', value: String(TOOL_COUNTS['/pdf-tools/']) },
       { label: 'Upload required', value: 'No' },
       { label: 'Price', value: 'Free' },
     ],
@@ -1683,7 +1752,7 @@ function pdfToolPage(tool: SuiteToolSeo): Page {
     intro: [tool.intro, 'Runs 100% locally in your browser with zero uploads or watermarks.'],
     indexable: true,
     priority: 0.85,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [
       { label: 'PDF toolkit', href: PDF_TOOLS_PATH },
       { label: tool.name, href: pdfToolPath(tool.id) },
@@ -1777,6 +1846,15 @@ export const IMAGE_TOOLS_SEO: SuiteToolSeo[] = [
     targetToolId: 'compress-image',
     preset: { targetKb: 100 },
   },
+  {
+    id: 'contact-sheet',
+    name: 'Contact sheet maker',
+    title: 'Contact sheet maker online',
+    description: 'Arrange photos in a printable grid with filename labels. Choose the column count, preview the layout and download a PNG.',
+    intro: 'Make a proof sheet from a photo shoot. Use the filenames under each thumbnail to find your selections later.',
+    faqQ: 'How many photos fit on the sheet?',
+    faqA: 'Select up to 36 photos. Each column adds 600 pixels to the output width and preserves the proportions of each photo.',
+  },
 ]
 
 const IMAGE_TOOL_BY_ID = new Map(IMAGE_TOOLS_SEO.map((t) => [t.id, t]))
@@ -1798,7 +1876,7 @@ function imageToolsPage(): Page {
     ],
     indexable: true,
     priority: 0.9,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [{ label: 'Image toolkit', href: IMAGE_TOOLS_PATH }],
     links: [
       ...IMAGE_TOOLS_SEO.map((t) => ({ label: t.name, href: imageToolPath(t.id) })),
@@ -1810,7 +1888,7 @@ function imageToolsPage(): Page {
       { q: 'Are my images uploaded to a server?', a: 'No. Compression, cropping, and mockup framing run 100% locally in your browser.' },
     ],
     facts: [
-      { label: 'Image tools', value: String(IMAGE_TOOLS_SEO.length) },
+      { label: 'Image tools', value: String(TOOL_COUNTS['/image-tools/']) },
       { label: 'Upload required', value: 'No' },
       { label: 'Price', value: 'Free' },
     ],
@@ -1829,7 +1907,7 @@ function imageToolPage(tool: SuiteToolSeo): Page {
     intro: [tool.intro, 'Runs 100% locally in your browser with zero uploads.'],
     indexable: true,
     priority: 0.85,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [
       { label: 'Image toolkit', href: IMAGE_TOOLS_PATH },
       { label: tool.name, href: imageToolPath(tool.id) },
@@ -1932,6 +2010,15 @@ export const MEDIA_TOOLS_SEO: SuiteToolSeo[] = [
     targetToolId: 'compress-video',
     preset: { targetMb: 16 },
   },
+  {
+    id: 'audio-joiner',
+    name: 'Audio joiner',
+    title: 'Audio joiner online',
+    description: 'Join audio clips in a custom order, listen to the combined track and download a stereo WAV file without uploading it.',
+    intro: 'Put an intro, interview and closing clip in order, then listen to the transitions before saving the WAV.',
+    faqQ: 'Which clips can I join?',
+    faqA: 'Use audio your browser can decode. Keep each file under 50 MB and the combined recording under ten minutes.',
+  },
 ]
 
 const MEDIA_TOOL_BY_ID = new Map(MEDIA_TOOLS_SEO.map((t) => [t.id, t]))
@@ -1953,7 +2040,7 @@ function mediaToolsPage(): Page {
     ],
     indexable: true,
     priority: 0.9,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [{ label: 'Media toolkit', href: MEDIA_TOOLS_PATH }],
     links: [
       ...MEDIA_TOOLS_SEO.map((t) => ({ label: t.name, href: mediaToolPath(t.id) })),
@@ -1965,7 +2052,7 @@ function mediaToolsPage(): Page {
       { q: 'Are my videos or audio files uploaded?', a: 'No. FFmpeg runs locally inside your browser tab.' },
     ],
     facts: [
-      { label: 'Media tools', value: String(MEDIA_TOOLS_SEO.length) },
+      { label: 'Media tools', value: String(TOOL_COUNTS['/media-tools/']) },
       { label: 'Upload required', value: 'No' },
       { label: 'Price', value: 'Free' },
     ],
@@ -1984,7 +2071,7 @@ function mediaToolPage(tool: SuiteToolSeo): Page {
     intro: [tool.intro, 'Runs 100% locally in your browser with zero uploads.'],
     indexable: true,
     priority: 0.85,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [
       { label: 'Media toolkit', href: MEDIA_TOOLS_PATH },
       { label: tool.name, href: mediaToolPath(tool.id) },
@@ -2066,6 +2153,15 @@ export const FINANCE_TOOLS_SEO: SuiteToolSeo[] = [
     faqQ: 'Can I switch between monthly, quarterly, and annual compounding?',
     faqA: 'Yes. Pick any compounding frequency to inspect exact final balance and effective annual yield.',
   },
+  {
+    id: 'quotation-generator',
+    name: 'Quotation PDF generator',
+    title: 'Quotation PDF generator online',
+    description: 'Make a PDF quote with a client name, expiry date, item prices and currency. Check the total and download a local copy.',
+    intro: 'Enter quantities and rates for a client project, choose a currency and set the date the offer expires.',
+    faqQ: 'How are totals calculated?',
+    faqA: 'Each quantity is multiplied by its unit price in cents. The total adds these amounts without extra tax or fees.',
+  },
 ]
 
 const FINANCE_TOOL_BY_ID = new Map(FINANCE_TOOLS_SEO.map((t) => [t.id, t]))
@@ -2087,7 +2183,7 @@ function financeToolsPage(): Page {
     ],
     indexable: true,
     priority: 0.9,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [{ label: 'Finance & calculators', href: FINANCE_TOOLS_PATH }],
     links: [
       ...FINANCE_TOOLS_SEO.map((t) => ({ label: t.name, href: financeToolPath(t.id) })),
@@ -2098,7 +2194,7 @@ function financeToolsPage(): Page {
       { q: 'Is any financial data uploaded or logged?', a: 'No. Every calculator runs 100% client-side with zero tracking.' },
     ],
     facts: [
-      { label: 'Calculators', value: String(FINANCE_TOOLS_SEO.length) },
+      { label: 'Calculators', value: String(TOOL_COUNTS['/finance-tools/']) },
       { label: 'Tracking', value: 'None' },
       { label: 'Price', value: 'Free' },
     ],
@@ -2117,12 +2213,13 @@ function financeToolPage(tool: SuiteToolSeo): Page {
     intro: [tool.intro, 'Runs 100% locally in your browser with zero tracking.'],
     indexable: true,
     priority: 0.85,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [
       { label: 'Finance & calculators', href: FINANCE_TOOLS_PATH },
       { label: tool.name, href: financeToolPath(tool.id) },
     ],
     links: [
+      ...(tool.id === 'quotation-generator' ? [{ label: 'Invoice generator', href: toolPath('invoice-generator') }] : []),
       { label: 'All finance calculators', href: FINANCE_TOOLS_PATH },
       ...FINANCE_TOOLS_SEO.filter((t) => t.id !== tool.id).map((t) => ({ label: t.name, href: financeToolPath(t.id) })),
     ],
@@ -2131,7 +2228,7 @@ function financeToolPage(tool: SuiteToolSeo): Page {
       { label: 'Execution', value: 'Browser-native' },
       { label: 'Price', value: 'Free' },
     ],
-    steps: [`Enter values in ${tool.name.toLowerCase()}.`, 'Review the instant breakdown.'],
+    steps: tool.id === 'quotation-generator' ? ['Enter the business, client and expiry date.', 'Add line items and verify the total.', 'Download the quote.'] : [`Enter values in ${tool.name.toLowerCase()}.`, 'Review the instant breakdown.'],
     benefits: ['Private calculations', 'Zero ads or signups'],
     financeTool: tool.id,
   }
@@ -2174,6 +2271,15 @@ export const TEXT_TOOLS_SEO: SuiteToolSeo[] = [
     faqQ: 'Does Find & Replace support regular expressions?',
     faqA: 'Yes. Check the Regex option to match and replace using JavaScript regex patterns.',
   },
+  {
+    id: 'text-splitter',
+    name: 'Text splitter by character count',
+    title: 'Text splitter by character count online',
+    description: 'Split long text into numbered parts at word boundaries. Set a character limit and copy individual parts or download all as text.',
+    intro: 'Break a long announcement into smaller posts. Choose the maximum length and copy each part in order.',
+    faqQ: 'What happens to very long words?',
+    faqA: 'Words longer than the limit are split. Labels are separate from the copied text. Each Unicode code point counts once.',
+  },
 ]
 
 const TEXT_TOOL_BY_ID = new Map(TEXT_TOOLS_SEO.map((t) => [t.id, t]))
@@ -2195,7 +2301,7 @@ function textToolsPage(): Page {
     ],
     indexable: true,
     priority: 0.9,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [{ label: 'Text & writing tools', href: TEXT_TOOLS_PATH }],
     links: [
       ...TEXT_TOOLS_SEO.map((t) => ({ label: t.name, href: textToolPath(t.id) })),
@@ -2207,7 +2313,7 @@ function textToolsPage(): Page {
       { q: 'Are my documents or drafts uploaded?', a: 'No. Every text utility executes locally in browser memory.' },
     ],
     facts: [
-      { label: 'Text tools', value: String(TEXT_TOOLS_SEO.length) },
+      { label: 'Text tools', value: String(TOOL_COUNTS['/text-tools/']) },
       { label: 'Upload required', value: 'No' },
       { label: 'Price', value: 'Free' },
     ],
@@ -2226,7 +2332,7 @@ function textToolPage(tool: SuiteToolSeo): Page {
     intro: [tool.intro, 'Runs 100% locally in your browser with zero uploads.'],
     indexable: true,
     priority: 0.85,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [
       { label: 'Text & writing tools', href: TEXT_TOOLS_PATH },
       { label: tool.name, href: textToolPath(tool.id) },
@@ -2293,6 +2399,15 @@ export const DESIGN_TOOLS_SEO: SuiteToolSeo[] = [
     faqQ: 'Why use clamp() for typography?',
     faqA: 'clamp() scales font sizes smoothly between viewports without writing multiple media queries.',
   },
+  {
+    id: 'css-grid-generator',
+    name: 'CSS grid generator',
+    title: 'CSS grid generator online',
+    description: 'Preview a CSS grid with adjustable columns, rows and pixel gaps. Copy the matching grid layout for your stylesheet.',
+    intro: 'Try three columns with a 16px gap, then adjust the layout and copy the CSS into your project.',
+    faqQ: 'How do I use the CSS?',
+    faqA: 'Apply the grid class to the parent container. Each direct child occupies a grid cell.',
+  },
 ]
 
 const DESIGN_TOOL_BY_ID = new Map(DESIGN_TOOLS_SEO.map((t) => [t.id, t]))
@@ -2314,7 +2429,7 @@ function designToolsPage(): Page {
     ],
     indexable: true,
     priority: 0.9,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [{ label: 'Design & CSS studio', href: DESIGN_TOOLS_PATH }],
     links: [
       ...DESIGN_TOOLS_SEO.map((t) => ({ label: t.name, href: designToolPath(t.id) })),
@@ -2325,7 +2440,7 @@ function designToolsPage(): Page {
       { q: 'Do these generators require an account or attribution?', a: 'No. Copy CSS or download SVGs freely with zero accounts.' },
     ],
     facts: [
-      { label: 'Design tools', value: String(DESIGN_TOOLS_SEO.length) },
+      { label: 'Design tools', value: String(TOOL_COUNTS['/design-tools/']) },
       { label: 'Output', value: 'CSS / SVG' },
       { label: 'Price', value: 'Free' },
     ],
@@ -2344,7 +2459,7 @@ function designToolPage(tool: SuiteToolSeo): Page {
     intro: [tool.intro, 'Runs 100% locally in your browser.'],
     indexable: true,
     priority: 0.85,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [
       { label: 'Design & CSS studio', href: DESIGN_TOOLS_PATH },
       { label: tool.name, href: designToolPath(tool.id) },
@@ -2392,6 +2507,15 @@ export const DATA_TOOLS_SEO: SuiteToolSeo[] = [
     faqQ: 'Does formatting SQL send queries to a server?',
     faqA: 'No. SQL formatting runs locally in JavaScript with zero network calls.',
   },
+  {
+    id: 'csv-joiner',
+    name: 'CSV joiner by column',
+    title: 'CSV joiner by column online',
+    description: 'Join two CSV files by matching unique key columns. Check duplicate and unmatched keys before downloading the merged rows.',
+    intro: 'Match a product list with a price list by SKU. Each key must appear only once per file.',
+    faqQ: 'Which rows will I get?',
+    faqA: 'Only keys found in both files are exported. Leading zeros and case matter. Resolve duplicate keys before joining.',
+  },
 ]
 
 const DATA_TOOL_BY_ID = new Map(DATA_TOOLS_SEO.map((t) => [t.id, t]))
@@ -2413,7 +2537,7 @@ function dataToolsPage(): Page {
     ],
     indexable: true,
     priority: 0.9,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [{ label: 'Data & sheets studio', href: DATA_TOOLS_PATH }],
     links: [
       ...DATA_TOOLS_SEO.map((t) => ({ label: t.name, href: dataToolPath(t.id) })),
@@ -2424,7 +2548,7 @@ function dataToolsPage(): Page {
       { q: 'Are my datasets or SQL queries uploaded?', a: 'No. Everything parses and renders locally inside your browser.' },
     ],
     facts: [
-      { label: 'Data tools', value: String(DATA_TOOLS_SEO.length) },
+      { label: 'Data tools', value: String(TOOL_COUNTS['/data-tools/']) },
       { label: 'Upload required', value: 'No' },
       { label: 'Price', value: 'Free' },
     ],
@@ -2443,7 +2567,7 @@ function dataToolPage(tool: SuiteToolSeo): Page {
     intro: [tool.intro, 'Runs 100% locally in your browser with zero uploads.'],
     indexable: true,
     priority: 0.85,
-    updated: UPDATED,
+    updated: '2026-12-12',
     crumbs: [
       { label: 'Data & sheets studio', href: DATA_TOOLS_PATH },
       { label: tool.name, href: dataToolPath(tool.id) },
@@ -2595,6 +2719,25 @@ function notFoundPage(path: string): Page {
   }
 }
 
+// A preset landing page opens the same tool with different settings.
+function toolCount(entries: { id: string; targetToolId?: string }[]) {
+  return new Set(entries.map(entry => entry.targetToolId ?? entry.id)).size
+}
+
+export const TOOL_COUNTS = {
+  '/devices/': toolCount(DEVICE_TOOLS_SEO),
+  '/id-tools/': toolCount(ID_TOOLS_SEO),
+  '/privacy-tools/': toolCount(PRIVACY_TOOLS_SEO),
+  '/tools/': toolCount(DEV_TOOLS_SEO),
+  '/pdf-tools/': toolCount(PDF_TOOLS_SEO),
+  '/image-tools/': toolCount(IMAGE_TOOLS_SEO),
+  '/media-tools/': toolCount(MEDIA_TOOLS_SEO),
+  '/finance-tools/': toolCount(FINANCE_TOOLS_SEO),
+  '/text-tools/': toolCount(TEXT_TOOLS_SEO),
+  '/design-tools/': toolCount(DESIGN_TOOLS_SEO),
+  '/data-tools/': toolCount(DATA_TOOLS_SEO),
+}
+
 /* ------------------------------------------------------------------ routes -- */
 
 export function normalizePath(input: string) {
@@ -2612,6 +2755,7 @@ export function normalizePath(input: string) {
 export function pageFor(path: string): Page {
   const normalized = normalizePath(path)
   if (normalized === HOME_PATH) return homePage()
+  if (normalized === MULTI_PATH) return multiExportPage()
   if (normalized === INDEX_PATH) return indexPage()
   if (normalized === VECTORIZER_PATH) return vectorizerPage()
   if (normalized === DEVICES_PATH) return devicesPage()
@@ -2739,6 +2883,7 @@ export function allPages(): Page[] {
   return [
     homePage(),
     indexPage(),
+    multiExportPage(),
     vectorizerPage(),
     devicesPage(),
     ...DEVICE_TOOLS_SEO.map(deviceToolPage),

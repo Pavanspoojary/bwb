@@ -1,3 +1,5 @@
+import { Grid3X3 as GridGeneratorIcon } from 'lucide-react'
+import { GridGenerator } from './utilities/Editors'
 import { useEffect, useState } from 'react'
 import { ChevronDown, Contrast, Layers, LockKeyhole, Palette, Type, Waves } from 'lucide-react'
 import { Link } from '../lib/seo/router'
@@ -6,7 +8,7 @@ import { FaqPillCloud } from './FaqPillCloud'
 import { SuiteToolNav } from './SuiteToolNav'
 import { ContrastCheckerTool, CssGradientTool, FluidTypeTool, ShadowGlassTool, SvgWaveTool } from './design-tools/DesignToolkit'
 
-export type DesignToolId = 'css-gradient' | 'css-shadow-glass' | 'contrast-checker' | 'svg-wave' | 'fluid-type'
+export type DesignToolId = 'css-grid-generator' | 'css-gradient' | 'css-shadow-glass' | 'contrast-checker' | 'svg-wave' | 'fluid-type'
 
 const TOOLS: {
   id: DesignToolId
@@ -49,6 +51,13 @@ const TOOLS: {
     short: 'Fluid clamp()',
     description: 'Generate responsive CSS clamp() typography rules across mobile and desktop viewports.',
     icon: Type,
+  },
+  {
+    id: 'css-grid-generator',
+    label: 'CSS grid generator',
+    short: 'CSS grid generator',
+    description: 'Preview a CSS grid with adjustable columns, rows and pixel gaps. Copy the matching grid layout for your stylesheet.',
+    icon: GridGeneratorIcon,
   },
 ]
 
@@ -105,6 +114,7 @@ export function DesignSuite({ page }: { page?: Page }) {
           <p className="mt-1 text-xs text-neutral-400">{current.description}</p>
         </div>
 
+        {activeTool === 'css-grid-generator' && <GridGenerator />}
         {activeTool === 'css-gradient' && <CssGradientTool />}
         {activeTool === 'css-shadow-glass' && <ShadowGlassTool />}
         {activeTool === 'contrast-checker' && <ContrastCheckerTool />}

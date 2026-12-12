@@ -1,3 +1,5 @@
+import { Grid2X2 as ContactSheetIcon } from 'lucide-react'
+import { ContactSheet } from './utilities/Pictures'
 import { useEffect, useState } from 'react'
 import { ArrowLeftRight, ChevronDown, Crop, Eraser, Frame, LockKeyhole, Minimize2, Palette, Spline } from 'lucide-react'
 import { Link } from '../lib/seo/router'
@@ -6,7 +8,7 @@ import { FaqPillCloud } from './FaqPillCloud'
 import { SuiteToolNav } from './SuiteToolNav'
 import { BatchCompressImageTool, ColorPaletteTool, CropImageTool, ScreenshotMockupTool, TransparentPngTool } from './image-tools/ImageToolkit'
 
-export type ImageToolId = 'compress-image' | 'crop-image' | 'screenshot-mockup' | 'transparent-png' | 'color-palette'
+export type ImageToolId = 'contact-sheet' | 'compress-image' | 'crop-image' | 'screenshot-mockup' | 'transparent-png' | 'color-palette'
 
 const TOOLS: {
   id: ImageToolId
@@ -49,6 +51,13 @@ const TOOLS: {
     short: 'Color Palette',
     description: 'Extract dominant HEX and RGB color swatches plus CSS custom properties from any image.',
     icon: Palette,
+  },
+  {
+    id: 'contact-sheet',
+    label: 'Contact sheet maker',
+    short: 'Contact sheet maker',
+    description: 'Arrange photos in a printable grid with filename labels. Choose the column count, preview the layout and download a PNG.',
+    icon: ContactSheetIcon,
   },
 ]
 
@@ -112,6 +121,7 @@ export function ImageSuite({ page }: { page?: Page }) {
           <p className="mt-1 text-xs text-neutral-400">{current.description}</p>
         </div>
 
+        {activeTool === 'contact-sheet' && <ContactSheet />}
         {activeTool === 'compress-image' && <BatchCompressImageTool defaultTargetKb={page?.preset?.targetKb} />}
         {activeTool === 'crop-image' && <CropImageTool />}
         {activeTool === 'screenshot-mockup' && <ScreenshotMockupTool />}

@@ -10,6 +10,7 @@ import {
   LIVE_FORMATS,
   MEDIA_TOOLS_SEO,
   PAIRS,
+  MULTI_PATH,
   PDF_TOOLS_SEO,
   POPULAR,
   PRIVACY_TOOLS_SEO,
@@ -43,6 +44,7 @@ function buildCoreSearchIndex(): SearchEntry[] {
     if (!byPath.has(entry.to)) byPath.set(entry.to, entry)
   }
 
+  add({ id: 'multi-format-image', title: 'Multi-format image converter', category: 'convert', to: MULTI_PATH, keywords: 'export jpg png webp zip multiple formats' })
   for (const t of PDF_TOOLS_SEO) add({ id: `pdf-${t.id}`, title: t.name, category: 'pdf', to: pdfToolPath(t.id), keywords: t.description })
   for (const t of IMAGE_TOOLS_SEO) add({ id: `img-${t.id}`, title: t.name, category: 'image', to: imageToolPath(t.id), keywords: t.description })
   for (const t of MEDIA_TOOLS_SEO) add({ id: `med-${t.id}`, title: t.name, category: 'media', to: mediaToolPath(t.id), keywords: t.description })
@@ -76,7 +78,7 @@ const CORE_SEARCH_ENTRIES = buildCoreSearchIndex()
 
 function scoreSearchEntry(entry: SearchEntry, q: string, tokens: string[]): number {
   const title = entry.title.toLowerCase()
-  const kw = entry.keywords.toLowerCase()
+  const kw = entry.keywords.toLowerCase() + ' ' + entry.id.replaceAll('-', ' ')
   if (title === q) return 120
   if (title.startsWith(q)) return 95
   if (tokens.length > 1 && tokens.every((tok) => title.includes(tok))) return 85

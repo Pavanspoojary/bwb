@@ -1,3 +1,5 @@
+import { AudioLines as AudioJoinerIcon } from 'lucide-react'
+import { AudioJoiner } from './utilities/Audio'
 import { useEffect, useState } from 'react'
 import { ArrowLeftRight, ChevronDown, Film, Image as ImageIcon, LockKeyhole, Minimize2, Music, Scissors, VolumeX } from 'lucide-react'
 import { Link } from '../lib/seo/router'
@@ -6,7 +8,7 @@ import { FaqPillCloud } from './FaqPillCloud'
 import { SuiteToolNav } from './SuiteToolNav'
 import { CompressVideoTool, ExtractAudioTool, MuteVideoTool, TrimAudioTool, TrimVideoTool, VideoToGifTool } from './media-tools/MediaToolkit'
 
-export type MediaToolId = 'trim-video' | 'compress-video' | 'mute-video' | 'video-to-gif' | 'extract-audio' | 'trim-audio'
+export type MediaToolId = 'audio-joiner' | 'trim-video' | 'compress-video' | 'mute-video' | 'video-to-gif' | 'extract-audio' | 'trim-audio'
 
 const TOOLS: {
   id: MediaToolId
@@ -56,6 +58,13 @@ const TOOLS: {
     short: 'Mute Video',
     description: 'Strip audio tracks from video files losslessly in seconds inside your browser.',
     icon: VolumeX,
+  },
+  {
+    id: 'audio-joiner',
+    label: 'Audio joiner',
+    short: 'Audio joiner',
+    description: 'Join audio clips in a custom order, listen to the combined track and download a stereo WAV file without uploading it.',
+    icon: AudioJoinerIcon,
   },
 ]
 
@@ -119,6 +128,7 @@ export function MediaSuite({ page }: { page?: Page }) {
           <p className="mt-1 text-xs text-neutral-400">{current.description}</p>
         </div>
 
+        {activeTool === 'audio-joiner' && <AudioJoiner />}
         {activeTool === 'trim-video' && <TrimVideoTool />}
         {activeTool === 'compress-video' && <CompressVideoTool defaultTargetMb={page?.preset?.targetMb} />}
         {activeTool === 'mute-video' && <MuteVideoTool />}

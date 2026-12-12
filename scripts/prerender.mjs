@@ -12,7 +12,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { allPages, pageFor } from '../src/lib/seo/pages.ts'
+import { allPages, pageFor, TOOL_COUNTS } from '../src/lib/seo/pages.ts'
 import { headFor, headHtml } from '../src/lib/seo/meta.ts'
 import { CONVERSION_COUNT, formatLabel } from '../src/lib/converters/file-formats.ts'
 import { SITE_NAME, SITE_URL } from '../src/lib/seo/site.ts'
@@ -95,7 +95,7 @@ function faqHtml(faqs) {
 
 function linksHtml(page, limit) {
   if (page.links.length === 0) return ''
-  return `<section><h2>${page.kind === 'pair' ? 'Related conversions' : 'Browse converters'}</h2><ul class="s-links">${page.links
+  return `<section><h2>${page.kind === 'pair' ? 'Related conversions' : 'Related tools'}</h2><ul class="s-links">${page.links
     .slice(0, limit)
     .map((link) => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a></li>`)
     .join('')}</ul></section>`
@@ -105,20 +105,20 @@ function linksHtml(page, limit) {
 export function renderBody(page, { compact = false } = {}) {
   if (page.kind === 'home') {
     const convLabel = `${CONVERSION_COUNT.toLocaleString('en-US')}+`
-    return `${staticHeader()}<main class="s-home"><div class="s-panel"><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.description)}</p><ul class="s-list"><li><a href="/converter/"><span>File Converter</span><span>${convLabel}</span></a></li><li><a href="/pdf-tools/"><span>PDF Toolkit</span><span>10 tools</span></a></li><li><a href="/image-tools/"><span>Image Toolkit</span><span>5 tools</span></a></li><li><a href="/media-tools/"><span>Media Toolkit</span><span>6 tools</span></a></li><li><a href="/devices/"><span>Device Testing</span><span>10 tools</span></a></li><li><a href="/id-tools/"><span>ID &amp; Exam Prep</span><span>8 tools</span></a></li><li><a href="/privacy-tools/"><span>Privacy &amp; Security</span><span>10 tools</span></a></li><li><a href="/tools/"><span>Developer &amp; Everyday Tools</span><span>18 tools</span></a></li><li><a href="/finance-tools/"><span>Finance &amp; Calculators</span><span>4 tools</span></a></li><li><a href="/text-tools/"><span>Text &amp; Writing</span><span>5 tools</span></a></li><li><a href="/design-tools/"><span>Design &amp; CSS Studio</span><span>5 tools</span></a></li><li><a href="/data-tools/"><span>Data &amp; Sheets Studio</span><span>4 tools</span></a></li></ul></div><details class="s-info"><summary>Info</summary>${faqHtml(page.faqs)}${linksHtml(page, 80)}</details></main>`
+    return `${staticHeader()}<main class="s-home"><div class="s-panel"><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.description)}</p><ul class="s-list"><li><a href="/converter/"><span>File Converter</span><span>${convLabel}</span></a></li><li><a href="/pdf-tools/"><span>PDF Toolkit</span><span>${TOOL_COUNTS['/pdf-tools/']} tools</span></a></li><li><a href="/image-tools/"><span>Image Toolkit</span><span>${TOOL_COUNTS['/image-tools/']} tools</span></a></li><li><a href="/media-tools/"><span>Media Toolkit</span><span>${TOOL_COUNTS['/media-tools/']} tools</span></a></li><li><a href="/devices/"><span>Device Testing</span><span>${TOOL_COUNTS['/devices/']} tools</span></a></li><li><a href="/id-tools/"><span>ID &amp; Exam Prep</span><span>${TOOL_COUNTS['/id-tools/']} tools</span></a></li><li><a href="/privacy-tools/"><span>Privacy &amp; Security</span><span>${TOOL_COUNTS['/privacy-tools/']} tools</span></a></li><li><a href="/tools/"><span>Developer &amp; Everyday Tools</span><span>${TOOL_COUNTS['/tools/']} tools</span></a></li><li><a href="/finance-tools/"><span>Finance &amp; Calculators</span><span>${TOOL_COUNTS['/finance-tools/']} tools</span></a></li><li><a href="/text-tools/"><span>Text &amp; Writing</span><span>${TOOL_COUNTS['/text-tools/']} tools</span></a></li><li><a href="/design-tools/"><span>Design &amp; CSS Studio</span><span>${TOOL_COUNTS['/design-tools/']} tools</span></a></li><li><a href="/data-tools/"><span>Data &amp; Sheets Studio</span><span>${TOOL_COUNTS['/data-tools/']} tools</span></a></li></ul></div><details class="s-info"><summary>Info</summary>${faqHtml(page.faqs)}${linksHtml(page, 80)}</details></main>`
   }
 
   const heading = page.pair
     ? `convert ${formatLabel(page.pair.source)} to ${formatLabel(page.pair.target)}`
     : page.format
       ? `convert ${formatLabel(page.format)}`
-      : 'convert a file'
+      : 'use this tool'
   const infoParts = [
     page.intro.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join(''),
   ]
   if (!compact) {
     if (page.steps.length) infoParts.push(`<section><h2>How to ${escapeHtml(heading)}</h2>${listHtml(page.steps, true)}</section>`)
-    if (page.benefits.length) infoParts.push(`<section><h2>Why use this converter</h2>${listHtml(page.benefits)}</section>`)
+    if (page.benefits.length) infoParts.push(`<section><h2>Benefits</h2>${listHtml(page.benefits)}</section>`)
     if (page.facts.length) infoParts.push(`<section><h2>At a glance</h2>${factsHtml(page.facts)}</section>`)
     infoParts.push(faqHtml(page.faqs))
   }

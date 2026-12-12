@@ -1,3 +1,5 @@
+import { Link2 as LinkCleanerIcon } from 'lucide-react'
+import { LinkCleaner } from './utilities/Editors'
 import { useEffect, useState } from 'react'
 import { FaqPillCloud } from './FaqPillCloud'
 import { SuiteToolNav } from './SuiteToolNav'
@@ -32,7 +34,7 @@ import {
   ScreenshotCensorTool,
 } from './privacy-tools/PdfVisualTools'
 
-export type PrivacyToolId =
+export type PrivacyToolId = 'url-cleaner'
   | 'image-metadata-remover'
   | 'pdf-metadata-remover'
   | 'pdf-redaction'
@@ -123,6 +125,13 @@ const TOOLS: PrivacyToolMeta[] = [
     description: 'Encrypt PDFs with an open password using standard PDF 1.4 RC4-128.',
     icon: FileLock2,
   },
+  {
+    id: 'url-cleaner',
+    label: 'URL tracking parameter remover',
+    short: 'URL tracking parameter remover',
+    description: 'Clean a link by removing UTM tags and known advertising click IDs. Preview changes and copy the URL without visiting the site.',
+    icon: LinkCleanerIcon,
+  },
 ]
 
 const VALID_IDS = new Set<PrivacyToolId>(TOOLS.map((t) => t.id))
@@ -181,6 +190,7 @@ export function PrivacySuite({ page }: { page?: Page }) {
           <p className="mt-1 text-xs text-neutral-400">{current.description}</p>
         </div>
 
+        {activeTool === 'url-cleaner' && <LinkCleaner />}
         {activeTool === 'image-metadata-remover' && <ImageMetadataRemover />}
         {activeTool === 'pdf-metadata-remover' && <PdfMetadataRemover />}
         {activeTool === 'pdf-redaction' && <PdfRedactionTool />}

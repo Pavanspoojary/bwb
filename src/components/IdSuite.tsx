@@ -1,3 +1,5 @@
+import { ClipboardCheck as ChecklistIcon } from 'lucide-react'
+import { Checklist } from './utilities/Documents'
 import { useEffect, useState } from 'react'
 import { FaqPillCloud } from './FaqPillCloud'
 import { SuiteToolNav } from './SuiteToolNav'
@@ -28,7 +30,7 @@ import {
   VisaDimensionChecker,
 } from './id-tools/CompressValidateTools'
 
-export type IdToolId =
+export type IdToolId = 'application-checklist'
   | 'passport-photo'
   | 'signature-resizer'
   | 'photo-signature-joiner'
@@ -103,6 +105,13 @@ const TOOLS: IdToolMeta[] = [
     description: 'Validate extension, min/max KB, and dimensions against exam and portal rules.',
     icon: CheckSquare,
   },
+  {
+    id: 'application-checklist',
+    label: 'Application file checklist',
+    short: 'Application file checklist',
+    description: 'Check a photo, signature and PDF against separate file size and format rules before submitting an application.',
+    icon: ChecklistIcon,
+  },
 ]
 
 const VALID_IDS = new Set<IdToolId>(TOOLS.map((t) => t.id))
@@ -161,6 +170,7 @@ export function IdSuite({ page }: { page?: Page }) {
           <p className="mt-1 text-xs text-neutral-400">{current.description}</p>
         </div>
 
+        {activeTool === 'application-checklist' && <Checklist />}
         {activeTool === 'passport-photo' && (
           <PassportPhotoMaker defaultPreset={page?.preset?.presetId} defaultTargetKb={page?.preset?.targetKb} />
         )}
@@ -168,7 +178,12 @@ export function IdSuite({ page }: { page?: Page }) {
         {activeTool === 'photo-signature-joiner' && (
           <PhotoSignatureJoiner defaultTargetKb={page?.preset?.targetKb} />
         )}
-        {activeTool === 'image-compressor' && <ImageTargetCompressor />}
+        {activeTool === 'image-compressor' && (
+          <>
+            <ImageTargetCompressor />
+            <Link className="mt-4 block text-sm underline" to="/image-tools/compress-image-under-50kb/">Compress several images under 50 KB</Link>
+          </>
+        )}
         {activeTool === 'pdf-compressor' && <PdfTargetCompressor />}
         {activeTool === 'visa-checker' && <VisaDimensionChecker />}
         {activeTool === 'print-sheet' && <PrintSheetGenerator />}

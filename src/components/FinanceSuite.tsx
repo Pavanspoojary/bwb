@@ -1,3 +1,5 @@
+import { Receipt as QuotationIcon } from 'lucide-react'
+import { Quotation } from './utilities/Documents'
 import { useEffect, useState } from 'react'
 import { Briefcase, Calculator, ChevronDown, Coins, LockKeyhole, Percent, TrendingUp } from 'lucide-react'
 import { Link } from '../lib/seo/router'
@@ -6,7 +8,7 @@ import { FaqPillCloud } from './FaqPillCloud'
 import { SuiteToolNav } from './SuiteToolNav'
 import { CompoundInterestTool, EmiCalculatorTool, FreelanceCalculatorTool, GstCalculatorTool, PercentageCalculatorTool, SipCalculatorTool } from './finance-tools/FinanceToolkit'
 
-export type FinanceToolId = 'emi-calculator' | 'sip-calculator' | 'gst-calculator' | 'freelance-calculator' | 'percentage-calculator' | 'compound-interest'
+export type FinanceToolId = 'quotation-generator' | 'emi-calculator' | 'sip-calculator' | 'gst-calculator' | 'freelance-calculator' | 'percentage-calculator' | 'compound-interest'
 
 const TOOLS: {
   id: FinanceToolId
@@ -56,6 +58,13 @@ const TOOLS: {
     short: 'Compound Int.',
     description: 'Project principal plus monthly deposits across monthly, quarterly, or annual compounding.',
     icon: Coins,
+  },
+  {
+    id: 'quotation-generator',
+    label: 'Quotation PDF generator',
+    short: 'Quotation PDF generator',
+    description: 'Make a PDF quote with a client name, expiry date, item prices and currency. Check the total and download a local copy.',
+    icon: QuotationIcon,
   },
 ]
 
@@ -112,6 +121,7 @@ export function FinanceSuite({ page }: { page?: Page }) {
           <p className="mt-1 text-xs text-neutral-400">{current.description}</p>
         </div>
 
+        {activeTool === 'quotation-generator' && <Quotation />}
         {activeTool === 'emi-calculator' && <EmiCalculatorTool />}
         {activeTool === 'sip-calculator' && <SipCalculatorTool />}
         {activeTool === 'gst-calculator' && <GstCalculatorTool />}

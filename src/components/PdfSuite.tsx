@@ -1,3 +1,5 @@
+import { ScanLine as ScanCleanupIcon } from 'lucide-react'
+import { ScanCleanup } from './utilities/Pictures'
 import { useEffect, useState } from 'react'
 import { ChevronDown, Combine, Crop, FileImage, FileOutput, FileStack, Hash, Layers, LockKeyhole, Minimize2, PenLine, Scissors, Stamp, Unlock } from 'lucide-react'
 import { Link } from '../lib/seo/router'
@@ -19,7 +21,7 @@ import {
   WatermarkPdfTool,
 } from './pdf-tools/PdfToolkit'
 
-export type PdfToolId =
+export type PdfToolId = 'scan-cleanup'
   | 'merge-pdf'
   | 'split-pdf'
   | 'compress-pdf'
@@ -124,6 +126,13 @@ const TOOLS: {
     description: 'Lock interactive form fields, annotations, and pasted signatures permanently.',
     icon: Layers,
   },
+  {
+    id: 'scan-cleanup',
+    label: 'Document scan cleanup',
+    short: 'Document scan cleanup',
+    description: 'Straighten a photo of a document, reduce shadows and preview the page before saving it as a single PDF in your browser.',
+    icon: ScanCleanupIcon,
+  },
 ]
 
 const VALID_IDS = new Set<PdfToolId>(TOOLS.map((t) => t.id))
@@ -182,6 +191,7 @@ export function PdfSuite({ page }: { page?: Page }) {
           <p className="mt-1 text-xs text-neutral-400">{current.description}</p>
         </div>
 
+        {activeTool === 'scan-cleanup' && <ScanCleanup />}
         {activeTool === 'merge-pdf' && <MergePdfTool />}
         {activeTool === 'split-pdf' && <SplitPdfTool />}
         {activeTool === 'compress-pdf' && <CompressPdfTool defaultTargetKb={page?.preset?.targetKb} />}

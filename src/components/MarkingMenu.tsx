@@ -1,3 +1,4 @@
+import { TOOL_COUNTS } from '../lib/seo/pages'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeftRight, ArrowUpRight, Calculator, Camera, Clock, Database, Download, FileText, Film, Home, Image, Info, Monitor, Palette, Pin, Search, Shield, Sparkles, Type, X } from 'lucide-react'
 import { Link } from '../lib/seo/router'
@@ -16,17 +17,17 @@ interface NavItem {
 const ITEMS: NavItem[] = [
   { id: 'home', label: 'Home', hint: 'Dial', to: '/', icon: Home },
   { id: 'converter', label: 'Converter', hint: `${CONVERSION_COUNT.toLocaleString('en-US')}+ pairs`, to: '/converter/', icon: ArrowLeftRight },
-  { id: 'devices', label: 'Devices', hint: '10 tests', to: '/devices/', icon: Monitor },
-  { id: 'id-tools', label: 'ID & Exam Prep', hint: '8 tools', to: '/id-tools/', icon: Camera },
-  { id: 'privacy', label: 'Privacy & Security', hint: '10 tools', to: '/privacy-tools/', icon: Shield },
-  { id: 'pdf-tools', label: 'PDF Toolkit', hint: '12 PDF tools', to: '/pdf-tools/', icon: FileText },
+  { id: 'devices', label: 'Devices', hint: `${TOOL_COUNTS['/devices/']} tools`, to: '/devices/', icon: Monitor },
+  { id: 'id-tools', label: 'ID & Exam Prep', hint: `${TOOL_COUNTS['/id-tools/']} tools`, to: '/id-tools/', icon: Camera },
+  { id: 'privacy', label: 'Privacy & Security', hint: `${TOOL_COUNTS['/privacy-tools/']} tools`, to: '/privacy-tools/', icon: Shield },
+  { id: 'pdf-tools', label: 'PDF Toolkit', hint: `${TOOL_COUNTS['/pdf-tools/']} tools`, to: '/pdf-tools/', icon: FileText },
   { id: 'image-tools', label: 'Image Toolkit', hint: 'Compress / PNG / Palette', to: '/image-tools/', icon: Image },
   { id: 'media-tools', label: 'Media Toolkit', hint: 'Trim / Compress / Mute', to: '/media-tools/', icon: Film },
   { id: 'finance-tools', label: 'Finance & Calculators', hint: 'EMI / SIP / Compound', to: '/finance-tools/', icon: Calculator },
   { id: 'text-tools', label: 'Text & Writing', hint: 'Clean / Case / Slug', to: '/text-tools/', icon: Type },
   { id: 'design-tools', label: 'Design & CSS', hint: 'Gradients / SVG', to: '/design-tools/', icon: Sparkles },
   { id: 'data-tools', label: 'Data & Sheets', hint: 'Table / Chart / SQL', to: '/data-tools/', icon: Database },
-  { id: 'tools', label: 'Developer Tools', hint: '20 utilities', to: '/tools/', icon: Palette },
+  { id: 'tools', label: 'Developer Tools', hint: `${TOOL_COUNTS['/tools/']} tools`, to: '/tools/', icon: Palette },
   { id: 'about', label: 'About', hint: 'Local-first', to: '/about/', icon: Info },
 ]
 

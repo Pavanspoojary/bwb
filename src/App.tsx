@@ -5,10 +5,11 @@ import { FaqPillCloud } from './components/FaqPillCloud'
 import { SideAdRails } from './components/SideAdRails'
 import { applyHead, headFor } from './lib/seo/meta'
 import { usePathname, Link, navigate } from './lib/seo/router'
-import { pageFor, type Faq } from './lib/seo/pages'
+import { MULTI_PATH, pageFor, type Faq } from './lib/seo/pages'
 import { isToolPinned, recordRecentTool, togglePinnedTool } from './lib/recent-tools'
 import { CONVERSION_COUNT } from './lib/converters/file-formats'
 
+const MultiExport = lazy(() => import('./components/utilities/Pictures').then(m => ({ default: m.MultiExport })))
 const DeviceSuite = lazy(() => import('./components/DeviceSuite').then((m) => ({ default: m.DeviceSuite })))
 const IdSuite = lazy(() => import('./components/IdSuite').then((m) => ({ default: m.IdSuite })))
 const MarkingMenu = lazy(() => import('./components/MarkingMenu').then((m) => ({ default: m.MarkingMenu })))
@@ -64,7 +65,7 @@ function ConverterHome({ faqs }: { faqs: Faq[] }) {
         <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm text-neutral-400">
           <LockKeyhole className="size-3.5 shrink-0 text-brand-signal" aria-hidden="true" /> Your files stay on your device.
         </p>
-        <p className="mt-3 text-center text-sm"><Link to="/vectorizer/" className="underline underline-offset-4">Image vectorizer</Link></p>
+        <p className="mt-3 text-center text-sm"><Link to="/vectorizer/" className="underline underline-offset-4">Image vectorizer</Link> · <Link to={MULTI_PATH} className="underline underline-offset-4">Multi-format image converter</Link></p>
       </section>
 
       <FormatCatalog />
@@ -303,6 +304,13 @@ export function App() {
         >
           {isHub ? (
             <BwbHub />
+          ) : page.path === MULTI_PATH ? (
+            <section className="py-12">
+              <h1 className="text-center text-3xl font-medium tracking-tight">{page.h1}</h1>
+              <p className="my-5 text-center text-sm text-neutral-400">{page.intro[0]}</p>
+              <div className="rounded-2xl border border-neutral-800 bg-converter-surface p-5"><MultiExport /></div>
+              <FaqPillCloud faqs={page.faqs} headingId="converter-faq" className="mt-8" />
+            </section>
           ) : page.kind === 'index' ? (
             <ConverterHome faqs={page.faqs} />
           ) : page.kind === 'vectorizer' ? (

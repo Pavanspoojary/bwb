@@ -1,3 +1,5 @@
+import { FileDiff as JsonCompareIcon } from 'lucide-react'
+import { JsonCompare } from './utilities/Editors'
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { FaqPillCloud } from './FaqPillCloud'
 import { SuiteToolNav } from './SuiteToolNav'
@@ -44,7 +46,7 @@ const UuidGeneratorTool = lazy(() => import('./tools/ExtraDevTools').then((m) =>
 const SvgToJsxTool = lazy(() => import('./tools/ExtraDevTools').then((m) => ({ default: m.SvgToJsxTool })))
 const UtmUrlBuilderTool = lazy(() => import('./tools/ExtraDevTools').then((m) => ({ default: m.UtmUrlBuilderTool })))
 
-export type DevToolId =
+export type DevToolId = 'json-compare'
   | 'json-formatter'
   | 'hash-generator'
   | 'color-converter'
@@ -213,6 +215,13 @@ const TOOLS: {
     description: 'Build clean UTM campaign links, encode or decode URL strings, and share presets.',
     icon: UtmLinkIcon,
   },
+  {
+    id: 'json-compare',
+    label: 'JSON comparison',
+    short: 'JSON comparison',
+    description: 'Compare two JSON documents by field, type and array position. Ignore object key order and view a readable list of changes.',
+    icon: JsonCompareIcon,
+  },
 ]
 
 const VALID_IDS = new Set<DevToolId>(TOOLS.map((t) => t.id))
@@ -272,6 +281,7 @@ export function ToolsSuite({ page }: { page?: Page }) {
         </div>
 
         <Suspense fallback={<div className="h-44 animate-pulse rounded-xl bg-neutral-900/50" />}>
+          {activeTool === 'json-compare' && <JsonCompare />}
           {activeTool === 'json-formatter' && <Workbench initialTab="data" hideTabs />}
           {activeTool === 'hash-generator' && <Workbench initialTab="text" hideTabs />}
           {activeTool === 'color-converter' && <Workbench initialTab="color" hideTabs />}
@@ -284,7 +294,7 @@ export function ToolsSuite({ page }: { page?: Page }) {
           {activeTool === 'word-counter' && <WordCounter />}
           {activeTool === 'image-resizer' && <ImageResizerTool />}
           {activeTool === 'screen-recorder' && <ScreenRecorderTool />}
-          {activeTool === 'invoice-generator' && <InvoiceGeneratorTool />}
+          {activeTool === 'invoice-generator' && <><InvoiceGeneratorTool /><Link className="mt-4 block text-sm underline" to="/finance-tools/quotation-generator/">Create a quotation</Link></>}
           {activeTool === 'qr-scanner' && <QrScannerTool />}
           {activeTool === 'json-to-types' && <JsonToTypesTool />}
           {activeTool === 'timestamp-cron' && <TimestampCronTool />}

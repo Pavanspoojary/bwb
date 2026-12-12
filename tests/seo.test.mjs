@@ -46,7 +46,7 @@ test('the page graph covers home, index, vectorizer, devices, idTools, privacyTo
   for (const kind of ['home', 'index', 'vectorizer', 'devices', 'idTools', 'privacyTools', 'tools', 'pdfTools', 'imageTools', 'mediaTools', 'financeTools', 'textTools', 'designTools', 'dataTools', 'category', 'format', 'pair', 'about', 'privacy', 'advertise']) {
     assert.ok(kinds.has(kind), `missing ${kind} page kind`)
   }
-  assert.equal(PAGES.length, 1 + 1 + 1 + 1 + DEVICE_TOOLS_SEO.length + 1 + ID_TOOLS_SEO.length + 1 + PRIVACY_TOOLS_SEO.length + 1 + DEV_TOOLS_SEO.length + 1 + PDF_TOOLS_SEO.length + 1 + IMAGE_TOOLS_SEO.length + 1 + MEDIA_TOOLS_SEO.length + 1 + FINANCE_TOOLS_SEO.length + 1 + TEXT_TOOLS_SEO.length + 1 + DESIGN_TOOLS_SEO.length + 1 + DATA_TOOLS_SEO.length + FILE_CATEGORIES.length + LIVE_FORMATS.length + PAIRS.length + 3)
+  assert.equal(PAGES.length, 1 + 1 + 1 + 1 + DEVICE_TOOLS_SEO.length + 1 + ID_TOOLS_SEO.length + 1 + PRIVACY_TOOLS_SEO.length + 1 + DEV_TOOLS_SEO.length + 1 + PDF_TOOLS_SEO.length + 1 + IMAGE_TOOLS_SEO.length + 1 + MEDIA_TOOLS_SEO.length + 1 + FINANCE_TOOLS_SEO.length + 1 + TEXT_TOOLS_SEO.length + 1 + DESIGN_TOOLS_SEO.length + 1 + DATA_TOOLS_SEO.length + FILE_CATEGORIES.length + LIVE_FORMATS.length + PAIRS.length + 4)
   assert.equal(new Set(PAGES.map((page) => page.path)).size, PAGES.length, 'duplicate page paths')
   assert.equal(new Set(PAGES.map((page) => outputPathFor(page.path))).size, PAGES.length, 'two routes write the same file')
   for (const category of FILE_CATEGORIES) {
@@ -318,4 +318,21 @@ test('expansion tools and intent preset pages resolve with presets and IndexNow 
   assert.equal(keyFile.trim(), '8f3c2a1d9e4b7062f1a9c3e5d7b81024')
   assert.equal(pageFor('/advertise/').kind, 'advertise')
   assert.equal(pageFor('/advertise/').indexable, true)
+})
+
+test('each new page is indexable and linked from its suite', () => {
+  const pages = PAGES
+  for (const route of [
+    'converter/multi-format-image', 'pdf-tools/scan-cleanup', 'image-tools/contact-sheet',
+    'media-tools/audio-joiner', 'devices/video-call-test', 'id-tools/application-checklist',
+    'privacy-tools/url-cleaner', 'tools/json-compare', 'finance-tools/quotation-generator',
+    'text-tools/text-splitter', 'design-tools/css-grid-generator', 'data-tools/csv-joiner',
+  ]) {
+    const path = '/' + route + '/'
+    const page = pageFor(path)
+    assert.ok(page.indexable && page.path === path, path)
+    assert.ok(pages.some(p => p.path === path && p.indexable))
+    assert.ok(headFor(page).canonical.endsWith(path))
+    assert.ok(pageFor('/' + route.split('/')[0] + '/').links.some(link => link.href === path), path)
+  }
 })

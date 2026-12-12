@@ -1,3 +1,5 @@
+import { TableProperties as CsvJoinIcon } from 'lucide-react'
+import { CsvJoin } from './utilities/Editors'
 import { useEffect, useState } from 'react'
 import { ArrowLeftRight, BarChart3, ChevronDown, Database, LockKeyhole, Table2 } from 'lucide-react'
 import { Link } from '../lib/seo/router'
@@ -6,7 +8,7 @@ import { FaqPillCloud } from './FaqPillCloud'
 import { SuiteToolNav } from './SuiteToolNav'
 import { ChartMakerTool, SqlFormatterTool, TableViewerTool } from './data-tools/DataToolkit'
 
-export type DataToolId = 'table-viewer' | 'chart-maker' | 'sql-formatter'
+export type DataToolId = 'csv-joiner' | 'table-viewer' | 'chart-maker' | 'sql-formatter'
 
 const TOOLS: {
   id: DataToolId
@@ -35,6 +37,13 @@ const TOOLS: {
     short: 'SQL Formatter',
     description: 'Prettify or minify SQL queries locally without pasting schema details online.',
     icon: Database,
+  },
+  {
+    id: 'csv-joiner',
+    label: 'CSV joiner by column',
+    short: 'CSV joiner by column',
+    description: 'Join two CSV files by matching unique key columns. Check duplicate and unmatched keys before downloading the merged rows.',
+    icon: CsvJoinIcon,
   },
 ]
 
@@ -92,6 +101,7 @@ export function DataSuite({ page }: { page?: Page }) {
           <p className="mt-1 text-xs text-neutral-400">{current.description}</p>
         </div>
 
+        {activeTool === 'csv-joiner' && <CsvJoin />}
         {activeTool === 'table-viewer' && <TableViewerTool />}
         {activeTool === 'chart-maker' && <ChartMakerTool />}
         {activeTool === 'sql-formatter' && <SqlFormatterTool />}

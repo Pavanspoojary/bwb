@@ -1,3 +1,5 @@
+import { Video as CallTestIcon } from 'lucide-react'
+import { CallTest } from './utilities/Audio'
 import { useEffect, useState } from 'react'
 import { FaqPillCloud } from './FaqPillCloud'
 import { SuiteToolNav } from './SuiteToolNav'
@@ -21,7 +23,7 @@ import { KeyboardTester, MouseDoubleClickTester, PollingRateTester } from './dev
 import { HeadphoneTester, MicrophoneTester, WebcamTester } from './devices/AvTests'
 import { DeadPixelTester, GamepadTester, RefreshRateTester, TouchscreenTester } from './devices/DisplayTouchTests'
 
-export type DeviceToolId =
+export type DeviceToolId = 'video-call-test'
   | 'keyboard'
   | 'mouse-double-click'
   | 'polling-rate'
@@ -112,6 +114,13 @@ const TOOLS: DeviceToolMeta[] = [
     description: 'Test multi-finger touch points, drag continuity, and dead zones on touch displays.',
     icon: Hand,
   },
+  {
+    id: 'video-call-test',
+    label: 'Video call readiness test',
+    short: 'Video call readiness test',
+    description: 'Check camera, microphone and speakers before a video call. See your preview and sound level without sharing recordings.',
+    icon: CallTestIcon,
+  },
 ]
 
 const VALID_IDS = new Set<DeviceToolId>(TOOLS.map((t) => t.id))
@@ -185,6 +194,7 @@ export function DeviceSuite({ page }: { page?: Page }) {
           <p className="mt-1 text-xs text-neutral-400">{current.description}</p>
         </div>
 
+        {activeTool === 'video-call-test' && <CallTest />}
         {activeTool === 'keyboard' && <KeyboardTester />}
         {activeTool === 'mouse-double-click' && <MouseDoubleClickTester />}
         {activeTool === 'polling-rate' && <PollingRateTester />}
