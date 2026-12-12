@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bwb-offline-v2'
+const CACHE_NAME = 'bwb-offline-v3'
 const PRECACHE = [
   '/',
   '/manifest.webmanifest',
